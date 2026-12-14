@@ -9516,6 +9516,201 @@ kbd {
   min-height: 0;
 }
 
+.trial-highlight-pill {
+  display: inline-block;
+  margin: 4px 0 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+/* ==========================================================================
+   DIRECT BKASH 99 BDT PAYMENT GATEWAY UI
+   ========================================================================== */
+.bkash-gateway-card {
+  background: linear-gradient(145deg, rgba(226, 19, 110, 0.14) 0%, rgba(15, 23, 42, 0.92) 60%, rgba(226, 19, 110, 0.08) 100%);
+  border: 1px solid rgba(226, 19, 110, 0.42);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 10px 28px rgba(226, 19, 110, 0.12);
+}
+
+.bkash-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bkash-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bkash-logo-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #fff;
+  background: #e2136e;
+}
+
+.bkash-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.bkash-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.bkash-price-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fbcfe8;
+  background: rgba(226, 19, 110, 0.25);
+  border: 1px solid rgba(244, 114, 182, 0.4);
+}
+
+.bkash-auth-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.bkash-auth-box p {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+
+.bkash-pay-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e2136e 0%, #c10d5b 100%);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 6px 18px rgba(226, 19, 110, 0.35);
+}
+
+.bkash-pay-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(226, 19, 110, 0.5);
+}
+
+.bkash-pay-cta:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.bkash-checkout-panel {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bkash-number-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(6, 10, 20, 0.72);
+  border: 1px solid rgba(226, 19, 110, 0.35);
+}
+
+.bkash-meta-label {
+  font-size: 11px;
+  color: #f9a8d4;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.bkash-number-val code {
+  font-size: 19px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.8px;
+}
+
+.bkash-number-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bkash-order-ref {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.bkash-steps {
+  margin: 12px 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.6;
+}
+
+.bkash-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bkash-field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 560px) {
+  .bkash-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ==========================================================================
    LUXURY STREAMING KNOWLEDGE BASE / INTERACTIVE FAQ ACCORDION
    ========================================================================== */

@@ -38,7 +38,12 @@ export default {
       pathname.startsWith("/tmdb/")
     ) {
       try {
-        if (pathname.startsWith("/api/auth/") || pathname.startsWith("/api/vip/")) {
+        if (
+          pathname.startsWith("/api/auth/") ||
+          pathname.startsWith("/api/vip/") ||
+          pathname.startsWith("/api/payment/") ||
+          pathname.startsWith("/api/admin/")
+        ) {
           const authRes = await handleAuthAndVipRoutes(request, env, pathname);
           if (authRes) return authRes;
         }

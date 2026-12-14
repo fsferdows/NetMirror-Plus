@@ -612,7 +612,14 @@
     if (sub && sub.expiresAt && Number(sub.expiresAt) > Date.now()) {
       const daysRemaining = Math.max(1, Math.ceil((Number(sub.expiresAt) - Date.now()) / (24 * 60 * 60 * 1000)));
       state.isVip = true;
-      state.vipSubscription = { ...sub, active: true, daysRemaining, durationDays: 30 };
+      state.vipSubscription = {
+        ...sub,
+        active: true,
+        daysRemaining,
+        durationDays: 30,
+        planType: sub.planType || (sub.code === 'FREE-TRIAL-30D' ? 'trial' : 'vip'),
+        isTrial: sub.isTrial || sub.code === 'FREE-TRIAL-30D',
+      };
       hideAllAdUnits();
       return;
     }
@@ -623,11 +630,16 @@
     state.vipSubscription = null;
   }
 
-  function applyVipSubscription(vipData) {
+  function applyVipSubscription(vipData, source = 'account') {
     if (vipData && vipData.active && vipData.expiresAt && Number(vipData.expiresAt) > Date.now()) {
       state.isVip = true;
       state.vipSubscription = {
         active: true,
+        source,
+        planType: vipData.planType || (vipData.code === 'FREE-TRIAL-30D' ? 'trial' : 'vip'),
+        isTrial: Boolean(vipData.isTrial || vipData.planType === 'trial' || vipData.code === 'FREE-TRIAL-30D'),
+        trialUsed: Boolean(vipData.trialUsed),
+        trialExpired: false,
         code: vipData.code || 'VIP',
         activatedAt: Number(vipData.activatedAt || Date.now()),
         expiresAt: Number(vipData.expiresAt),
@@ -636,11 +648,27 @@
       };
       try { localStorage.setItem('netmirror_vip_subscription', JSON.stringify(state.vipSubscription)); } catch (_) {}
       hideAllAdUnits();
+    } else if (state.user && vipData) {
+      const cached = safeGetStorageJson('netmirror_vip_subscription', null);
+      if (cached && (cached.source === 'account' || cached.code === 'FREE-TRIAL-30D')) {
+        try { localStorage.removeItem('netmirror_vip_subscription'); } catch (_) {}
+      }
+      hydrateLocalVipSubscription();
+      if (!state.isVip) {
+        state.vipSubscription = {
+          active: false,
+          planType: 'free',
+          isTrial: false,
+          trialUsed: Boolean(vipData.trialUsed),
+          trialExpired: Boolean(vipData.trialExpired),
+        };
+      }
     } else {
       hydrateLocalVipSubscription();
     }
     updateVipStatusUI();
     updateAccountUI();
+    updateBkashCheckoutUI();
   }
 
   let gsiRetryTimer = null;
@@ -710,18 +738,26 @@
       if (!res.ok) throw new Error(data.error || 'Google authentication failed');
       state.user = data.user || null;
       if (data.vip && data.vip.active) {
-        applyVipSubscription(data.vip);
-      } else if (state.vipSubscription && state.vipSubscription.active && state.vipSubscription.code) {
-        // Sync existing device 30-day VIP pass onto the newly logged-in Google account
+        applyVipSubscription(data.vip, 'account');
+      } else if (state.vipSubscription && state.vipSubscription.active && state.vipSubscription.code && state.vipSubscription.source === 'local-passcode') {
+        // Sync existing device passcode onto the newly logged-in Google account
         fetch('/api/vip/activate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ passcode: state.vipSubscription.code }),
         }).catch(() => {});
+      } else if (data.vip) {
+        applyVipSubscription(data.vip, 'account');
       }
       updateAccountUI();
       updateVipStatusUI();
-      showToast(`Signed in as ${state.user?.name || state.user?.email}`);
+      updateBkashCheckoutUI();
+      if (data.trialGranted) {
+        const expStr = formatSubscriptionExpiry(data.vip?.expiresAt);
+        showToast(`Welcome! 1-Month Free Trial activated until ${expStr}.`);
+      } else {
+        showToast(`Signed in as ${state.user?.name || state.user?.email}`);
+      }
     } catch (err) {
       if (notice) {
         notice.className = 'vip-status-message error';
@@ -744,14 +780,25 @@
       if (meRes.ok) {
         const me = await meRes.json();
         state.user = me.user || null;
-        if (me.vip && me.vip.active) {
-          applyVipSubscription(me.vip);
+        if (state.user) {
+          applyVipSubscription(me.vip, 'account');
         }
+      }
+    } catch (_) {}
+
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const bkStatus = qs.get('bkash');
+      if (bkStatus === 'success') {
+        showToast('bKash ৳99 payment verified! 1-Month Premium VIP is active.');
+      } else if (bkStatus === 'cancelled' || bkStatus === 'failed') {
+        showToast('bKash payment was cancelled or could not be completed.');
       }
     } catch (_) {}
 
     state.authLoaded = true;
     updateAccountUI();
+    updateBkashCheckoutUI();
     renderGoogleSignInButton();
   }
 
@@ -760,11 +807,18 @@
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch (_) {}
     state.user = null;
+    state.bkashOrder = null;
+    const cached = safeGetStorageJson('netmirror_vip_subscription', null);
+    if (cached && (cached.source === 'account' || cached.code === 'FREE-TRIAL-30D')) {
+      try { localStorage.removeItem('netmirror_vip_subscription'); } catch (_) {}
+    }
+    hydrateLocalVipSubscription();
     if (window.google?.accounts?.id) {
       try { window.google.accounts.id.disableAutoSelect(); } catch (_) {}
     }
     updateAccountUI();
     updateVipStatusUI();
+    updateBkashCheckoutUI();
     renderGoogleSignInButton();
     showToast('Signed out of your Google account.');
   }
@@ -820,27 +874,175 @@
     const planDesc = document.getElementById('accountPlanDesc');
     const barWrap = document.getElementById('accountSubBarWrap');
     const barFill = document.getElementById('accountSubBarFill');
+    const actionBtn = document.getElementById('openVipFromAccountBtn');
     const vip = state.vipSubscription;
     if (subCard && planTitle && planBadge && planDesc) {
       if (vip && vip.active) {
         subCard.classList.remove('is-free');
         const pct = Math.min(100, Math.max(4, Math.round(((vip.daysRemaining || 30) / 30) * 100)));
-        planTitle.textContent = '1-Month VIP Subscription';
-        planBadge.textContent = `${vip.daysRemaining}d remaining`;
+        const isTrial = Boolean(vip.isTrial || vip.planType === 'trial' || vip.code === 'FREE-TRIAL-30D');
+        planTitle.textContent = isTrial ? '1-Month Free Trial' : '1-Month Premium VIP';
+        planBadge.textContent = `${isTrial ? 'TRIAL' : 'VIP'} • ${vip.daysRemaining}d left`;
         planBadge.className = 'badge badge-gold';
-        planDesc.textContent = `Active until ${formatSubscriptionExpiry(vip.expiresAt)} (${state.user ? 'synced to your Google account' : 'sign in with Google to sync across devices'}).`;
+        planDesc.textContent = isTrial
+          ? `Free trial active until ${formatSubscriptionExpiry(vip.expiresAt)}. Continue afterwards for ৳99 BDT/month via bKash.`
+          : `Active until ${formatSubscriptionExpiry(vip.expiresAt)} (${state.user ? 'synced to your Google account' : 'sign in with Google to sync across devices'}).`;
         if (barWrap && barFill) {
           barWrap.classList.remove('hidden');
           barFill.style.width = `${pct}%`;
         }
+        if (actionBtn) actionBtn.textContent = isTrial ? 'Extend / Pay ৳99 with bKash' : 'Manage 1-Month VIP Pass';
+      } else if (vip && vip.trialExpired) {
+        subCard.classList.add('is-free');
+        planTitle.textContent = '1-Month Free Trial Ended';
+        planBadge.textContent = 'RENEW ৳99 / MO';
+        planBadge.className = 'badge badge-outline';
+        planDesc.textContent = 'Your 30-day free trial has expired. Pay ৳99 BDT with bKash to continue ad-free 4K VIP streaming.';
+        if (barWrap) barWrap.classList.add('hidden');
+        if (actionBtn) actionBtn.textContent = 'Pay ৳99 BDT with bKash (1-Month VIP)';
       } else {
         subCard.classList.add('is-free');
-        planTitle.textContent = 'Free Tier';
-        planBadge.textContent = 'Standard Access';
+        planTitle.textContent = state.user ? 'Standard Tier' : 'Free Tier';
+        planBadge.textContent = state.user ? '৳99 / MONTH' : '30-DAY FREE TRIAL';
         planBadge.className = 'badge badge-outline';
-        planDesc.textContent = 'Activate a VIP passcode to enjoy 1 full month (30 days) of ad-free 4K VIP streaming.';
+        planDesc.textContent = state.user
+          ? 'Subscribe for ৳99 BDT/month via bKash to unlock 30 days of ad-free 4K VIP streaming.'
+          : 'Sign in with a new Google Account to receive a 1-month Free Trial automatically, or upgrade anytime for ৳99 BDT via bKash.';
         if (barWrap) barWrap.classList.add('hidden');
+        if (actionBtn) actionBtn.textContent = 'Subscribe / Renew 1-Month VIP (৳99 bKash)';
       }
+    }
+  }
+
+  function updateBkashCheckoutUI() {
+    const authBox = document.getElementById('bkashAuthRequiredBox');
+    const startBox = document.getElementById('bkashStartBox');
+    const checkoutBox = document.getElementById('bkashCheckoutBox');
+    const statusMsg = document.getElementById('bkashStatusMsg');
+    if (!authBox || !startBox || !checkoutBox) return;
+
+    if (!state.user) {
+      authBox.classList.remove('hidden');
+      startBox.classList.add('hidden');
+      checkoutBox.classList.add('hidden');
+      if (statusMsg) statusMsg.classList.add('hidden');
+      return;
+    }
+
+    authBox.classList.add('hidden');
+    if (state.bkashOrder && state.bkashOrder.paymentOrderId) {
+      startBox.classList.add('hidden');
+      checkoutBox.classList.remove('hidden');
+    } else {
+      startBox.classList.remove('hidden');
+      checkoutBox.classList.add('hidden');
+    }
+  }
+
+  function showBkashMessage(msg, type) {
+    const elMsg = document.getElementById('bkashStatusMsg');
+    if (!elMsg) return;
+    elMsg.textContent = msg;
+    elMsg.className = `vip-status-message ${type}`;
+    elMsg.classList.remove('hidden');
+  }
+
+  async function startBkashCheckout() {
+    const btn = document.getElementById('startBkashCheckoutBtn');
+    const receiverEl = document.getElementById('bkashReceiverNumber');
+    const refBadge = document.getElementById('bkashOrderRefBadge');
+    const refInline = document.getElementById('bkashRefInline');
+    if (!btn) return;
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Connecting to bKash Gateway...';
+
+    try {
+      const res = await fetch('/api/payment/bkash/create', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 401) {
+          showBkashMessage(data.error || 'Please sign in with Google first.', 'error');
+        } else {
+          showBkashMessage(data.error || 'Could not start bKash checkout.', 'error');
+        }
+        return;
+      }
+
+      if (data.mode === 'tokenized_api' && data.bkashURL) {
+        window.location.href = data.bkashURL;
+        return;
+      }
+
+      state.bkashOrder = data;
+      if (receiverEl) receiverEl.textContent = data.bkashNumber || '01633309081';
+      if (refBadge) refBadge.textContent = `Ref: ${data.paymentOrderId}`;
+      if (refInline) refInline.textContent = data.paymentOrderId;
+      updateBkashCheckoutUI();
+      showBkashMessage(
+        `bKash order ${data.paymentOrderId} ready. Send ৳99 BDT to ${data.bkashNumber} and enter your TrxID below.`,
+        'success'
+      );
+    } catch (_) {
+      showBkashMessage('Network error connecting to bKash gateway. Please try again.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  }
+
+  async function verifyBkashPayment() {
+    const senderInput = document.getElementById('bkashSenderInput');
+    const trxInput = document.getElementById('bkashTrxInput');
+    const btn = document.getElementById('verifyBkashBtn');
+    if (!senderInput || !trxInput || !btn) return;
+
+    const senderNumber = senderInput.value.trim();
+    const trxId = trxInput.value.trim().toUpperCase();
+    if (!senderNumber) {
+      showBkashMessage('Enter the bKash phone number you sent ৳99 from (e.g. 017XXXXXXXX).', 'error');
+      return;
+    }
+    if (!trxId || trxId.length < 8) {
+      showBkashMessage('Enter your valid bKash Transaction ID (TrxID, 8-16 characters).', 'error');
+      return;
+    }
+
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Verifying Payment...';
+
+    try {
+      const res = await fetch('/api/payment/bkash/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          paymentOrderId: state.bkashOrder?.paymentOrderId || '',
+          senderNumber,
+          trxId,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showBkashMessage(data.error || 'Payment verification failed.', 'error');
+        return;
+      }
+
+      state.bkashOrder = null;
+      senderInput.value = '';
+      trxInput.value = '';
+      applyVipSubscription(data.vip, 'account');
+      const expStr = formatSubscriptionExpiry(data.vip?.expiresAt);
+      showBkashMessage(
+        `৳99 bKash Payment Verified (TrxID: ${trxId})! 1-Month Premium VIP active until ${expStr}.`,
+        'success'
+      );
+      showToast(`1-Month VIP Activated via bKash (Valid until ${expStr}).`);
+    } catch (_) {
+      showBkashMessage('Network error verifying payment. Please try again.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
     }
   }
 
@@ -955,12 +1157,13 @@
 
     if (el.vipModalBtn) {
       if (isActive) {
+        const isTrial = Boolean(sub.isTrial || sub.planType === 'trial' || sub.code === 'FREE-TRIAL-30D');
         el.vipModalBtn.innerHTML = `
           <svg viewBox="0 0 24 24" class="vip-crown-icon" style="fill:#eab308"><path d="M2 4l3 12h14l3-12-6 7-4-11-4 11-6-7zm3 16h14v2H5v-2z"/></svg>
-          <span class="vip-btn-text" style="color:#fde047">VIP Active • ${days}d</span>
+          <span class="vip-btn-text" style="color:#fde047">${isTrial ? 'Trial' : 'VIP Active'} • ${days}d</span>
         `;
         el.vipModalBtn.style.borderColor = 'rgba(234, 179, 8, 0.6)';
-        el.vipModalBtn.title = `1-Month VIP Pass Active • ${days} days left (Expires ${expStr})`;
+        el.vipModalBtn.title = `${isTrial ? '1-Month Free Trial' : '1-Month VIP Pass'} Active • ${days} days left (Expires ${expStr})`;
       } else {
         el.vipModalBtn.innerHTML = `
           <svg viewBox="0 0 24 24" class="vip-crown-icon"><path d="M2 4l3 12h14l3-12-6 7-4-11-4 11-6-7zm3 16h14v2H5v-2z"/></svg>
@@ -972,9 +1175,10 @@
     }
     if (el.vipStatusMsg) {
       if (isActive) {
+        const isTrial = Boolean(sub.isTrial || sub.planType === 'trial' || sub.code === 'FREE-TRIAL-30D');
         el.vipStatusMsg.classList.remove('hidden');
         el.vipStatusMsg.className = 'vip-status-message success';
-        el.vipStatusMsg.innerHTML = `<strong>1-Month VIP Active:</strong> Valid until ${expStr} (${days} days remaining). Ultra 4K Direct Speed, 300% Studio Sound Booster, AdShield Protection &amp; Live Sports Unlocked.`;
+        el.vipStatusMsg.innerHTML = `<strong>${isTrial ? '1-Month Free Trial Active' : '1-Month VIP Active'}:</strong> Valid until ${expStr} (${days} days remaining). Ultra 4K Direct Speed, 300% Studio Sound Booster, AdShield Protection &amp; Live Sports Unlocked.`;
       } else if (el.vipStatusMsg.classList.contains('success')) {
         el.vipStatusMsg.classList.add('hidden');
         el.vipStatusMsg.textContent = '';
@@ -1021,6 +1225,7 @@
     if (el.openVipFromAccountBtn && el.vipModal) {
       el.openVipFromAccountBtn.addEventListener('click', () => {
         closeAccountModal();
+        updateBkashCheckoutUI();
         el.vipModal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
       });
@@ -1029,6 +1234,7 @@
     // Open VIP Modal
     if (el.vipModalBtn && el.vipModal) {
       el.vipModalBtn.addEventListener('click', () => {
+        updateBkashCheckoutUI();
         el.vipModal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
       });
@@ -1037,8 +1243,45 @@
     if (el.footerVipLink && el.vipModal) {
       el.footerVipLink.addEventListener('click', (e) => {
         e.preventDefault();
+        updateBkashCheckoutUI();
         el.vipModal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
+      });
+    }
+
+    // bKash Gateway Controls
+    const openAccountFromVipBtn = document.getElementById('openAccountFromVipBtn');
+    if (openAccountFromVipBtn) {
+      openAccountFromVipBtn.addEventListener('click', () => {
+        if (el.vipModal) el.vipModal.classList.add('hidden');
+        openAccountModal();
+      });
+    }
+    const startBkashBtn = document.getElementById('startBkashCheckoutBtn');
+    if (startBkashBtn) {
+      startBkashBtn.addEventListener('click', startBkashCheckout);
+    }
+    const verifyBkashBtn = document.getElementById('verifyBkashBtn');
+    const bkashTrxInput = document.getElementById('bkashTrxInput');
+    if (verifyBkashBtn) {
+      verifyBkashBtn.addEventListener('click', verifyBkashPayment);
+    }
+    if (bkashTrxInput) {
+      bkashTrxInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyBkashPayment();
+      });
+    }
+    const copyBkashBtn = document.getElementById('copyBkashNumberBtn');
+    if (copyBkashBtn) {
+      copyBkashBtn.addEventListener('click', () => {
+        const num = document.getElementById('bkashReceiverNumber')?.textContent?.trim() || '';
+        if (!num || num === 'Loading...') return;
+        navigator.clipboard?.writeText(num).then(() => {
+          const orig = copyBkashBtn.textContent;
+          copyBkashBtn.textContent = 'Copied!';
+          showToast(`bKash number ${num} copied!`);
+          setTimeout(() => { copyBkashBtn.textContent = orig; }, 2000);
+        }).catch(() => {});
       });
     }
 
@@ -1149,7 +1392,7 @@
         };
       }
 
-      applyVipSubscription(vipResult);
+      applyVipSubscription(vipResult, state.user ? 'account' : 'local-passcode');
       const expStr = formatSubscriptionExpiry(vipResult.expiresAt);
       const syncHint = state.user ? ' Synced to your Google account.' : ' Sign in with Google to sync across devices.';
       showVipMessage(`1-Month VIP Pass Activated! Valid until ${expStr} (30 days).${syncHint}`, 'success');

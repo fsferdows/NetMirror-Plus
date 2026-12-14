@@ -1,17 +1,22 @@
 /**
- * Authentication (Google Identity Services) & 1-Month VIP Subscription Backend
+ * Authentication (Google Identity Services), Automatic 1-Month Free Trial,
+ * VIP Passcodes & 99 BDT bKash Payment Gateway Backend
  * Uses Cloudflare D1 (`env.DB`) and Web Crypto HMAC-SHA256 signed cookies.
  */
 
 const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 const SESSION_COOKIE_NAME = "mh_session";
 const VALID_VIP_PASSCODES = ["FSFERDOWS", "FARDIN KHAN", "ILOVEUU"];
+const DEFAULT_BKASH_NUMBER = "01633309081";
+const VIP_PRICE_BDT = 99;
 
 const JSON_NO_STORE = {
   "Content-Type": "application/json",
   "Cache-Control": "no-store, no-cache, must-revalidate",
   "Access-Control-Allow-Origin": "*",
 };
+
+let schemaInitialized = false;
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
@@ -28,6 +33,28 @@ function getSigningSecret(env) {
   return String(env?.AUTH_SECRET || env?.GOOGLE_CLIENT_ID || "moviehub-stream-d1-session-key");
 }
 
+function getBkashNumber(env) {
+  return String(env?.BKASH_NUMBER || DEFAULT_BKASH_NUMBER).trim();
+}
+
+function getBkashMerchantConfig(env) {
+  const appKey = String(env?.BKASH_APP_KEY || "").trim();
+  const appSecret = String(env?.BKASH_APP_SECRET || "").trim();
+  const username = String(env?.BKASH_USERNAME || "").trim();
+  const password = String(env?.BKASH_PASSWORD || "").trim();
+  const baseUrl = String(
+    env?.BKASH_BASE_URL || "https://tokenized.pay.bka.sh/v1.2.0-beta"
+  ).replace(/\/+$/g, "");
+  return {
+    configured: Boolean(appKey && appSecret && username && password),
+    appKey,
+    appSecret,
+    username,
+    password,
+    baseUrl,
+  };
+}
+
 function normalizePasscode(raw) {
   return String(raw || "").trim().toUpperCase().replace(/\s+/g, " ");
 }
@@ -39,6 +66,24 @@ function isPasscodeValid(raw) {
     const cNorm = normalizePasscode(code);
     return norm === cNorm || compact === cNorm.replace(/\s+/g, "");
   });
+}
+
+function normalizeBdPhone(raw) {
+  let digits = String(raw || "").replace(/\D+/g, "");
+  if (digits.startsWith("8801") && digits.length === 13) {
+    digits = digits.slice(2);
+  }
+  return /^01[3-9]\d{8}$/.test(digits) ? digits : "";
+}
+
+function normalizeTrxId(raw) {
+  const clean = String(raw || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{8,16}$/.test(clean)) return "";
+  // Reject obvious dummy strings like 00000000 or 12345678
+  if (/^(.)\1{7,}$/.test(clean) || clean === "12345678" || clean === "123456789" || clean === "TEST1234") {
+    return "";
+  }
+  return clean;
 }
 
 function toBase64Url(bytes) {
@@ -105,15 +150,26 @@ function buildVipState(row) {
   const now = Date.now();
   const expiresAt = Number(row?.vip_expires_at || 0);
   const activatedAt = Number(row?.vip_activated_at || 0);
+  const trialUsed = Number(row?.trial_used || 0) === 1;
+  const rawPlan = String(row?.plan_type || "free");
   const active = expiresAt > now;
   const daysRemaining = active ? Math.max(1, Math.ceil((expiresAt - now) / (24 * 60 * 60 * 1000))) : 0;
+  const planType = active
+    ? (rawPlan === "trial" || row?.vip_code === "FREE-TRIAL-30D" ? "trial" : "vip")
+    : "free";
+
   return {
     active,
+    planType,
+    isTrial: planType === "trial",
+    trialUsed,
+    trialExpired: trialUsed && !active,
     code: active ? row?.vip_code || null : null,
     activatedAt: active ? activatedAt : null,
     expiresAt: active ? expiresAt : null,
     daysRemaining,
     durationDays: 30,
+    priceBdt: VIP_PRICE_BDT,
   };
 }
 
@@ -124,10 +180,13 @@ function sanitizeUser(row) {
     email: row.email,
     name: row.name || row.email,
     avatarUrl: row.avatar_url || "",
+    trialUsed: Number(row.trial_used || 0) === 1,
+    planType: row.plan_type || "free",
   };
 }
 
-async function ensureUsersTable(db) {
+async function ensureSchema(db) {
+  if (schemaInitialized) return;
   await db
     .prepare(
       `CREATE TABLE IF NOT EXISTS users (
@@ -135,6 +194,8 @@ async function ensureUsersTable(db) {
         email TEXT NOT NULL,
         name TEXT,
         avatar_url TEXT,
+        trial_used INTEGER NOT NULL DEFAULT 0,
+        plan_type TEXT NOT NULL DEFAULT 'free',
         vip_code TEXT,
         vip_activated_at INTEGER,
         vip_expires_at INTEGER,
@@ -143,6 +204,41 @@ async function ensureUsersTable(db) {
       )`
     )
     .run();
+
+  const migrations = [
+    "ALTER TABLE users ADD COLUMN trial_used INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN plan_type TEXT NOT NULL DEFAULT 'free'",
+  ];
+  for (const sql of migrations) {
+    try {
+      await db.prepare(sql).run();
+    } catch {
+      // Column already exists
+    }
+  }
+
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS bkash_payments (
+        id TEXT PRIMARY KEY,
+        google_sub TEXT NOT NULL,
+        email TEXT,
+        amount_bdt INTEGER NOT NULL DEFAULT 99,
+        receiver_number TEXT NOT NULL,
+        sender_number TEXT,
+        trx_id TEXT UNIQUE,
+        payment_mode TEXT NOT NULL DEFAULT 'personal_bkash',
+        gateway_payment_id TEXT,
+        status TEXT NOT NULL,
+        activated_at INTEGER,
+        expires_at INTEGER,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )`
+    )
+    .run();
+
+  schemaInitialized = true;
 }
 
 async function getAuthenticatedUserRow(request, env) {
@@ -151,18 +247,102 @@ async function getAuthenticatedUserRow(request, env) {
   if (!token) return null;
   const sub = await verifySessionToken(token, getSigningSecret(env));
   if (!sub) return null;
-  await ensureUsersTable(env.DB);
+  await ensureSchema(env.DB);
   return env.DB.prepare("SELECT * FROM users WHERE google_sub = ?").bind(sub).first();
+}
+
+async function requestBkashGrantToken(cfg) {
+  const res = await fetch(`${cfg.baseUrl}/tokenized/checkout/token/grant`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      username: cfg.username,
+      password: cfg.password,
+    },
+    body: JSON.stringify({
+      app_key: cfg.appKey,
+      app_secret: cfg.appSecret,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok || !data?.id_token) {
+    throw new Error(data?.statusMessage || "Failed to obtain bKash checkout token");
+  }
+  return data.id_token;
+}
+
+async function createBkashTokenizedPayment(cfg, idToken, orderId, payerRef, callbackURL) {
+  const res = await fetch(`${cfg.baseUrl}/tokenized/checkout/create`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      authorization: idToken,
+      "x-app-key": cfg.appKey,
+    },
+    body: JSON.stringify({
+      mode: "0011",
+      payerReference: String(payerRef),
+      callbackURL,
+      amount: String(VIP_PRICE_BDT),
+      currency: "BDT",
+      intent: "sale",
+      merchantInvoiceNumber: orderId,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok || !data?.bkashURL || !data?.paymentID) {
+    throw new Error(data?.statusMessage || "bKash Create Payment failed");
+  }
+  return data;
+}
+
+async function executeBkashTokenizedPayment(cfg, idToken, paymentID) {
+  const res = await fetch(`${cfg.baseUrl}/tokenized/checkout/execute`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      authorization: idToken,
+      "x-app-key": cfg.appKey,
+    },
+    body: JSON.stringify({ paymentID }),
+  });
+  return res.json();
+}
+
+function generateOrderId() {
+  const rand = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+  return `MH-${rand}`;
 }
 
 export async function handleAuthAndVipRoutes(request, env, pathname) {
   const googleClientId = getGoogleClientId(env);
+  const bkashNumber = getBkashNumber(env);
+  const bkashMerchant = getBkashMerchantConfig(env);
 
   if (pathname === "/api/auth/config" && request.method === "GET") {
     return jsonResponse({
       googleEnabled: Boolean(googleClientId),
       googleClientId,
       subscriptionDays: 30,
+      freeTrialDays: 30,
+      vipPriceBdt: VIP_PRICE_BDT,
+      bkashEnabled: true,
+      bkashNumber,
+      bkashMode: bkashMerchant.configured ? "tokenized_api" : "personal_bkash",
+    });
+  }
+
+  if (pathname === "/api/payment/bkash/config" && request.method === "GET") {
+    return jsonResponse({
+      enabled: true,
+      amountBdt: VIP_PRICE_BDT,
+      durationDays: 30,
+      bkashNumber,
+      gatewayMode: bkashMerchant.configured ? "tokenized_api" : "personal_bkash",
+      merchantReady: bkashMerchant.configured,
     });
   }
 
@@ -211,24 +391,85 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
     }
 
     const now = Date.now();
-    await ensureUsersTable(env.DB);
-    await env.DB.prepare(
-      `INSERT INTO users (google_sub, email, name, avatar_url, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT(google_sub) DO UPDATE SET
-         email = excluded.email,
-         name = excluded.name,
-         avatar_url = excluded.avatar_url,
-         updated_at = excluded.updated_at`
-    )
-      .bind(profile.sub, profile.email, profile.name || profile.email, profile.picture || "", now, now)
-      .run();
+    await ensureSchema(env.DB);
 
-    const row = await env.DB.prepare("SELECT * FROM users WHERE google_sub = ?").bind(profile.sub).first();
-    const sessionToken = await createSessionToken(profile.sub, getSigningSecret(env));
+    const existing = await env.DB.prepare(
+      "SELECT * FROM users WHERE google_sub = ? OR LOWER(email) = LOWER(?)"
+    )
+      .bind(profile.sub, profile.email)
+      .first();
+
+    let isNewUser = false;
+    let trialGranted = false;
+
+    if (!existing) {
+      // Brand new Google user -> grant automatic 1-month (30-day) Free Trial
+      isNewUser = true;
+      trialGranted = true;
+      const trialExpiresAt = now + ONE_MONTH_MS;
+      await env.DB.prepare(
+        `INSERT INTO users
+         (google_sub, email, name, avatar_url, trial_used, plan_type, vip_code, vip_activated_at, vip_expires_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 1, 'trial', 'FREE-TRIAL-30D', ?, ?, ?, ?)`
+      )
+        .bind(
+          profile.sub,
+          profile.email,
+          profile.name || profile.email,
+          profile.picture || "",
+          now,
+          trialExpiresAt,
+          now,
+          now
+        )
+        .run();
+    } else {
+      // Check if an existing user created before trial_used existed should receive their initial free trial
+      const alreadyHadTrial = Number(existing.trial_used || 0) === 1;
+      const currentlyActive = Number(existing.vip_expires_at || 0) > now;
+      if (!alreadyHadTrial && !currentlyActive && !existing.vip_code) {
+        trialGranted = true;
+        const trialExpiresAt = now + ONE_MONTH_MS;
+        await env.DB.prepare(
+          `UPDATE users
+           SET email = ?, name = ?, avatar_url = ?, trial_used = 1, plan_type = 'trial',
+               vip_code = 'FREE-TRIAL-30D', vip_activated_at = ?, vip_expires_at = ?, updated_at = ?
+           WHERE google_sub = ?`
+        )
+          .bind(
+            profile.email,
+            profile.name || profile.email,
+            profile.picture || "",
+            now,
+            trialExpiresAt,
+            now,
+            existing.google_sub
+          )
+          .run();
+      } else {
+        await env.DB.prepare(
+          `UPDATE users
+           SET email = ?, name = ?, avatar_url = ?, updated_at = ?
+           WHERE google_sub = ?`
+        )
+          .bind(profile.email, profile.name || profile.email, profile.picture || "", now, existing.google_sub)
+          .run();
+      }
+    }
+
+    const row = await env.DB.prepare("SELECT * FROM users WHERE google_sub = ?")
+      .bind(existing?.google_sub || profile.sub)
+      .first();
+    const sessionToken = await createSessionToken(row.google_sub, getSigningSecret(env));
 
     return jsonResponse(
-      { ok: true, user: sanitizeUser(row), vip: buildVipState(row) },
+      {
+        ok: true,
+        isNewUser,
+        trialGranted,
+        user: sanitizeUser(row),
+        vip: buildVipState(row),
+      },
       200,
       {
         "Set-Cookie": `${SESSION_COOKIE_NAME}=${sessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor(ONE_MONTH_MS / 1000)}`,
@@ -239,7 +480,19 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
   if (pathname === "/api/auth/me" && request.method === "GET") {
     const row = await getAuthenticatedUserRow(request, env);
     if (!row) {
-      return jsonResponse({ user: null, vip: { active: false, daysRemaining: 0, durationDays: 30 } });
+      return jsonResponse({
+        user: null,
+        vip: {
+          active: false,
+          planType: "free",
+          isTrial: false,
+          trialUsed: false,
+          trialExpired: false,
+          daysRemaining: 0,
+          durationDays: 30,
+          priceBdt: VIP_PRICE_BDT,
+        },
+      });
     }
     return jsonResponse({ user: sanitizeUser(row), vip: buildVipState(row) });
   }
@@ -268,7 +521,7 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
     if (row && env?.DB) {
       await env.DB.prepare(
         `UPDATE users
-         SET vip_code = ?, vip_activated_at = ?, vip_expires_at = ?, updated_at = ?
+         SET vip_code = ?, plan_type = 'vip', vip_activated_at = ?, vip_expires_at = ?, updated_at = ?
          WHERE google_sub = ?`
       )
         .bind(rawCode, activatedAt, expiresAt, activatedAt, row.google_sub)
@@ -280,13 +533,294 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
       linkedToAccount: Boolean(row),
       vip: {
         active: true,
+        planType: "vip",
+        isTrial: false,
+        trialUsed: Number(row?.trial_used || 0) === 1,
+        trialExpired: false,
         code: rawCode,
         activatedAt,
         expiresAt,
         daysRemaining: 30,
         durationDays: 30,
+        priceBdt: VIP_PRICE_BDT,
       },
     });
+  }
+
+  // Create a 99 BDT bKash Payment Checkout Session
+  if (pathname === "/api/payment/bkash/create" && request.method === "POST") {
+    const row = await getAuthenticatedUserRow(request, env);
+    if (!row || !env?.DB) {
+      return jsonResponse(
+        { error: "Please sign in with your Google Account before starting a bKash subscription payment." },
+        401
+      );
+    }
+
+    await ensureSchema(env.DB);
+    const now = Date.now();
+    const orderId = generateOrderId();
+    const origin = new URL(request.url).origin;
+
+    if (bkashMerchant.configured) {
+      try {
+        const idToken = await requestBkashGrantToken(bkashMerchant);
+        const created = await createBkashTokenizedPayment(
+          bkashMerchant,
+          idToken,
+          orderId,
+          row.google_sub,
+          `${origin}/api/payment/bkash/callback`
+        );
+        await env.DB.prepare(
+          `INSERT INTO bkash_payments
+           (id, google_sub, email, amount_bdt, receiver_number, payment_mode, gateway_payment_id, status, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, 'tokenized_gateway', ?, 'pending', ?, ?)`
+        )
+          .bind(orderId, row.google_sub, row.email, VIP_PRICE_BDT, bkashNumber, created.paymentID, now, now)
+          .run();
+
+        return jsonResponse({
+          ok: true,
+          mode: "tokenized_api",
+          paymentOrderId: orderId,
+          bkashURL: created.bkashURL,
+          amountBdt: VIP_PRICE_BDT,
+          durationDays: 30,
+        });
+      } catch (err) {
+        return jsonResponse({ error: err?.message || "Failed to initialize bKash gateway." }, 502);
+      }
+    }
+
+    await env.DB.prepare(
+      `INSERT INTO bkash_payments
+       (id, google_sub, email, amount_bdt, receiver_number, payment_mode, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'personal_bkash', 'pending', ?, ?)`
+    )
+      .bind(orderId, row.google_sub, row.email, VIP_PRICE_BDT, bkashNumber, now, now)
+      .run();
+
+    return jsonResponse({
+      ok: true,
+      mode: "personal_bkash",
+      paymentOrderId: orderId,
+      reference: orderId,
+      bkashNumber,
+      amountBdt: VIP_PRICE_BDT,
+      durationDays: 30,
+    });
+  }
+
+  // Callback handler when official bKash Merchant Tokenized Checkout redirects back
+  if (pathname === "/api/payment/bkash/callback" && request.method === "GET") {
+    const url = new URL(request.url);
+    const paymentID = url.searchParams.get("paymentID") || "";
+    const status = url.searchParams.get("status") || "";
+    const origin = url.origin;
+
+    if (!bkashMerchant.configured || !env?.DB || !paymentID || status !== "success") {
+      return Response.redirect(`${origin}/?bkash=cancelled`, 302);
+    }
+
+    try {
+      await ensureSchema(env.DB);
+      const idToken = await requestBkashGrantToken(bkashMerchant);
+      const execData = await executeBkashTokenizedPayment(bkashMerchant, idToken, paymentID);
+      if (execData?.transactionStatus !== "Completed" || Number(execData?.amount) !== VIP_PRICE_BDT) {
+        return Response.redirect(`${origin}/?bkash=failed`, 302);
+      }
+
+      const orderRow = await env.DB.prepare("SELECT * FROM bkash_payments WHERE gateway_payment_id = ?")
+        .bind(paymentID)
+        .first();
+      if (!orderRow) {
+        return Response.redirect(`${origin}/?bkash=notfound`, 302);
+      }
+
+      const now = Date.now();
+      const userRow = await env.DB.prepare("SELECT * FROM users WHERE google_sub = ?")
+        .bind(orderRow.google_sub)
+        .first();
+      const baseStart = Math.max(now, Number(userRow?.vip_expires_at || 0));
+      const expiresAt = baseStart + ONE_MONTH_MS;
+
+      await env.DB.prepare(
+        `UPDATE bkash_payments
+         SET trx_id = ?, sender_number = ?, status = 'completed', activated_at = ?, expires_at = ?, updated_at = ?
+         WHERE id = ?`
+      )
+        .bind(execData.trxID || paymentID, execData.customerMsisdn || "", now, expiresAt, now, orderRow.id)
+        .run();
+
+      await env.DB.prepare(
+        `UPDATE users
+         SET plan_type = 'vip', vip_code = ?, vip_activated_at = ?, vip_expires_at = ?, trial_used = 1, updated_at = ?
+         WHERE google_sub = ?`
+      )
+        .bind(`BKASH-${execData.trxID || orderRow.id}`, now, expiresAt, now, orderRow.google_sub)
+        .run();
+
+      return Response.redirect(`${origin}/?bkash=success`, 302);
+    } catch {
+      return Response.redirect(`${origin}/?bkash=error`, 302);
+    }
+  }
+
+  // Personal bKash (01633309081) Send Money TrxID Verification & 30-Day Activation
+  if (pathname === "/api/payment/bkash/verify" && request.method === "POST") {
+    const row = await getAuthenticatedUserRow(request, env);
+    if (!row || !env?.DB) {
+      return jsonResponse(
+        { error: "Please sign in with your Google Account first so your ৳99 VIP plan links to your account." },
+        401
+      );
+    }
+
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse({ error: "Invalid JSON body" }, 400);
+    }
+
+    const senderNumber = normalizeBdPhone(body?.senderNumber || "");
+    const trxId = normalizeTrxId(body?.trxId || "");
+    const paymentOrderId = String(body?.paymentOrderId || "").trim().toUpperCase();
+
+    if (!senderNumber) {
+      return jsonResponse(
+        { error: "Enter a valid 11-digit Bangladeshi bKash number (e.g. 017XXXXXXXX)." },
+        400
+      );
+    }
+    if (!trxId) {
+      return jsonResponse(
+        { error: "Enter a valid bKash Transaction ID (TrxID, 8-16 alphanumeric characters)." },
+        400
+      );
+    }
+
+    await ensureSchema(env.DB);
+
+    const duplicate = await env.DB.prepare("SELECT id, status FROM bkash_payments WHERE trx_id = ?")
+      .bind(trxId)
+      .first();
+    if (duplicate) {
+      return jsonResponse(
+        { error: "This bKash Transaction ID (TrxID) has already been used." },
+        409
+      );
+    }
+
+    const now = Date.now();
+    const baseStart = Math.max(now, Number(row.vip_expires_at || 0));
+    const expiresAt = baseStart + ONE_MONTH_MS;
+    const orderId = paymentOrderId || generateOrderId();
+
+    const existingOrder = await env.DB.prepare(
+      "SELECT id FROM bkash_payments WHERE id = ? AND google_sub = ?"
+    )
+      .bind(orderId, row.google_sub)
+      .first();
+
+    if (existingOrder) {
+      await env.DB.prepare(
+        `UPDATE bkash_payments
+         SET sender_number = ?, trx_id = ?, receiver_number = ?, amount_bdt = ?,
+             status = 'verified', activated_at = ?, expires_at = ?, updated_at = ?
+         WHERE id = ?`
+      )
+        .bind(senderNumber, trxId, bkashNumber, VIP_PRICE_BDT, now, expiresAt, now, orderId)
+        .run();
+    } else {
+      await env.DB.prepare(
+        `INSERT INTO bkash_payments
+         (id, google_sub, email, amount_bdt, receiver_number, sender_number, trx_id, payment_mode, status, activated_at, expires_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'personal_bkash', 'verified', ?, ?, ?, ?)`
+      )
+        .bind(
+          orderId,
+          row.google_sub,
+          row.email,
+          VIP_PRICE_BDT,
+          bkashNumber,
+          senderNumber,
+          trxId,
+          now,
+          expiresAt,
+          now,
+          now
+        )
+        .run();
+    }
+
+    const vipCode = `BKASH-${trxId}`;
+    await env.DB.prepare(
+      `UPDATE users
+       SET plan_type = 'vip', vip_code = ?, vip_activated_at = ?, vip_expires_at = ?, trial_used = 1, updated_at = ?
+       WHERE google_sub = ?`
+    )
+      .bind(vipCode, now, expiresAt, now, row.google_sub)
+      .run();
+
+    const updatedUser = await env.DB.prepare("SELECT * FROM users WHERE google_sub = ?")
+      .bind(row.google_sub)
+      .first();
+
+    return jsonResponse({
+      ok: true,
+      vip: buildVipState(updatedUser),
+      payment: {
+        id: orderId,
+        trxId,
+        senderNumber,
+        receiverNumber: bkashNumber,
+        amountBdt: VIP_PRICE_BDT,
+        durationDays: 30,
+      },
+    });
+  }
+
+  // Owner Admin Endpoints to audit or revoke bKash TrxID entries
+  if (pathname === "/api/admin/bkash/payments" && request.method === "GET") {
+    const adminSecret = String(env?.ADMIN_SECRET || "").trim();
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!adminSecret || authHeader !== `Bearer ${adminSecret}`) {
+      return jsonResponse({ error: "Unauthorized" }, 401);
+    }
+    if (!env?.DB) return jsonResponse({ error: "DB not configured" }, 500);
+    await ensureSchema(env.DB);
+    const { results } = await env.DB.prepare(
+      `SELECT id, google_sub, email, amount_bdt, receiver_number, sender_number, trx_id, status, activated_at, expires_at, created_at
+       FROM bkash_payments ORDER BY created_at DESC LIMIT 100`
+    ).all();
+    return jsonResponse({ payments: results || [] });
+  }
+
+  if (pathname === "/api/admin/bkash/revoke" && request.method === "POST") {
+    const adminSecret = String(env?.ADMIN_SECRET || "").trim();
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!adminSecret || authHeader !== `Bearer ${adminSecret}`) {
+      return jsonResponse({ error: "Unauthorized" }, 401);
+    }
+    if (!env?.DB) return jsonResponse({ error: "DB not configured" }, 500);
+    const body = await request.json().catch(() => ({}));
+    const trxId = normalizeTrxId(body?.trxId || "");
+    if (!trxId) return jsonResponse({ error: "Missing trxId" }, 400);
+    await ensureSchema(env.DB);
+    const payRow = await env.DB.prepare("SELECT * FROM bkash_payments WHERE trx_id = ?").bind(trxId).first();
+    if (!payRow) return jsonResponse({ error: "Payment not found" }, 404);
+    const now = Date.now();
+    await env.DB.prepare("UPDATE bkash_payments SET status = 'revoked', updated_at = ? WHERE trx_id = ?")
+      .bind(now, trxId)
+      .run();
+    await env.DB.prepare(
+      `UPDATE users SET plan_type = 'free', vip_code = NULL, vip_expires_at = ?, updated_at = ? WHERE google_sub = ? AND vip_code = ?`
+    )
+      .bind(now - 1000, now, payRow.google_sub, `BKASH-${trxId}`)
+      .run();
+    return jsonResponse({ ok: true, revokedTrxId: trxId });
   }
 
   return null;

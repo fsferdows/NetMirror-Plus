@@ -66,7 +66,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261214_v42" />
+  <link rel="stylesheet" href="/styles.css?v=20261214_v43" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <!-- Structured Data: Schema.org JSON-LD (WebSite, Organization, WebApplication, FAQPage, ItemList) -->
@@ -315,7 +315,7 @@
       min-height: 100vh;
     }
   </style>
-  <script src="/monetization-config.js?v=20261214_v42"></script>
+  <script src="/monetization-config.js?v=20261214_v43"></script>
   <!-- Google AdSense (ca-pub-4512671475286537) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537"
     crossorigin="anonymous"></script>
@@ -3649,12 +3649,13 @@
         <div class="account-modal-card">
           <button class="modal-close-btn" id="accountCloseBtn" type="button" aria-label="Close account modal">&times;</button>
           <h3 style="font-size:20px;font-weight:800;color:#fff;margin:0 0 6px;">Movie Hub Account</h3>
-          <p style="font-size:13px;color:#94a3b8;margin:0 0 18px;">Sign in with your Google Account to manage your profile and sync your 1-month VIP Pass subscription across devices.</p>
+          <p style="font-size:13px;color:#94a3b8;margin:0 0 18px;">New Google accounts receive a <strong>1-month (30-day) Free Trial</strong> automatically. Continue afterwards for <strong>৳99 BDT/month</strong> via bKash.</p>
 
           <!-- Signed Out Panel -->
           <div id="accountSignedOutView" class="google-signin-box">
             <div style="font-size:14px;font-weight:700;color:#f8fafc;">Continue with Google</div>
-            <p style="font-size:12.5px;color:#94a3b8;margin:6px 0 0;">One-tap sign in to link your account and 1-month VIP privileges.</p>
+            <p style="font-size:12.5px;color:#94a3b8;margin:6px 0 10px;">One-tap sign in to unlock your 30-day Free Trial &amp; sync VIP access.</p>
+            <span class="trial-highlight-pill">New Gmail Users: 1-Month Free Trial Included</span>
             <div id="googleSignInBtnWrap" class="google-btn-host"></div>
             <div id="googleAuthNotice" class="vip-status-message hidden" style="margin-top:10px;text-align:left;"></div>
           </div>
@@ -3672,18 +3673,18 @@
             </div>
           </div>
 
-          <!-- 1-Month VIP Subscription Status Card -->
+          <!-- 1-Month VIP / Trial Subscription Status Card -->
           <div id="accountSubCard" class="account-sub-card is-free">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:13.5px;font-weight:800;color:#fff;" id="accountPlanTitle">Free Tier</span>
               <span class="badge badge-outline" id="accountPlanBadge">Standard Access</span>
             </div>
-            <p style="font-size:12.5px;color:#cbd5e1;margin:6px 0 0;" id="accountPlanDesc">Activate a VIP passcode below to unlock a 1-month (30-day) ad-free 4K VIP subscription.</p>
+            <p style="font-size:12.5px;color:#cbd5e1;margin:6px 0 0;" id="accountPlanDesc">Sign in with Google for an automatic 1-month Free Trial, or upgrade anytime for ৳99 BDT/month via bKash.</p>
             <div class="account-sub-bar hidden" id="accountSubBarWrap">
               <div class="account-sub-bar-fill" id="accountSubBarFill" style="width:100%;"></div>
             </div>
             <div style="margin-top:12px;">
-              <button type="button" class="btn btn-primary btn-sm" id="openVipFromAccountBtn">Activate / Manage 1-Month VIP Pass</button>
+              <button type="button" class="btn btn-primary btn-sm" id="openVipFromAccountBtn">Subscribe / Renew 1-Month VIP (৳99 bKash)</button>
             </div>
           </div>
         </div>
@@ -3701,7 +3702,7 @@
               </svg>
             </div>
             <h2>moviehub.stream 1-Month VIP Pass</h2>
-            <p class="vip-subtitle" id="vipModalSubtitle">Activate a VIP passcode for a 1-month (30-day) subscription unlocking Ultra-fast 4K streaming, 300% Studio Sound Booster, ad-free cinema, and priority Live Sports. Sign in with Google to sync your 30-day pass across devices.</p>
+            <p class="vip-subtitle" id="vipModalSubtitle">New Google accounts start with an automatic <strong>1-Month (30-Day) Free Trial</strong>. Continue or renew any time for <strong>৳99 BDT / Month</strong> via bKash to keep Ultra 4K streaming, 300% Sound Booster, ad-free cinema, and Live Sports.</p>
           </div>
 
           <!-- VIP Perks Grid -->
@@ -3738,7 +3739,66 @@
 
           <!-- Ways to Support / Pay -->
           <div class="vip-ways-to-pay">
-            <h4 class="vip-section-title">Support &amp; Get a 1-Month VIP Pass</h4>
+            <!-- Direct bKash 99 BDT Payment Gateway -->
+            <div class="bkash-gateway-card" id="bkashGatewayCard">
+              <div class="bkash-header">
+                <div class="bkash-header-left">
+                  <span class="bkash-logo-pill">bKash Gateway</span>
+                  <div>
+                    <h4 class="bkash-title">1-Month Premium VIP — ৳99 BDT</h4>
+                    <p class="bkash-sub">Direct bKash payment for 30 days of full ad-free 4K VIP access</p>
+                  </div>
+                </div>
+                <span class="bkash-price-badge">৳99 / 30 Days</span>
+              </div>
+
+              <!-- Auth Required Notice for Signed-Out Users -->
+              <div id="bkashAuthRequiredBox" class="bkash-auth-box">
+                <p>Sign in with your Google Account first to claim a <strong>30-day Free Trial</strong> (new Gmail) or pay <strong>৳99 BDT</strong> via bKash.</p>
+                <button type="button" class="bkash-pay-cta" id="openAccountFromVipBtn">Sign In with Google to Continue</button>
+              </div>
+
+              <!-- Step 1: Start bKash Payment (Signed-In Users) -->
+              <div id="bkashStartBox" class="hidden">
+                <button type="button" class="bkash-pay-cta" id="startBkashCheckoutBtn">Pay ৳99 BDT with bKash (1-Month VIP)</button>
+              </div>
+
+              <!-- Step 2: Interactive bKash Personal / Gateway Payment Screen -->
+              <div id="bkashCheckoutBox" class="bkash-checkout-panel hidden">
+                <div class="bkash-number-panel">
+                  <div>
+                    <div class="bkash-meta-label">bKash Personal Number (Send Money)</div>
+                    <div class="bkash-number-val"><code id="bkashReceiverNumber">Loading...</code></div>
+                  </div>
+                  <div class="bkash-number-actions">
+                    <span class="bkash-order-ref" id="bkashOrderRefBadge">Ref: MH-...</span>
+                    <button type="button" class="btn-copy-crypto" id="copyBkashNumberBtn">Copy Number</button>
+                  </div>
+                </div>
+
+                <ol class="bkash-steps">
+                  <li>Open your <strong>bKash App</strong> (or dial <code>*247#</code>) and select <strong>Send Money</strong>.</li>
+                  <li>Send exact amount <strong>৳99 BDT</strong> to the number above (optional Reference: <strong id="bkashRefInline">MH</strong>).</li>
+                  <li>Enter your sender bKash number and the <strong>Transaction ID (TrxID)</strong> below to activate 1-month VIP immediately.</li>
+                </ol>
+
+                <div class="bkash-form-grid">
+                  <div>
+                    <label class="bkash-field-label" for="bkashSenderInput">Your bKash Number</label>
+                    <input type="tel" id="bkashSenderInput" class="vip-code-input" placeholder="01XXXXXXXXX" maxlength="14" />
+                  </div>
+                  <div>
+                    <label class="bkash-field-label" for="bkashTrxInput">bKash Transaction ID (TrxID)</label>
+                    <input type="text" id="bkashTrxInput" class="vip-code-input" placeholder="e.g. BKA8F3K9L2" maxlength="16" />
+                  </div>
+                </div>
+                <button type="button" class="bkash-pay-cta" id="verifyBkashBtn" style="margin-top:10px;width:100%;">Verify ৳99 Payment &amp; Activate 1-Month VIP</button>
+              </div>
+
+              <div class="vip-status-message hidden" id="bkashStatusMsg" style="margin-top:10px;"></div>
+            </div>
+
+            <h4 class="vip-section-title">International Support &amp; VIP Options</h4>
             <div class="vip-pay-buttons">
               <a href="https://buymeacoffee.com" target="_blank" rel="noopener noreferrer" class="vip-pay-btn bmac-btn"
                 id="vipBmacLink">
@@ -3856,10 +3916,10 @@
 
             <details class="seo-faq-card">
               <summary class="seo-faq-q">
-                <span class="seo-faq-q-left"><span class="seo-faq-num">03</span><span>How do Google Account login and the 1-Month VIP Pass work?</span></span>
+                <span class="seo-faq-q-left"><span class="seo-faq-num">03</span><span>How do Google Free Trial, ৳99 bKash Payment &amp; VIP Pass work?</span></span>
                 <span class="seo-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
               </summary>
-              <p class="seo-faq-a">Click <strong>Sign In</strong> in the navigation bar to link your Google Account. When you activate a VIP Pass code, your <strong>1-month (30-day) VIP subscription</strong> unlocks ad-free 4K playback, 300% Studio Sound Booster, and account-synced privileges across your devices for 30 days.</p>
+              <p class="seo-faq-a">Click <strong>Sign In</strong> to authenticate with your Google Account—new Gmail users automatically unlock a <strong>1-month (30-day) Free Trial</strong> immediately upon sign-in. Afterwards, you can renew or upgrade anytime for <strong>৳99 BDT/month via bKash</strong> directly inside the VIP Pass modal.</p>
             </details>
 
             <details class="seo-faq-card">
@@ -4478,7 +4538,7 @@
   </div>
 </div>
 
-<script src="/app.js?v=20261214_v42"></script>
+<script src="/app.js?v=20261214_v43"></script>
 <!-- Progressive Web App (PWA) Service Worker Registration & Localhost Cache Bypass -->
 <script>
   if ('serviceWorker' in navigator) {

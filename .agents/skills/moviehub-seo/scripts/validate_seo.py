@@ -76,6 +76,10 @@ def validate_index_html() -> None:
     if '<link rel="canonical" href="https://moviehub.stream/"' not in html:
         fail("Missing canonical tag for https://moviehub.stream/ in web/index.html")
 
+    h1s = re.findall(r"<h1\b[^>]*>.*?</h1>", html, re.S)
+    if len(h1s) != 1:
+        fail(f"Expected strictly 1 <h1> in web/index.html, found {len(h1s)}")
+
     ld_blocks = re.findall(
         r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S
     )

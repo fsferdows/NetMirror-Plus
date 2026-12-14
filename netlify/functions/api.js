@@ -715,7 +715,7 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     embedUrls.push({
       key: "vidsrc_su",
       name: "VidSrc Cloud (HD)",
-      priority: 3,
+      priority: 8,
       quality: "1080p",
       url: isSeries
         ? `https://vidsrc.su/embed/tv/${vidTargetId}/${s}/${ep}`
@@ -728,51 +728,11 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     embedUrls.push({
       key: "vidsrc_pm",
       name: "VidSrc Pro (HD)",
-      priority: 3,
+      priority: 8,
       quality: "1080p",
       url: isSeries
         ? `https://vidsrc.pm/embed/tv/${vidTargetId}/${s}/${ep}`
         : `https://vidsrc.pm/embed/movie/${vidTargetId}`,
-    });
-  }
-
-  // 13. SmashyStream (Cinema HD)
-  if (imdbId || tmdbId) {
-    const pParam = imdbId ? `imdb=${imdbId}` : `tmdb=${tmdbId}`;
-    embedUrls.push({
-      key: "smashy",
-      name: "SmashyStream (Cinema HD)",
-      priority: 3,
-      quality: "1080p",
-      url: isSeries
-        ? `https://embed.smashystream.com/playere.php?${pParam}&season=${s}&episode=${ep}`
-        : `https://embed.smashystream.com/playere.php?${pParam}`,
-    });
-  }
-
-  // 14. VidMario (Cloud Mirror)
-  if (vidTargetId) {
-    embedUrls.push({
-      key: "vidmario",
-      name: "VidMario (Cloud Mirror)",
-      priority: 3,
-      quality: "HD",
-      url: isSeries
-        ? `https://player.vidmario.net/embed/tv/${vidTargetId}/${s}/${ep}`
-        : `https://player.vidmario.net/embed/movie/${vidTargetId}`,
-    });
-  }
-
-  // 15. Frembed (Global Multi-Sub)
-  if (vidTargetId) {
-    embedUrls.push({
-      key: "frembed",
-      name: "Frembed (Multi-Sub)",
-      priority: 3,
-      quality: "HD",
-      url: isSeries
-        ? `https://frembed.lol/api/serie.php?id=${vidTargetId}&sa=${s}&epi=${ep}`
-        : `https://frembed.lol/api/film.php?id=${vidTargetId}`,
     });
   }
 
@@ -854,29 +814,67 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
     if (server.key === "vidsrc_me") {
       if (!tmdbId && !imdbId) return null;
       const tryVidSrcApi = async (paramStr) => {
-        const apiUrl = isSeries
-          ? `https://data.vidsrc.sh/api.php?type=tv&${paramStr}&season=${s}&episode=${ep}`
-          : `https://data.vidsrc.sh/api.php?type=movie&${paramStr}`;
-        const r = await fetch(apiUrl, {
-          headers: { "User-Agent": PROBE_UA, Referer: "https://stellarconductornexus.com/" },
-          signal: AbortSignal.timeout(2600),
-        });
-        if (!r.ok) return false;
-        const j = await r.json().catch(() => null);
-        return String(j?.status_code || "") === "200" && Boolean(j?.data);
+        try {
+          const apiUrl = isSeries
+            ? `https://data.vidsrc.sh/api.php?type=tv&${paramStr}&season=${s}&episode=${ep}`
+            : `https://data.vidsrc.sh/api.php?type=movie&${paramStr}`;
+          const r = await fetch(apiUrl, {
+            headers: { "User-Agent": PROBE_UA, Referer: "https://stellarconductornexus.com/" },
+            signal: AbortSignal.timeout(2600),
+          });
+          if (!r.ok) return "blocked";
+          const j = await r.json().catch(() => null);
+          if (!j) return "blocked";
+          const code = String(j.status_code || "");
+          if (code === "200" && Boolean(j.data)) return "found";
+          if (code === "404") return "missing";
+          return "blocked";
+        } catch {
+          return "blocked";
+        }
       };
 
       let matchedUrl = null;
-      if (tmdbId && await tryVidSrcApi(`tmdb=${tmdbId}`)) {
-        matchedUrl = isSeries
-          ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
-          : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`;
-      } else if (imdbId && await tryVidSrcApi(`imdb=${imdbId}`)) {
-        matchedUrl = isSeries
-          ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
-          : `https://vidsrc.me/embed/movie?imdb=${imdbId}`;
+      let hadBlocked = false;
+      if (tmdbId) {
+        const st = await tryVidSrcApi(`tmdb=${tmdbId}`);
+        if (st === "found") {
+          matchedUrl = isSeries
+            ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+            : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`;
+        } else if (st === "blocked") {
+          hadBlocked = true;
+        }
       }
-      if (!matchedUrl) return null;
+      if (!matchedUrl && imdbId) {
+        const st = await tryVidSrcApi(`imdb=${imdbId}`);
+        if (st === "found") {
+          matchedUrl = isSeries
+            ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
+            : `https://vidsrc.me/embed/movie?imdb=${imdbId}`;
+        } else if (st === "blocked") {
+          hadBlocked = true;
+        }
+      }
+      if (!matchedUrl) {
+        if (!hadBlocked || isUnreleased) return null;
+        const fallbackUrl = imdbId
+          ? (isSeries
+              ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
+              : `https://vidsrc.me/embed/movie?imdb=${imdbId}`)
+          : (isSeries
+              ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+              : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`);
+        return {
+          name: server.name,
+          url: fallbackUrl,
+          quality: "1080p",
+          priority: 6,
+          verifiedExact: false,
+          badge: "Live",
+          ping_ms: Math.max(18, Date.now() - started),
+        };
+      }
       return {
         name: server.name,
         url: matchedUrl,
@@ -900,15 +898,24 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
       if (!vrRes.ok) return null;
       const vrData = await vrRes.json().catch(() => null);
       if (!vrData || typeof vrData !== "object") return null;
-      const liveSources = Object.values(vrData).filter((v) => v && typeof v.url === "string" && v.url.length > 10);
-      if (liveSources.length < 2) return null;
+      const liveSources = Object.values(vrData).filter(
+        (v) => v && typeof v.url === "string" && v.url.trim().length > 20 && Boolean((v.language || v.type || "").trim())
+      );
+      if (liveSources.length === 0) return null;
+      const vrLangs = Array.from(
+        new Set(
+          liveSources
+            .map((v) => String(v.language || "").trim())
+            .filter((l) => l && l.toLowerCase() !== "original")
+        )
+      );
       return {
         name: server.name,
         url: server.url,
         quality: "4K",
-        priority: 4,
+        priority: 3,
         verifiedExact: true,
-        badge: "Verified",
+        badge: vrLangs.length > 0 ? `Verified (${vrLangs.slice(0, 2).join("/")})` : "Verified",
         ping_ms: Math.max(18, Date.now() - started),
       };
     }
@@ -1056,14 +1063,14 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
         name: server.name,
         url: server.url,
         quality: "4K",
-        priority: 7,
+        priority: 4,
         verifiedExact: text.length > 25000,
         badge: text.length > 25000 ? "Verified" : "Live",
         ping_ms: pingMs,
       };
     }
 
-    // Standard SPA / Embed Hosts (VidSrc.su, VidSrc.pm, SmashyStream, VidMario, Frembed)
+    // Standard SPA / Embed Hosts (VidSrc.su, VidSrc.pm)
     if (isUnreleased) return null;
     if (BODY_MISSING_RE.test(text.replace(/<script[\s\S]*?<\/script>/gi, "").slice(0, 4000))) {
       return null;
@@ -1087,7 +1094,7 @@ async function verifyAvailableEmbedServers(candidates, context) {
   const results = await Promise.all(candidates.map((s) => probeSingleEmbedServer(s, context)));
   const alive = results.filter(Boolean);
   const hasRealContentMatch = alive.some((s) => s.verifiedExact || s.quality === "CAM");
-  if (!hasRealContentMatch && !context?.hasDirectStreams) {
+  if (context?.isUnreleased && !hasRealContentMatch && !context?.hasDirectStreams) {
     return [];
   }
   alive.sort((a, b) => {
@@ -1102,7 +1109,7 @@ async function verifyAvailableEmbedServers(candidates, context) {
     }
     return (a.ping_ms || 999) - (b.ping_ms || 999);
   });
-  return alive;
+  return alive.slice(0, 8);
 }
 
 let sportsCache = null;
@@ -3516,7 +3523,7 @@ async function handleStreams(id, params) {
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
   const forceRefresh = params.refresh === "1" || params.fresh === "1";
-  const cacheKey = `streams:v3:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cacheKey = `streams:v4:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {

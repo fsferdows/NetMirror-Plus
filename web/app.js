@@ -4662,13 +4662,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
     {
       "id": {
         "provider": "tmdb",
-        "value": "1084736"
+        "value": "1112426"
       },
-      "tmdb_id": "1084736",
+      "tmdb_id": "1112426",
       "title": "Stree 2",
       "year": "2024",
-      "rating": 7.3,
-      "poster_url": "https://image.tmdb.org/t/p/w500/m2zxbOiTsvN9aK37cKk18V1d6K3.jpg",
+      "rating": 6.7,
+      "poster_url": "https://image.tmdb.org/t/p/w500/nfnhwfUEFuSOxxf4jDdBlY6Lccw.jpg",
       "tag": "Hindi",
       "media_type": "movie"
     },
@@ -4688,26 +4688,26 @@ const DEFAULT_SHOWCASE_CATALOG = {
     {
       "id": {
         "provider": "tmdb",
-        "value": "786892"
+        "value": "784651"
       },
-      "tmdb_id": "786892",
+      "tmdb_id": "784651",
       "title": "Fighter",
       "year": "2024",
-      "rating": 7.0,
-      "poster_url": "https://image.tmdb.org/t/p/w500/zDZowwb9STn4o4r0a0aK0qF5q8U.jpg",
+      "rating": 6.1,
+      "poster_url": "https://image.tmdb.org/t/p/w500/zqFuriKJ6pYDvf72kXNLONnuE8k.jpg",
       "tag": "Hindi",
       "media_type": "movie"
     },
     {
       "id": {
         "provider": "tmdb",
-        "value": "823464"
+        "value": "801688"
       },
-      "tmdb_id": "823464",
+      "tmdb_id": "801688",
       "title": "Kalki 2898 AD",
       "year": "2024",
-      "rating": 7.2,
-      "poster_url": "https://image.tmdb.org/t/p/w500/fa7mK5qJc61aF9M1Qp3v5X9Lg9p.jpg",
+      "rating": 6.4,
+      "poster_url": "https://image.tmdb.org/t/p/w500/rstcAnBeCkxNQjNp3YXrF6IP1tW.jpg",
       "tag": "Hindi",
       "media_type": "movie"
     },
@@ -4828,51 +4828,51 @@ const DEFAULT_SHOWCASE_CATALOG = {
     {
       "id": {
         "provider": "tmdb",
-        "value": "785084"
+        "value": "587412"
       },
-      "tmdb_id": "785084",
+      "tmdb_id": "587412",
       "title": "KGF: Chapter 2",
       "year": "2022",
-      "rating": 7.8,
-      "poster_url": "https://image.tmdb.org/t/p/w500/kh9j1pD6B77a28Z2c6z8Fq67bA8.jpg",
+      "rating": 7.4,
+      "poster_url": "https://image.tmdb.org/t/p/w500/khNVygolU0TxLIDWff5tQlAhZ23.jpg",
       "tag": "Kannada",
       "media_type": "movie"
     },
     {
       "id": {
         "provider": "tmdb",
-        "value": "1004021"
+        "value": "858485"
       },
-      "tmdb_id": "1004021",
+      "tmdb_id": "858485",
       "title": "Kantara",
       "year": "2022",
-      "rating": 8.0,
-      "poster_url": "https://image.tmdb.org/t/p/w500/5k7mZgC3fD7f8bZ3zL9jB5vD7kY.jpg",
+      "rating": 7.2,
+      "poster_url": "https://image.tmdb.org/t/p/w500/jIsKmkxMzdCZ0Ux1GVSnu8m6Na6.jpg",
       "tag": "Kannada",
       "media_type": "movie"
     },
     {
       "id": {
         "provider": "tmdb",
-        "value": "853521"
+        "value": "634120"
       },
-      "tmdb_id": "853521",
+      "tmdb_id": "634120",
       "title": "777 Charlie",
       "year": "2022",
-      "rating": 8.2,
-      "poster_url": "https://image.tmdb.org/t/p/w500/2L3A3mY5zB8uK7vF6p3xK7aP8o9.jpg",
+      "rating": 7.6,
+      "poster_url": "https://image.tmdb.org/t/p/w500/qArPmXH0aWsT3SEtYl8XrU2Oz48.jpg",
       "tag": "Kannada",
       "media_type": "movie"
     },
     {
       "id": {
         "provider": "tmdb",
-        "value": "939243"
+        "value": "1213243"
       },
-      "tmdb_id": "939243",
+      "tmdb_id": "1213243",
       "title": "Toxic",
       "year": "2026",
-      "rating": 7.6,
+      "rating": 7.3,
       "poster_url": "https://image.tmdb.org/t/p/w500/5RTd3YCLWbEhbe9OXRuNX3pbT5U.jpg",
       "tag": "Kannada",
       "media_type": "movie"
@@ -6133,7 +6133,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
 
     // Check memory or session cache first for fast 0ms restores
-    const cacheKey = `tmdb_v58_cache_${cat.key}`;
+    const cacheKey = `tmdb_v59_cache_${cat.key}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -8409,7 +8409,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     blank.className = 'embed-player-iframe hidden';
     blank.setAttribute('allowfullscreen', '');
     blank.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
-    blank.setAttribute('referrerpolicy', 'no-referrer');
+    blank.setAttribute('referrerpolicy', 'origin');
     if (parent) {
       parent.replaceChild(blank, el.embedPlayerIframe);
       el.embedPlayerIframe = blank;
@@ -8429,7 +8429,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     frame.className = 'embed-player-iframe';
     frame.setAttribute('allowfullscreen', 'true');
     frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
-    frame.setAttribute('referrerpolicy', 'no-referrer');
+    frame.setAttribute('referrerpolicy', 'origin');
     frame.setAttribute('loading', 'eager');
     frame.setAttribute('fetchpriority', 'high');
     frame.src = url;
@@ -8443,7 +8443,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       el.embedPlayerIframe = frame;
     } else {
       el.embedPlayerIframe.removeAttribute('sandbox');
-      el.embedPlayerIframe.setAttribute('referrerpolicy', 'no-referrer');
+      el.embedPlayerIframe.setAttribute('referrerpolicy', 'origin');
       el.embedPlayerIframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
       el.embedPlayerIframe.setAttribute('loading', 'eager');
       el.embedPlayerIframe.setAttribute('fetchpriority', 'high');

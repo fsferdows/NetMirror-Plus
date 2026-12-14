@@ -383,9 +383,15 @@ export default {
     const pathname = url.pathname;
 
     // Canonical host consolidation: 301 www.moviehub.stream -> moviehub.stream
-    if (url.hostname === "www.moviehub.stream") {
+    if (url.hostname === "www.moviehub.stream" || request.headers.get("host") === "www.moviehub.stream") {
       const targetUrl = `${ORIGIN}${url.pathname}${url.search}`;
-      return Response.redirect(targetUrl, 301);
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: targetUrl,
+          "Cache-Control": "no-store",
+        },
+      });
     }
 
     if (
@@ -448,19 +454,25 @@ export default {
     if (env.ASSETS) {
       const seoTarget = resolveSeoTarget(url);
       if (seoTarget && (request.method === "GET" || request.method === "HEAD")) {
-        const indexUrl = new URL("/index.html", url.origin);
-        const baseRes = await env.ASSETS.fetch(new Request(indexUrl, request));
-        if (baseRes.ok) {
-          const headers = new Headers(baseRes.headers);
-          headers.set("Content-Type", "text/html; charset=utf-8");
-          headers.set("X-Robots-Tag", "index, follow, max-image-preview:large");
-          headers.set("X-Content-Type-Options", "nosniff");
-          headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-          const cleanRes = new Response(baseRes.body, {
-            status: 200,
-            headers,
-          });
-          return applyEdgeSeoHtmlRewrite(cleanRes, seoTarget);
+        try {
+          const rootUrl = new URL("/", url.origin);
+          const baseRes = await env.ASSETS.fetch(new Request(rootUrl.toString(), { method: "GET" }));
+          if (baseRes.ok) {
+            const headers = new Headers(baseRes.headers);
+            headers.set("Content-Type", "text/html; charset=utf-8");
+            headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+            headers.set("X-Robots-Tag", "index, follow, max-image-preview:large");
+            headers.set("X-Content-Type-Options", "nosniff");
+            headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+            if (request.method === "HEAD") {
+              if (baseRes.body) await baseRes.body.cancel().catch(() => {});
+              return new Response(null, { status: 200, headers });
+            }
+            const cleanRes = new Response(baseRes.body, { status: 200, headers });
+            return applyEdgeSeoHtmlRewrite(cleanRes, seoTarget);
+          }
+        } catch (seoErr) {
+          console.error("Edge SSR rewrite error:", seoErr?.message || seoErr);
         }
       }
 
@@ -474,8 +486,8 @@ export default {
         return assetRes;
       }
 
-      const indexUrl = new URL("/index.html", url.origin);
-      return env.ASSETS.fetch(new Request(indexUrl, request));
+      const rootUrl = new URL("/", url.origin);
+      return env.ASSETS.fetch(new Request(rootUrl.toString(), { method: "GET" }));
     }
 
     return new Response("Not Found", { status: 404 });

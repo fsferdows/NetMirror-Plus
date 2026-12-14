@@ -9558,10 +9558,22 @@ const DEFAULT_SHOWCASE_CATALOG = {
   // ==========================================================================
   function setupEventListeners() {
     try {
-    // Window Scroll Navbar Style
+    // Window Scroll Navbar Style (passive + rAF guarded to eliminate mobile scroll jank)
+    let lastNavbarScrolled = window.scrollY > 40;
+    let navbarScrollScheduled = false;
+    if (el.navbar) el.navbar.classList.toggle('scrolled', lastNavbarScrolled);
     window.addEventListener('scroll', () => {
-      el.navbar.classList.toggle('scrolled', window.scrollY > 40);
-    });
+      if (navbarScrollScheduled) return;
+      navbarScrollScheduled = true;
+      requestAnimationFrame(() => {
+        navbarScrollScheduled = false;
+        const isScrolled = window.scrollY > 40;
+        if (isScrolled !== lastNavbarScrolled && el.navbar) {
+          lastNavbarScrolled = isScrolled;
+          el.navbar.classList.toggle('scrolled', isScrolled);
+        }
+      });
+    }, { passive: true });
 
     // Logo Click
     if (el.logoBtn) el.logoBtn.addEventListener('click', (e) => {

@@ -852,12 +852,13 @@ body {
   z-index: 35;
   margin: 12px 0 28px;
   padding: 10px 0;
-  background: rgba(7, 16, 30, 0.88);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(7, 16, 30, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all 0.25s ease;
+  transform: translate3d(0, 0, 0);
+  contain: layout style;
 }
 
 .home-category-scroll {
@@ -865,8 +866,10 @@ body {
   align-items: center;
   gap: 8px;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
   padding: 2px 4px;
 }
 
@@ -885,7 +888,7 @@ body {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3037,7 +3040,7 @@ body {
   width: 100%;
   box-sizing: border-box;
   text-align: left;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   user-select: none;
 }
 
@@ -3758,7 +3761,7 @@ body.player-in-fullscreen {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   white-space: nowrap;
   flex-shrink: 0;
   user-select: none;
@@ -3863,7 +3866,7 @@ body.player-in-fullscreen {
   border-radius: 8px;
   padding: 6px;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
 .watch-rec-card:hover {
@@ -7221,9 +7224,20 @@ kbd {
   }
 
   .home-category-bar {
+    position: sticky !important;
     top: calc(56px + env(safe-area-inset-top, 0px)) !important;
     margin: 8px 0 18px !important;
     padding: 8px 0 !important;
+    background: #070d1c !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: none !important;
+    transform: translate3d(0, 0, 0) !important;
+    contain: layout style paint !important;
+  }
+
+  .rail-section {
+    contain: layout style;
   }
 
   /* Universal Prevention of iOS Safari Auto-Zoom on form inputs */
@@ -7244,9 +7258,10 @@ kbd {
     padding-left: calc(12px + env(safe-area-inset-left, 0px)) !important;
     padding-right: calc(12px + env(safe-area-inset-right, 0px)) !important;
     background: rgba(4, 7, 20, 0.98) !important;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    transform: translate3d(0, 0, 0) !important;
     z-index: 1100 !important;
   }
 
@@ -9140,6 +9155,28 @@ kbd {
 
 /* 8. Touch Screen Hardware Optimizations */
 @media (hover: none) and (pointer: coarse) {
+  .home-category-bar,
+  .navbar,
+  .mobile-bottom-nav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .home-category-bar {
+    background: #070d1c !important;
+    transform: translate3d(0, 0, 0) !important;
+    contain: layout style paint !important;
+  }
+
+  .mobile-bottom-nav {
+    background: #090e18 !important;
+    transform: translate3d(0, 0, 0) !important;
+  }
+
+  .cat-pill:hover {
+    transform: none !important;
+  }
+
   .rail-nav-btn {
     display: none !important;
   }
@@ -9181,7 +9218,7 @@ kbd {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   white-space: nowrap;
 }
 
@@ -9406,7 +9443,7 @@ kbd {
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
 .account-nav-btn:hover {

@@ -1,4 +1,4 @@
-# Movie Hub (NetMirror) – moviehub.stream
+# Movie Hub – moviehub.stream
 > High-speed HD & 4K entertainment hub for movies, web series, Bangladeshi cinema (Movie BD), anime, K-Dramas, and 24/7 live sports with built-in 300% studio audio booster and AdShield protection.
 
 ## Overview

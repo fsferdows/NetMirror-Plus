@@ -1,8 +1,8 @@
-# Movie Hub (NetMirror) – Full Knowledge & Platform Reference
+# Movie Hub – Full Knowledge & Platform Reference
 > Cinema, Web Series, Bangladeshi Movies (Movie BD), Anime, K-Dramas & 24/7 Live Sports Streaming Platform on https://moviehub.stream/
 
 ## 1. Identity & Canonical Access
-- **Brand Name:** Movie Hub (NetMirror Plus)
+- **Brand Name:** Movie Hub (moviehub.stream)
 - **Canonical URL:** https://moviehub.stream/
 - **Publisher / Lead Architect:** FS FERDOWS (`fsferdows04@gmail.com`, https://github.com/fsferdows)
 - **Supported Platforms:** Responsive Web, Android PWA/APK, iOS Home Screen, macOS DMG/PKG, Windows, Linux, Chromium Extension.

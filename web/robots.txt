@@ -1,5 +1,5 @@
 # ==============================================================================
-# moviehub.stream (Movie Hub / NetMirror) – Robots.txt
+# moviehub.stream (Movie Hub) – Robots.txt
 # Canonical Host: https://moviehub.stream/
 # ==============================================================================
 

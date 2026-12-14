@@ -126,7 +126,7 @@ const SEO_ROUTES = {
     description:
       "Browse popular Netflix original series, sci-fi thrillers, documentaries, and blockbuster original films indexed cleanly on Movie Hub.",
     keywords:
-      "Netflix originals, watch Netflix series, streaming originals showcase, NetMirror Netflix",
+      "Netflix originals, watch Netflix series, streaming originals showcase, Movie Hub",
     h1: "Netflix Originals Collection",
     lead:
       "Browse global hits, sci-fi sagas, and limited thriller series featured from the Netflix Originals catalog.",

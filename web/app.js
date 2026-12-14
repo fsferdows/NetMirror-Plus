@@ -479,10 +479,33 @@
     return 0;
   }
 
-  // Fallback poster image generator
+  // Fallback poster image generator (Movie title only)
   function fallbackPoster(title) {
-    const cleanTitle = (title || 'Movie').slice(0, 16);
-    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect width="300" height="450" fill="%23141b2b"/><text x="50%" y="45%" fill="%23e50914" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle">NETMIRROR</text><text x="50%" y="55%" fill="%23a0aab8" font-size="14" font-family="sans-serif" text-anchor="middle">${encodeURIComponent(cleanTitle)}</text></svg>`;
+    const clean = cleanDisplayTitle(title || 'Movie') || 'Movie';
+    const words = clean.split(/\s+/).filter(Boolean);
+    const lines = [];
+    let current = '';
+    for (const w of words) {
+      const next = current ? `${current} ${w}` : w;
+      if (next.length <= 16) {
+        current = next;
+      } else {
+        if (current) lines.push(current);
+        current = w.slice(0, 16);
+        if (lines.length >= 2) break;
+      }
+    }
+    if (current && lines.length < 3) lines.push(current);
+    if (!lines.length) lines.push('Movie');
+
+    const safeEncode = (str) => encodeURIComponent(str).replace(/'/g, '%27').replace(/"/g, '%22');
+    const startY = lines.length === 1 ? 230 : lines.length === 2 ? 215 : 200;
+    const textSvg = lines.map((line, idx) => {
+      const y = startY + idx * 32;
+      return `<text x="50%" y="${y}" fill="%23f8fafc" font-size="22" font-family="sans-serif" font-weight="700" text-anchor="middle">${safeEncode(line)}</text>`;
+    }).join('');
+
+    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect width="300" height="450" fill="%23141b2b"/><rect x="18" y="18" width="264" height="414" rx="12" fill="none" stroke="%23e50914" stroke-opacity="0.35" stroke-width="2"/>${textSvg}</svg>`;
   }
 
   // ==========================================================================
@@ -498,6 +521,7 @@
       .replace(/&gt;/g, '>')
       .replace(/\[.*?\]/g, '')
       .replace(/\(.*?\)/g, '')
+      .replace(/\bnetmirror(\s*plus)?\b/gi, '')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -6825,7 +6849,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       el.modalPoster.src = poster;
       el.modalHeroBg.style.backgroundImage = `url('${poster}')`;
       el.modalTitle.textContent = displayTitle;
-      el.modalTagline.textContent = details.tagline || '';
+      el.modalTagline.textContent = (details.tagline || '').replace(/\bnetmirror(\s*plus)?\b/gi, '').replace(/\s+/g, ' ').trim();
       el.modalYear.textContent = details.year || '2025';
       el.modalDuration.textContent = formatDisplayDuration(details.duration, details.media_type === 'series');
       el.modalMediaType.textContent = details.media_type === 'series' ? 'TV SERIES' : 'MOVIE';
@@ -8903,16 +8927,18 @@ const DEFAULT_SHOWCASE_CATALOG = {
   }
 
   async function executeSearch(query) {
+    const cleanQuery = (query || '').replace(/\bnetmirror(\s*plus)?\b/gi, '').replace(/\s+/g, ' ').trim() || query;
     if (el.searchInput) el.searchInput.blur();
-    state.currentQuery = query;
+    state.currentQuery = cleanQuery;
     state.gridPage = 1;
     switchView('grid');
-    el.gridTitle.textContent = `Results for "${query}"`;
+    document.title = `${cleanQuery} | moviehub.stream`;
+    el.gridTitle.textContent = cleanQuery;
     el.gridSubtitle.textContent = 'Searching moviehub.stream catalog...';
     el.mediaGrid.innerHTML = '<div style="color:var(--text-muted);padding:40px;">Searching...</div>';
 
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&page=1`);
+      const res = await fetch(`/api/search?q=${encodeURIComponent(cleanQuery)}&page=1`);
       if (!res.ok) throw new Error('Search failed');
       const items = await res.json();
       state.gridItems = items;

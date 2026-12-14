@@ -689,8 +689,22 @@
           state.clientId = cfg.googleClientId || '';
           initGoogleButton();
         }
+        const meRes = await fetch('/api/auth/me', {
+          credentials: 'include',
+          cache: 'no-store',
+          headers: authHeaders(),
+        });
+        if (meRes.ok) {
+          const me = await meRes.json();
+          if (me.authenticated && me.user) {
+            setAuth(me.sessionToken || getToken(), me.user);
+            await loadDashboard();
+            if (document.getElementById('dashboard').classList.contains('hidden')) {
+              document.getElementById('authError').textContent = `Signed in as ${me.user.email}, but this email does not have Admin privileges.`;
+            }
+          }
+        }
       } catch {}
-      await loadDashboard();
     })();
   </script>
 </body>

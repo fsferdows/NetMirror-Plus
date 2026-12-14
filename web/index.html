@@ -65,7 +65,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261214_v53" />
+  <link rel="stylesheet" href="/styles.css?v=20261214_v54" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <!-- Structured Data: Schema.org JSON-LD (WebSite, Organization, WebApplication, ItemList, FAQPage) -->
@@ -211,7 +211,7 @@
       min-height: 100vh;
     }
   </style>
-  <script src="/monetization-config.js?v=20261214_v53"></script>
+  <script src="/monetization-config.js?v=20261214_v54"></script>
   <!-- Google AdSense (ca-pub-4512671475286537) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537"
     crossorigin="anonymous"></script>
@@ -3564,9 +3564,14 @@
             <div class="account-sub-bar hidden" id="accountSubBarWrap">
               <div class="account-sub-bar-fill" id="accountSubBarFill" style="width:100%;"></div>
             </div>
-            <div style="margin-top:12px;">
+            <div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary btn-sm" id="openVipFromAccountBtn">Subscribe / Renew 1-Month VIP (৳99 bKash)</button>
+              <a href="https://wa.me/8801633309081?text=Hello%20MovieHub%20Support%2C%20I%20need%20help%20with%20my%20account." target="_blank" rel="noopener noreferrer" class="whatsapp-support-chip" title="Chat on WhatsApp: 01633309081">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.67-1.38 1.28-1.91 1.36-.49.07-1.12.1-1.81-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .38.01.55.01.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.09.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.36z"/></svg>
+                <span>WhatsApp Support (01633309081)</span>
+              </a>
             </div>
+            <div id="accountPendingNote" class="bkash-account-pending hidden"></div>
           </div>
         </div>
       </div>
@@ -3624,10 +3629,16 @@
             <div class="bkash-gateway-card" id="bkashGatewayCard">
               <div class="bkash-header">
                 <div class="bkash-header-left">
-                  <span class="bkash-logo-pill">bKash Gateway</span>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="bkash-logo-pill">bKash Gateway</span>
+                    <a href="https://wa.me/8801633309081?text=Hello%20MovieHub%20Support%2C%20I%20need%20help%20with%20my%20bKash%20VIP%20payment." id="bkashWhatsappHeaderLink" target="_blank" rel="noopener noreferrer" class="whatsapp-support-chip" title="Contact Support on WhatsApp: 01633309081">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.67-1.38 1.28-1.91 1.36-.49.07-1.12.1-1.81-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .38.01.55.01.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.09.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.36z"/></svg>
+                      <span>WhatsApp: 01633309081</span>
+                    </a>
+                  </div>
                   <div>
                     <h4 class="bkash-title">1-Month Premium VIP — ৳99 BDT</h4>
-                    <p class="bkash-sub">Direct bKash payment for 30 days of full ad-free 4K VIP access</p>
+                    <p class="bkash-sub">Send Money via bKash &amp; submit your TrxID for fast verification</p>
                   </div>
                 </div>
                 <span class="bkash-price-badge">৳99 / 30 Days</span>
@@ -3639,6 +3650,30 @@
                 <button type="button" class="bkash-pay-cta" id="openAccountFromVipBtn">Sign In with Google to Continue</button>
               </div>
 
+              <!-- Pending Admin Verification Status Panel -->
+              <div id="bkashPendingBox" class="bkash-pending-box hidden">
+                <div class="bkash-pending-top">
+                  <span class="bkash-pending-pill">Pending Admin Approval</span>
+                  <span class="bkash-order-ref" id="bkashPendingTime">—</span>
+                </div>
+                <p class="bkash-pending-desc">
+                  Your ৳99 bKash payment request (<strong id="bkashPendingTrx">TrxID</strong> from <strong id="bkashPendingSender">—</strong>) has been sent to our admin team for verification. Your 30-day VIP Pass activates as soon as it is approved.
+                </p>
+                <div class="bkash-pending-actions">
+                  <button type="button" class="btn btn-primary btn-sm" id="checkBkashStatusBtn">Check Approval Status</button>
+                  <a href="https://wa.me/8801633309081?text=Hello%20MovieHub%20Support%2C%20please%20approve%20my%20bKash%20VIP%20payment." id="bkashPendingWhatsappLink" target="_blank" rel="noopener noreferrer" class="whatsapp-support-chip">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.67-1.38 1.28-1.91 1.36-.49.07-1.12.1-1.81-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .38.01.55.01.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.09.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.36z"/></svg>
+                    <span>Message on WhatsApp (01633309081)</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Declined Notice (if admin declined the previous TrxID) -->
+              <div id="bkashDeclinedBox" class="bkash-declined-box hidden">
+                <strong>Previous payment request was declined</strong>
+                <p id="bkashDeclinedNote" style="margin:4px 0 0;font-size:12px;"></p>
+              </div>
+
               <!-- Step 1: Start bKash Payment (Signed-In Users) -->
               <div id="bkashStartBox" class="hidden">
                 <button type="button" class="bkash-pay-cta" id="startBkashCheckoutBtn">Pay ৳99 BDT with bKash (1-Month VIP)</button>
@@ -3648,19 +3683,23 @@
               <div id="bkashCheckoutBox" class="bkash-checkout-panel hidden">
                 <div class="bkash-number-panel">
                   <div>
-                    <div class="bkash-meta-label">bKash Personal Number (Send Money)</div>
-                    <div class="bkash-number-val"><code id="bkashReceiverNumber">Loading...</code></div>
+                    <div class="bkash-meta-label">bKash Personal Number (Send Money) &amp; WhatsApp</div>
+                    <div class="bkash-number-val"><code id="bkashReceiverNumber">01633309081</code></div>
                   </div>
                   <div class="bkash-number-actions">
                     <span class="bkash-order-ref" id="bkashOrderRefBadge">Ref: MH-...</span>
                     <button type="button" class="btn-copy-crypto" id="copyBkashNumberBtn">Copy Number</button>
+                    <a href="https://wa.me/8801633309081?text=Hello%20MovieHub%20Support%2C%20I%20am%20sending%2099%20BDT%20via%20bKash." id="bkashCheckoutWhatsappLink" target="_blank" rel="noopener noreferrer" class="whatsapp-support-chip" title="Chat on WhatsApp">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.67-1.38 1.28-1.91 1.36-.49.07-1.12.1-1.81-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .38.01.55.01.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.09.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.36z"/></svg>
+                      <span>WhatsApp</span>
+                    </a>
                   </div>
                 </div>
 
                 <ol class="bkash-steps">
                   <li>Open your <strong>bKash App</strong> (or dial <code>*247#</code>) and select <strong>Send Money</strong>.</li>
-                  <li>Send exact amount <strong>৳99 BDT</strong> to the number above (optional Reference: <strong id="bkashRefInline">MH</strong>).</li>
-                  <li>Enter your sender bKash number and the <strong>Transaction ID (TrxID)</strong> below to activate 1-month VIP immediately.</li>
+                  <li>Send exact amount <strong>৳99 BDT</strong> to <strong>01633309081</strong> (Reference: <strong id="bkashRefInline">MH</strong>).</li>
+                  <li>Submit your sender bKash number &amp; <strong>Transaction ID (TrxID)</strong> below. Your request shows as <strong>Pending</strong> until our admin accepts it.</li>
                 </ol>
 
                 <div class="bkash-form-grid">
@@ -3673,7 +3712,7 @@
                     <input type="text" id="bkashTrxInput" class="vip-code-input" placeholder="e.g. BKA8F3K9L2" maxlength="16" />
                   </div>
                 </div>
-                <button type="button" class="bkash-pay-cta" id="verifyBkashBtn" style="margin-top:10px;width:100%;">Verify ৳99 Payment &amp; Activate 1-Month VIP</button>
+                <button type="button" class="bkash-pay-cta" id="verifyBkashBtn" style="margin-top:10px;width:100%;">Submit Payment for Verification</button>
               </div>
 
               <div class="vip-status-message hidden" id="bkashStatusMsg" style="margin-top:10px;"></div>
@@ -4450,7 +4489,7 @@
   </div>
 </div>
 
-<script src="/app.js?v=20261214_v53"></script>
+<script src="/app.js?v=20261214_v54"></script>
 <!-- Progressive Web App (PWA) Service Worker Registration & Localhost Cache Bypass -->
 <script>
   if ('serviceWorker' in navigator) {
@@ -4470,7 +4509,7 @@
       }
     } else {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261214_v53')
+        navigator.serviceWorker.register('/sw.js?v=20261214_v54')
           .then((reg) => {
             reg.update();
             console.log('moviehub.stream PWA ServiceWorker active:', reg.scope);

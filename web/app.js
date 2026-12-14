@@ -787,6 +787,7 @@
       } else if (data.vip) {
         applyVipSubscription(data.vip, 'account');
       }
+      state.latestBkashPayment = data.latestBkashPayment || null;
       updateAccountUI();
       updateVipStatusUI();
       updateBkashCheckoutUI();
@@ -823,10 +824,12 @@
         const me = await meRes.json();
         if (me.user) {
           state.user = me.user;
+          state.latestBkashPayment = me.latestBkashPayment || null;
           persistAuthSession(me.sessionToken || getStoredAuthToken(), me.user);
           applyVipSubscription(me.vip, 'account');
         } else if (me.authenticated === false) {
           state.user = null;
+          state.latestBkashPayment = null;
           clearStoredAuthSession();
         }
       }
@@ -854,6 +857,7 @@
     } catch (_) {}
     state.user = null;
     state.bkashOrder = null;
+    state.latestBkashPayment = null;
     clearStoredAuthSession();
     const cached = safeGetStorageJson('netmirror_vip_subscription', null);
     if (cached && (cached.source === 'account' || cached.code === 'FREE-TRIAL-30D')) {
@@ -959,17 +963,42 @@
         if (actionBtn) actionBtn.textContent = 'Subscribe / Renew 1-Month VIP (৳99 bKash)';
       }
     }
+
+    const pendingNoteEl = document.getElementById('accountPendingNote');
+    if (pendingNoteEl) {
+      const lp = state.latestBkashPayment;
+      if (state.user && lp && lp.status === 'pending_review') {
+        pendingNoteEl.textContent = `Pending Admin Review: bKash TrxID ${lp.trxId} (৳${lp.amountBdt || 99}) submitted on ${lp.submittedDateTime || 'recently'}.`;
+        pendingNoteEl.classList.remove('hidden');
+      } else {
+        pendingNoteEl.classList.add('hidden');
+      }
+    }
   }
 
   function updateBkashCheckoutUI() {
     const authBox = document.getElementById('bkashAuthRequiredBox');
+    const pendingBox = document.getElementById('bkashPendingBox');
+    const declinedBox = document.getElementById('bkashDeclinedBox');
+    const declinedNote = document.getElementById('bkashDeclinedNote');
     const startBox = document.getElementById('bkashStartBox');
     const checkoutBox = document.getElementById('bkashCheckoutBox');
     const statusMsg = document.getElementById('bkashStatusMsg');
     if (!authBox || !startBox || !checkoutBox) return;
 
+    const waBase = 'https://wa.me/8801633309081?text=';
+    const headerWa = document.getElementById('bkashWhatsappHeaderLink');
+    if (headerWa) {
+      const msg = state.user?.email
+        ? `Hello MovieHub Support, my email is ${state.user.email}. I need assistance with bKash VIP payment.`
+        : 'Hello MovieHub Support, I need assistance with bKash VIP payment.';
+      headerWa.href = `${waBase}${encodeURIComponent(msg)}`;
+    }
+
     if (!state.user) {
       authBox.classList.remove('hidden');
+      if (pendingBox) pendingBox.classList.add('hidden');
+      if (declinedBox) declinedBox.classList.add('hidden');
       startBox.classList.add('hidden');
       checkoutBox.classList.add('hidden');
       if (statusMsg) statusMsg.classList.add('hidden');
@@ -977,12 +1006,81 @@
     }
 
     authBox.classList.add('hidden');
+    const lp = state.latestBkashPayment;
+    if (lp && lp.status === 'pending_review' && pendingBox) {
+      pendingBox.classList.remove('hidden');
+      if (declinedBox) declinedBox.classList.add('hidden');
+      startBox.classList.add('hidden');
+      checkoutBox.classList.add('hidden');
+      const trxEl = document.getElementById('bkashPendingTrx');
+      const senderEl = document.getElementById('bkashPendingSender');
+      const timeEl = document.getElementById('bkashPendingTime');
+      const waEl = document.getElementById('bkashPendingWhatsappLink');
+      if (trxEl) trxEl.textContent = lp.trxId || 'TrxID';
+      if (senderEl) senderEl.textContent = lp.senderNumber || 'bKash';
+      if (timeEl) timeEl.textContent = lp.submittedDateTime || 'Pending';
+      if (waEl) {
+        const msg = `Hello MovieHub Support, I submitted bKash VIP payment ৳99 (TrxID: ${lp.trxId}, Sender: ${lp.senderNumber}, Email: ${state.user.email}). Please verify and approve.`;
+        waEl.href = `${waBase}${encodeURIComponent(msg)}`;
+      }
+      return;
+    }
+
+    if (pendingBox) pendingBox.classList.add('hidden');
+    if (declinedBox && declinedNote) {
+      if (lp && lp.status === 'declined') {
+        declinedBox.classList.remove('hidden');
+        declinedNote.textContent = `TrxID ${lp.trxId}: ${lp.adminNote || 'Could not be verified.'} You can submit a valid payment below or message WhatsApp (01633309081).`;
+      } else {
+        declinedBox.classList.add('hidden');
+      }
+    }
+
     if (state.bkashOrder && state.bkashOrder.paymentOrderId) {
       startBox.classList.add('hidden');
       checkoutBox.classList.remove('hidden');
     } else {
       startBox.classList.remove('hidden');
       checkoutBox.classList.add('hidden');
+    }
+  }
+
+  async function checkBkashApprovalStatus() {
+    const btn = document.getElementById('checkBkashStatusBtn');
+    const orig = btn ? btn.textContent : 'Check Approval Status';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+    }
+    try {
+      const res = await fetch('/api/payment/bkash/status', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: buildAuthHeaders(),
+      });
+      if (!res.ok) throw new Error('Status check failed');
+      const data = await res.json();
+      state.latestBkashPayment = data.latestBkashPayment || null;
+      if (data.vip) applyVipSubscription(data.vip, 'account');
+      updateAccountUI();
+      updateBkashCheckoutUI();
+      const status = data.latestBkashPayment?.status;
+      if (status === 'verified' || status === 'completed') {
+        const expStr = formatSubscriptionExpiry(data.vip?.expiresAt);
+        showBkashMessage(`Approved! 1-Month Premium VIP active until ${expStr}.`, 'success');
+        showToast(`bKash VIP Approved! Valid until ${expStr}.`);
+      } else if (status === 'declined') {
+        showBkashMessage('Payment request was declined by admin. Please verify your TrxID or contact WhatsApp.', 'error');
+      } else {
+        showToast('Still pending admin verification. Please check back shortly or message WhatsApp.');
+      }
+    } catch (_) {
+      showToast('Could not refresh approval status. Try again.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
     }
   }
 
@@ -1061,7 +1159,7 @@
 
     const orig = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'Verifying Payment...';
+    btn.textContent = 'Submitting for Verification...';
 
     try {
       const res = await fetch('/api/payment/bkash/verify', {
@@ -1076,22 +1174,24 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        showBkashMessage(data.error || 'Payment verification failed.', 'error');
+        showBkashMessage(data.error || 'Payment submission failed.', 'error');
         return;
       }
 
       state.bkashOrder = null;
+      state.latestBkashPayment = data.payment || null;
       senderInput.value = '';
       trxInput.value = '';
-      applyVipSubscription(data.vip, 'account');
-      const expStr = formatSubscriptionExpiry(data.vip?.expiresAt);
+      if (data.vip) applyVipSubscription(data.vip, 'account');
+      updateAccountUI();
+      updateBkashCheckoutUI();
       showBkashMessage(
-        `৳99 bKash Payment Verified (TrxID: ${trxId})! 1-Month Premium VIP active until ${expStr}.`,
+        `bKash payment (TrxID: ${trxId}) submitted! Status is Pending Admin Review. Your 30-day VIP activates once accepted.`,
         'success'
       );
-      showToast(`1-Month VIP Activated via bKash (Valid until ${expStr}).`);
+      showToast('Payment submitted — Pending Admin Approval.');
     } catch (_) {
-      showBkashMessage('Network error verifying payment. Please try again.', 'error');
+      showBkashMessage('Network error submitting payment. Please try again.', 'error');
     } finally {
       btn.disabled = false;
       btn.textContent = orig;
@@ -1315,8 +1415,12 @@
     }
     const verifyBkashBtn = document.getElementById('verifyBkashBtn');
     const bkashTrxInput = document.getElementById('bkashTrxInput');
+    const checkBkashStatusBtn = document.getElementById('checkBkashStatusBtn');
     if (verifyBkashBtn) {
       verifyBkashBtn.addEventListener('click', verifyBkashPayment);
+    }
+    if (checkBkashStatusBtn) {
+      checkBkashStatusBtn.addEventListener('click', checkBkashApprovalStatus);
     }
     if (bkashTrxInput) {
       bkashTrxInput.addEventListener('keydown', (e) => {

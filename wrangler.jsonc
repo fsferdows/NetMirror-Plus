@@ -53,7 +53,9 @@
       "/comedy-movies",
       "/sitemap.xml",
       "/sitemap-index.xml",
-      "/sitemap.xsl"
+      "/sitemap.xsl",
+      "/admin",
+      "/admin/"
     ]
   }
 }

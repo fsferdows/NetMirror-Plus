@@ -462,6 +462,21 @@ export default {
     }
 
     if (env.ASSETS) {
+      if (pathname === "/admin" || pathname === "/admin/") {
+        const adminUrl = new URL("/admin.html", url.origin);
+        const adminRes = await env.ASSETS.fetch(new Request(adminUrl.toString(), { method: "GET" }));
+        if (adminRes.ok) {
+          const headers = new Headers(adminRes.headers);
+          headers.set("Content-Type", "text/html; charset=utf-8");
+          headers.set("X-Robots-Tag", "noindex, nofollow");
+          headers.set("Cache-Control", "no-store");
+          return new Response(request.method === "HEAD" ? null : adminRes.body, {
+            status: 200,
+            headers,
+          });
+        }
+      }
+
       const seoTarget = resolveSeoTarget(url);
       if (seoTarget && (request.method === "GET" || request.method === "HEAD")) {
         try {

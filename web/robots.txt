@@ -5,6 +5,7 @@
 
 User-agent: *
 Allow: /
+Disallow: /admin
 Disallow: /api/proxy
 Disallow: /api/stream
 Disallow: /api/m3u8

@@ -5815,7 +5815,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     el.modalTitle.textContent = titleHint || 'Loading...';
     el.modalOverview.textContent = 'Fetching metadata and stream mirrors...';
     el.modalHeroBg.style.backgroundImage = 'none';
-    el.modalPoster.src = '';
+    el.modalPoster.removeAttribute('src');
     el.modalGenres.innerHTML = '';
     el.modalSeriesSection.classList.add('hidden');
     el.modalDubsSection.classList.add('hidden');

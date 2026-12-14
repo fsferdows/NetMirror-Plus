@@ -23,6 +23,32 @@
   "assets": {
     "directory": "./web",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/tmdb/*"]
+    "run_worker_first": [
+      "/",
+      "/api/*",
+      "/tmdb/*",
+      "/movies",
+      "/web-series",
+      "/bangladeshi-movies",
+      "/bangladeshi-web-series",
+      "/anime",
+      "/kdrama",
+      "/live-sports",
+      "/trending",
+      "/top-rated",
+      "/netflix",
+      "/prime-video",
+      "/jiohotstar",
+      "/disney-plus",
+      "/hindi-movies",
+      "/english-movies",
+      "/tamil-telugu-movies",
+      "/action-movies",
+      "/sci-fi-movies",
+      "/horror-movies",
+      "/comedy-movies",
+      "/sitemap.xml",
+      "/sitemap-index.xml"
+    ]
   }
 }

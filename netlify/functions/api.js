@@ -862,7 +862,18 @@ function generateCleanPlayerHtml(channelName, streamUrl) {
     }
 
     if (!streamUrl || streamUrl === 'null' || streamUrl.length < 10) {
-      showError('Live Broadcast Reconnecting', 'This match channel is preparing its live feed. Switch to an active server above to watch instantly.');
+      // Fallback to direct client-side CDN player iframe when server egress IP is rate-limited
+      const container = document.getElementById('playerContainer');
+      if (video) video.style.display = 'none';
+      const frame = document.createElement('iframe');
+      frame.src = 'https://api.cdnlivetv.tv/api/v1/channels/player/?name=' + encodeURIComponent(channelName) + '&code=&user=cdnlivetv&plan=free';
+      frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:10;';
+      frame.setAttribute('allowfullscreen', 'true');
+      frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+      frame.setAttribute('referrerpolicy', 'no-referrer');
+      frame.onload = hideOverlay;
+      if (container) container.appendChild(frame);
+      setTimeout(hideOverlay, 1200);
     } else if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
@@ -927,25 +938,36 @@ function generateCleanPlayerHtml(channelName, streamUrl) {
 </html>`;
 }
 
+async function fetchCdnLiveStreamUrl(channel) {
+  const hosts = [
+    `https://api.cdnlivetv.tv/api/v1/channels/player/?name=${encodeURIComponent(channel)}&code=&user=cdnlivetv&plan=free`,
+    `https://cdnlivetv.tv/api/v1/channels/player/?name=${encodeURIComponent(channel)}&code=&user=cdnlivetv&plan=free`,
+  ];
+  for (const targetUrl of hosts) {
+    try {
+      const res = await fetch(targetUrl, {
+        headers: {
+          "User-Agent": USER_AGENT,
+          "Referer": "https://cdnlivetv.tv/",
+          "Accept": "text/html,application/xhtml+xml",
+        },
+        signal: AbortSignal.timeout(4500),
+      });
+      if (res.ok) {
+        const html = await res.text();
+        const extracted = extractStreamUrl(html);
+        if (extracted) return extracted;
+      }
+    } catch {}
+  }
+  return null;
+}
+
 async function handleSportsStream(params) {
   const rawName = params.name || params.channel || "Sky Sports Cricket FHD UK";
   const channelName = resolveChannelName(rawName);
-  const targetUrl = `https://cdnlivetv.tv/api/v1/channels/player/?name=${encodeURIComponent(channelName)}&code=&user=cdnlivetv&plan=free`;
 
-  let streamUrl = null;
-  try {
-    const res = await fetch(targetUrl, {
-      headers: {
-        "User-Agent": USER_AGENT,
-        "Referer": "https://cdnlivetv.tv/"
-      }
-    });
-
-    if (res.ok) {
-      const html = await res.text();
-      streamUrl = extractStreamUrl(html);
-    }
-  } catch (err) {}
+  let streamUrl = await fetchCdnLiveStreamUrl(channelName);
 
   // If extraction failed, try fallback to primary online channel for this sport
   if (!streamUrl) {
@@ -957,16 +979,7 @@ async function handleSportsStream(params) {
         : "Sky Sports Main Event FHD UK");
 
     if (fallbackChannel !== channelName) {
-      try {
-        const fbUrl = `https://cdnlivetv.tv/api/v1/channels/player/?name=${encodeURIComponent(fallbackChannel)}&code=&user=cdnlivetv&plan=free`;
-        const fbRes = await fetch(fbUrl, {
-          headers: { "User-Agent": USER_AGENT, "Referer": "https://cdnlivetv.tv/" }
-        });
-        if (fbRes.ok) {
-          const fbHtml = await fbRes.text();
-          streamUrl = extractStreamUrl(fbHtml);
-        }
-      } catch (e) {}
+      streamUrl = await fetchCdnLiveStreamUrl(fallbackChannel);
     }
   }
 

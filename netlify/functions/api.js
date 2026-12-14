@@ -887,36 +887,21 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
     }
 
     if (server.key === "vidrock") {
-      if (!tmdbId) return null;
+      if (!tmdbId || isUnreleased) return null;
       const apiUrl = isSeries
         ? `https://vidrock.net/api/tv/${tmdbId}/${s}/${ep}`
         : `https://vidrock.net/api/movie/${tmdbId}`;
-      const vrRes = await fetch(apiUrl, {
-        headers: { "User-Agent": PROBE_UA, Referer: server.url },
-        signal: AbortSignal.timeout(2600),
-      });
-      if (!vrRes.ok) return null;
-      const vrData = await vrRes.json().catch(() => null);
-      if (!vrData || typeof vrData !== "object") return null;
-      const liveSources = Object.values(vrData).filter(
-        (v) => v && typeof v.url === "string" && v.url.trim().length > 20 && Boolean((v.language || v.type || "").trim())
-      );
-      if (liveSources.length === 0) return null;
-      const vrLangs = Array.from(
-        new Set(
-          liveSources
-            .map((v) => String(v.language || "").trim())
-            .filter((l) => l && l.toLowerCase() !== "original")
-        )
-      );
       return {
+        key: "vidrock",
         name: server.name,
         url: server.url,
+        apiUrl,
+        clientVerify: true,
         quality: "4K",
         priority: 3,
-        verifiedExact: true,
-        badge: vrLangs.length > 0 ? `Verified (${vrLangs.slice(0, 2).join("/")})` : "Verified",
-        ping_ms: Math.max(18, Date.now() - started),
+        verifiedExact: false,
+        badge: "Verify",
+        ping_ms: 45,
       };
     }
 
@@ -1090,12 +1075,15 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
 }
 
 async function verifyAvailableEmbedServers(candidates, context) {
-  if (!Array.isArray(candidates) || candidates.length === 0) return [];
+  if (!Array.isArray(candidates) || candidates.length === 0) {
+    return { embedUrls: [], clientCheckServers: [] };
+  }
   const results = await Promise.all(candidates.map((s) => probeSingleEmbedServer(s, context)));
-  const alive = results.filter(Boolean);
-  const hasRealContentMatch = alive.some((s) => s.verifiedExact || s.quality === "CAM");
-  if (context?.isUnreleased && !hasRealContentMatch && !context?.hasDirectStreams) {
-    return [];
+  const clientCheckServers = results.filter((s) => s && s.clientVerify);
+  const alive = results.filter((s) => s && !s.clientVerify);
+  const hasBackendVerified = alive.some((s) => Boolean(s.verifiedExact));
+  if (!hasBackendVerified && !context?.hasDirectStreams) {
+    return { embedUrls: [], clientCheckServers };
   }
   alive.sort((a, b) => {
     if (Boolean(a.verifiedExact) !== Boolean(b.verifiedExact)) {
@@ -1109,7 +1097,10 @@ async function verifyAvailableEmbedServers(candidates, context) {
     }
     return (a.ping_ms || 999) - (b.ping_ms || 999);
   });
-  return alive.slice(0, 8);
+  return {
+    embedUrls: alive.slice(0, 7),
+    clientCheckServers,
+  };
 }
 
 let sportsCache = null;
@@ -3523,7 +3514,7 @@ async function handleStreams(id, params) {
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
   const forceRefresh = params.refresh === "1" || params.fresh === "1";
-  const cacheKey = `streams:v4:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cacheKey = `streams:v5:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {
@@ -3680,7 +3671,7 @@ async function handleStreams(id, params) {
   const episode = reqEpisode > 0 ? reqEpisode : 1;
   const isSeriesMode = isSeries || reqSeason > 0 || reqEpisode > 0;
   const candidateEmbeds = buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries: isSeriesMode, season, episode });
-  const verifiedEmbedUrls = await verifyAvailableEmbedServers(candidateEmbeds, {
+  const { embedUrls: verifiedEmbedUrls, clientCheckServers } = await verifyAvailableEmbedServers(candidateEmbeds, {
     tmdbId,
     imdbId,
     isSeries: isSeriesMode,
@@ -3699,6 +3690,7 @@ async function handleStreams(id, params) {
     default_stream_url: defaultStreamUrl,
     resource_id: primaryResourceId,
     embed_urls: verifiedEmbedUrls,
+    client_check_servers: clientCheckServers,
     verified: true,
     total_checked: candidateEmbeds.length,
     available_count: directStreams.length + verifiedEmbedUrls.length,

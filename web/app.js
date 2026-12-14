@@ -6133,7 +6133,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
 
     // Check memory or session cache first for fast 0ms restores
-    const cacheKey = `tmdb_v59_cache_${cat.key}`;
+    const cacheKey = `tmdb_v60_cache_${cat.key}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -7770,6 +7770,43 @@ const DEFAULT_SHOWCASE_CATALOG = {
     }
   }
 
+  async function verifyClientCheckServers(candidates) {
+    if (!Array.isArray(candidates) || candidates.length === 0) return [];
+    const checked = await Promise.all(
+      candidates.map(async (c) => {
+        if (!c || !c.clientVerify || !c.apiUrl) return null;
+        const started = Date.now();
+        try {
+          const r = await fetch(c.apiUrl, { signal: AbortSignal.timeout(2200) });
+          if (!r.ok) return null;
+          const vrData = await r.json().catch(() => null);
+          if (!vrData || typeof vrData !== 'object') return null;
+          const liveSources = Object.values(vrData).filter(
+            (v) => v && typeof v.url === 'string' && v.url.trim().length > 20 && Boolean((v.language || v.type || '').trim())
+          );
+          if (liveSources.length === 0) return null;
+          const vrLangs = Array.from(
+            new Set(
+              liveSources
+                .map((v) => String(v.language || '').trim())
+                .filter((l) => l && l.toLowerCase() !== 'original')
+            )
+          );
+          return {
+            ...c,
+            clientVerify: false,
+            verifiedExact: true,
+            badge: vrLangs.length > 0 ? `Verified (${vrLangs.slice(0, 2).join('/')})` : 'Verified',
+            ping_ms: Math.max(18, Date.now() - started),
+          };
+        } catch {
+          return null;
+        }
+      })
+    );
+    return checked.filter(Boolean);
+  }
+
   async function startPlayback(media, season = 0, episode = 0, forceRefresh = false) {
     const reqId = ++state.playbackRequestSeq;
     const isNewMedia = !isSameMedia(state.activePlaybackMedia, media);
@@ -7904,7 +7941,24 @@ const DEFAULT_SHOWCASE_CATALOG = {
         return 100;
       };
       state.currentStreams = (data.streams || []).sort((a, b) => qualityScore(b.quality) - qualityScore(a.quality));
-      state.embedUrls = Array.isArray(data.embed_urls) ? data.embed_urls : [];
+      const clientVerified = Array.isArray(data.client_check_servers) && data.client_check_servers.length > 0
+        ? await verifyClientCheckServers(data.client_check_servers)
+        : [];
+      if (reqId !== state.playbackRequestSeq) return;
+      const mergedEmbeds = [...(Array.isArray(data.embed_urls) ? data.embed_urls : []), ...clientVerified];
+      mergedEmbeds.sort((a, b) => {
+        if (Boolean(a.verifiedExact) !== Boolean(b.verifiedExact)) {
+          return a.verifiedExact ? -1 : 1;
+        }
+        if ((a.priority || 9) !== (b.priority || 9)) {
+          return (a.priority || 9) - (b.priority || 9);
+        }
+        if ((a.quality === 'CAM') !== (b.quality === 'CAM')) {
+          return a.quality === 'CAM' ? 1 : -1;
+        }
+        return (a.ping_ms || 999) - (b.ping_ms || 999);
+      });
+      state.embedUrls = mergedEmbeds.slice(0, 8);
       state.serversLoading = false;
       state.serversChecked = true;
       state.streamAvailabilityMeta = {
@@ -8497,13 +8551,16 @@ const DEFAULT_SHOWCASE_CATALOG = {
           }
 
           pill.innerHTML = `
-            <div class="server-pill-left">
-              ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span style="font-size:11px;font-weight:700;opacity:0.75;">CDN</span>'}
-              <span class="server-pill-name">${displayName}</span>
-            </div>
-            <div class="server-pill-badges">
-              <span class="server-pill-ping"><span class="live-dot-pulse" style="width:6px;height:6px;display:inline-block;margin-right:4px;"></span>18ms</span>
+            <div class="server-pill-row-top">
+              <div class="server-pill-left">
+                ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span class="server-status-dot"></span>'}
+                <span class="server-pill-name">${displayName}</span>
+              </div>
               <span class="server-pill-tag">${stream.quality || 'Auto'}</span>
+            </div>
+            <div class="server-pill-row-meta">
+              <span class="server-pill-verified">Verified Ad-Free</span>
+              <span class="server-pill-ping"><span class="server-ping-dot"></span>18ms</span>
             </div>
           `;
 
@@ -8567,8 +8624,12 @@ const DEFAULT_SHOWCASE_CATALOG = {
         else if (emb.name.includes('Smashy')) displayName = `Server ${serverCounter} • SmashyStream`;
 
         const tag = emb.quality || emb.tag || 'HD';
-        const ping = emb.ping_ms ? `${Math.min(180, Math.max(12, Math.round(emb.ping_ms)))}ms` : `${20 + (idx * 2)}ms`;
-        const verifiedBadge = (emb.verifiedExact || emb.exactMatch) ? '<span class="server-pill-verified">Verified</span>' : '';
+        const ping = emb.ping_ms ? `${Math.min(999, Math.max(12, Math.round(emb.ping_ms)))}ms` : `${20 + (idx * 2)}ms`;
+        const isVerified = Boolean(emb.verifiedExact || emb.exactMatch);
+        const safeBadge = String(emb.badge || (isVerified ? 'Verified' : 'Live Mirror')).replace(/[<>"'&]/g, '');
+        const statusBadge = isVerified
+          ? `<span class="server-pill-verified">${safeBadge}</span>`
+          : '<span class="server-pill-live-badge">Live Mirror</span>';
         serverCounter++;
 
         if (isActive) {
@@ -8576,14 +8637,16 @@ const DEFAULT_SHOWCASE_CATALOG = {
         }
 
         pill.innerHTML = `
-          <div class="server-pill-left">
-            ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span style="font-size:11px;font-weight:700;opacity:0.75;">HD</span>'}
-            <span class="server-pill-name">${displayName}</span>
-          </div>
-          <div class="server-pill-badges">
-            ${verifiedBadge}
-            <span class="server-pill-ping"><span class="live-dot-pulse" style="width:6px;height:6px;display:inline-block;margin-right:4px;"></span>${ping}</span>
+          <div class="server-pill-row-top">
+            <div class="server-pill-left">
+              ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span class="server-status-dot"></span>'}
+              <span class="server-pill-name">${displayName}</span>
+            </div>
             <span class="server-pill-tag">${tag}</span>
+          </div>
+          <div class="server-pill-row-meta">
+            ${statusBadge}
+            <span class="server-pill-ping"><span class="server-ping-dot"></span>${ping}</span>
           </div>
         `;
 

@@ -3028,15 +3028,15 @@ body {
   background: rgba(30, 41, 59, 0.72);
   color: #cbd5e1;
   border: 1px solid rgba(51, 65, 85, 0.8);
-  border-radius: 9px;
+  border-radius: 10px;
   padding: 10px 12px;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
   width: 100%;
   box-sizing: border-box;
   text-align: left;
@@ -3060,10 +3060,21 @@ body {
   box-shadow: 0 0 16px rgba(248, 158, 0, 0.28);
 }
 
+.server-pill-row-top,
+.server-pill-row-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
 .server-pill-left {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3071,8 +3082,39 @@ body {
 }
 
 .server-pill-name {
+  font-size: 12.5px;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.55);
+  flex-shrink: 0;
+}
+
+.server-ping-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.server-pill-live-badge {
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -3091,6 +3133,7 @@ body {
   background: rgba(255, 255, 255, 0.08);
   color: #94a3b8;
   letter-spacing: 0.2px;
+  flex-shrink: 0;
 }
 
 .server-pill-btn.active .server-pill-tag {
@@ -3104,7 +3147,8 @@ body {
   color: #22c55e;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 /* Left Sidebar Footer Actions */
@@ -3560,6 +3604,50 @@ body.player-in-fullscreen {
   background: #b80710;
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(229, 9, 20, 0.5);
+}
+
+.watch-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.watch-footer-actions .btn-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.watch-guide-btn {
+  background: rgba(30, 41, 59, 0.85);
+  color: #f1f5f9;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 6px;
+  padding: 9px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.watch-guide-btn:hover {
+  background: rgba(51, 65, 85, 0.95);
+  border-color: rgba(203, 213, 225, 0.45);
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
 /* 4K & 8K Ultra HD Download Center Modal */
@@ -8348,12 +8436,11 @@ kbd {
   }
 
   .server-pill-btn {
-    padding: 7px 14px !important;
+    padding: 9px 12px !important;
     font-size: 12px !important;
     font-weight: 600 !important;
-    border-radius: 8px !important;
+    border-radius: 10px !important;
     flex-shrink: 0 !important;
-    white-space: nowrap !important;
   }
 
   .player-container {
@@ -10276,6 +10363,10 @@ kbd {
   padding: 2px 7px;
   font-size: 10px;
   font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 145px;
 }
 
 .server-empty-state {

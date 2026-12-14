@@ -478,7 +478,7 @@ export default {
 
       const assetRes = await env.ASSETS.fetch(request);
       if (assetRes.status !== 404 || pathname.includes(".")) {
-        if (pathname.endsWith(".xml") && assetRes.ok) {
+        if ((pathname.endsWith(".xml") || pathname.endsWith(".xsl")) && assetRes.ok) {
           const headers = new Headers(assetRes.headers);
           headers.set("Content-Type", "application/xml; charset=utf-8");
           return new Response(assetRes.body, { status: assetRes.status, headers });

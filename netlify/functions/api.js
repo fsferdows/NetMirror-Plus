@@ -523,6 +523,8 @@ function buildSeasonsFromVideos(videos) {
 let vixsrcCatalogCache = { movies: null, tv: null, ts: 0 };
 const VIXSRC_CATALOG_TTL = 6 * 3600000; // 6 hours
 
+const PROBE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
 async function getVixSrcCatalogSets() {
   if (
     vixsrcCatalogCache.movies &&
@@ -534,12 +536,12 @@ async function getVixSrcCatalogSets() {
   try {
     const [mRes, tvRes] = await Promise.all([
       fetch("https://vixsrc.to/api/list/movie", {
-        headers: { "User-Agent": USER_AGENT },
-        signal: AbortSignal.timeout(4000),
+        headers: { "User-Agent": PROBE_UA },
+        signal: AbortSignal.timeout(5500),
       }),
       fetch("https://vixsrc.to/api/list/tv", {
-        headers: { "User-Agent": USER_AGENT },
-        signal: AbortSignal.timeout(4000),
+        headers: { "User-Agent": PROBE_UA },
+        signal: AbortSignal.timeout(5500),
       }),
     ]);
     const movies = mRes.ok ? new Set((await mRes.json()).map((x) => String(x?.tmdb_id || "")).filter(Boolean)) : (vixsrcCatalogCache.movies || new Set());
@@ -759,13 +761,6 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
       const set = isSeries ? cat.tv : cat.movies;
       if (!set || set.size === 0) return null;
       if (!set.has(String(tmdbId))) return null;
-      const r = await fetch(server.url, {
-        method: "GET",
-        redirect: "follow",
-        headers: { "User-Agent": USER_AGENT },
-        signal: AbortSignal.timeout(3000),
-      });
-      if (!r.ok) return null;
       return {
         name: server.name,
         url: server.url,
@@ -780,7 +775,7 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
       method: "GET",
       redirect: "follow",
       headers: {
-        "User-Agent": USER_AGENT,
+        "User-Agent": PROBE_UA,
         Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
         Referer: "https://www.google.com/",
@@ -788,11 +783,40 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
       signal: AbortSignal.timeout(3000),
     });
     const pingMs = Math.max(12, Date.now() - started);
+    // Strict hard failures: 404, 410, 500, 502, 503 always mean unavailable
+    if (res.status >= 404) return null;
+    if (res.status === 403) {
+      // Browser-only Cloudflare challenge on core embed origins when title is verified released
+      if (!isUnreleased && (server.key === "vidfast" || server.key === "vidsrc_me" || server.key === "vidsrc_pm" || server.key === "vidsrc_su")) {
+        return {
+          name: server.name,
+          url: server.url,
+          quality: server.quality || "HD",
+          verifiedExact: false,
+          badge: "Live",
+          ping_ms: pingMs + 40,
+        };
+      }
+      return null;
+    }
     if (!res.ok) return null;
 
     const text = await res.text();
     if (!text || text.length < 700) return null;
-    if (CF_BLOCK_RE.test(text) || HARD_ERROR_RE.test(text)) return null;
+    if (HARD_ERROR_RE.test(text)) return null;
+    if (CF_BLOCK_RE.test(text)) {
+      if (!isUnreleased && (server.key === "vidfast" || server.key === "vidsrc_me" || server.key === "vidsrc_pm" || server.key === "vidsrc_su")) {
+        return {
+          name: server.name,
+          url: server.url,
+          quality: server.quality || "HD",
+          verifiedExact: false,
+          badge: "Live",
+          ping_ms: pingMs + 40,
+        };
+      }
+      return null;
+    }
 
     const titleMatch = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const pageTitle = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim() : "";
@@ -3084,7 +3108,7 @@ async function handleStreams(id, params) {
   const reqEpisode = parseInt(params.episode || params.e || "0", 10) || 0;
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
-  const forceRefresh = params.refresh === "1";
+  const forceRefresh = params.refresh === "1" || params.fresh === "1";
   const cacheKey = `streams:v2:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
@@ -3214,10 +3238,10 @@ async function handleStreams(id, params) {
     } catch {}
   }
 
-  // Fetch Cinemeta, TMDB release status (if date unknown), and Moviebox Direct streams concurrently
+  // Fetch Cinemeta, TMDB release status (if status/date unknown), and Moviebox Direct streams concurrently
   const [cmMeta, tmdbReleaseMeta, directStreams] = await Promise.all([
     (imdbId && !tmdbId) ? resolveCinemetaMeta(imdbId, isSeries).catch(() => null) : Promise.resolve(null),
-    (tmdbId && !releaseDateStr) ? fetchTmdbJson(`/${isSeries ? "tv" : "movie"}/${encodeURIComponent(tmdbId)}`, 2200).catch(() => null) : Promise.resolve(null),
+    (tmdbId && (!releaseDateStr || !tmdbStatusStr)) ? fetchTmdbJson(`/${isSeries ? "tv" : "movie"}/${encodeURIComponent(tmdbId)}`, 2200).catch(() => null) : Promise.resolve(null),
     subjectId ? fetchMovieboxDirectStreams(subjectId, reqSeason, reqEpisode).catch(() => []) : Promise.resolve([])
   ]);
 
@@ -3231,9 +3255,9 @@ async function handleStreams(id, params) {
   }
 
   let isUnreleased = false;
-  if (releaseDateStr && /^\d{4}-\d{2}-\d{2}/.test(releaseDateStr)) {
-    const relMs = Date.parse(releaseDateStr);
-    if (Number.isFinite(relMs) && relMs > Date.now() + 2 * 86400000 && tmdbStatusStr !== "Released" && directStreams.length === 0) {
+  const nonReleasedStatus = tmdbStatusStr && !/^(released|returning series|ended|canceled)$/i.test(tmdbStatusStr);
+  if ((releaseDateStr && /^\d{4}-\d{2}-\d{2}/.test(releaseDateStr) && Date.parse(releaseDateStr) > Date.now()) || nonReleasedStatus) {
+    if (directStreams.length === 0) {
       isUnreleased = true;
     }
   }

@@ -182,6 +182,8 @@
     disneyRailSection: document.getElementById('disneyRailSection'),
     bdMoviesRailSection: document.getElementById('bdMoviesRailSection'),
     bdSeriesRailSection: document.getElementById('bdSeriesRailSection'),
+    wbMoviesRailSection: document.getElementById('wbMoviesRailSection'),
+    wbSeriesRailSection: document.getElementById('wbSeriesRailSection'),
     moviesRailSection: document.getElementById('moviesRailSection'),
     seriesRailSection: document.getElementById('seriesRailSection'),
     actionRailSection: document.getElementById('actionRailSection'),
@@ -204,6 +206,8 @@
     disneyCarousel: document.getElementById('disneyCarousel'),
     bdMoviesCarousel: document.getElementById('bdMoviesCarousel'),
     bdSeriesCarousel: document.getElementById('bdSeriesCarousel'),
+    wbMoviesCarousel: document.getElementById('wbMoviesCarousel'),
+    wbSeriesCarousel: document.getElementById('wbSeriesCarousel'),
     moviesCarousel: document.getElementById('moviesCarousel'),
     seriesCarousel: document.getElementById('seriesCarousel'),
     actionCarousel: document.getElementById('actionCarousel'),
@@ -2688,6 +2692,34 @@ const DEFAULT_SHOWCASE_CATALOG = {
     { "id": { "provider": "tmdb", "value": "282310" }, "tmdb_id": "282310", "title": "Feu", "year": "2025", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/xIEoQcBq7dTkGOGlCvy7yvHVzLC.jpg", "tag": "BD Series", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "217103" }, "tmdb_id": "217103", "title": "Guti", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/d8XvnfOJg7Az34N4jeCvy9KD3om.jpg", "tag": "BD Series", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "158036" }, "tmdb_id": "158036", "title": "Bachelor Point", "year": "2018", "rating": 8.4, "poster_url": "https://image.tmdb.org/t/p/w500/1GoiEwNggkR0vxVS1WnQXLaiqTk.jpg", "tag": "BD Series", "media_type": "tv" }
+  ],
+  "wbmovies": [
+    { "id": { "provider": "tmdb", "value": "1257622" }, "tmdb_id": "1257622", "title": "Bohurupi", "year": "2024", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/aHLUTNxGZq2eALjdsw1u2EwumAy.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1153230" }, "tmdb_id": "1153230", "title": "Khadaan", "year": "2024", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/lP6cxFBUVbf3YR2ems4GDllUXaN.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1126365" }, "tmdb_id": "1126365", "title": "Tekka", "year": "2024", "rating": 5.2, "poster_url": "https://image.tmdb.org/t/p/w500/4ds4KBjx6AREHoNoE3NxroFUZWX.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1105795" }, "tmdb_id": "1105795", "title": "Dawshom Awbotaar", "year": "2023", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/i8OfM0YRzUhNjEusvoK2PaCOls4.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1068501" }, "tmdb_id": "1068501", "title": "Pradhan", "year": "2023", "rating": 5.0, "poster_url": "https://image.tmdb.org/t/p/w500/6yCCMXpr1gkIIZkdOqJ1f9pQYNs.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1061279" }, "tmdb_id": "1061279", "title": "Projapoti", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/5ktpA3v3r9MrF4JiZhU6TObarLa.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "717917" }, "tmdb_id": "717917", "title": "Tonic", "year": "2021", "rating": 7.3, "poster_url": "https://image.tmdb.org/t/p/w500/uzYStMqlqOBjLKUz5LM67sinban.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "400655" }, "tmdb_id": "400655", "title": "Belaseshe", "year": "2015", "rating": 6.9, "poster_url": "https://image.tmdb.org/t/p/w500/9Vk11czZi8TUim4bOyxZIPgPByK.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "90843" }, "tmdb_id": "90843", "title": "Baishe Srabon", "year": "2011", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/l01wF0ImU8I2Mr1lb5zODooqnht.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "596690" }, "tmdb_id": "596690", "title": "Vinci Da", "year": "2019", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/tzH5hX5WWaniUroRtyvTux87RfM.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "532309" }, "tmdb_id": "532309", "title": "Haami", "year": "2018", "rating": 6.9, "poster_url": "https://image.tmdb.org/t/p/w500/dyZ6SSV8F7yQxEiYCk2QSgzLIXI.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "490229" }, "tmdb_id": "490229", "title": "Posto", "year": "2017", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/n04F4JgdBBD6DMXj1gryKKMTphD.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "5801" }, "tmdb_id": "5801", "title": "Pather Panchali", "year": "1955", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/frZj5djlU9hFEjMcL21RJZVuG5O.jpg", "tag": "WB Classic", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "164990" }, "tmdb_id": "164990", "title": "The Golden Fortress (Sonar Kella)", "year": "1974", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/8OP0YahUZTyJV6OuSm17QgCWcKp.jpg", "tag": "WB Classic", "media_type": "movie" }
+  ],
+  "wbseries": [
+    { "id": { "provider": "tmdb", "value": "153871" }, "tmdb_id": "153871", "title": "Gora", "year": "2022", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/9IPVD7PafCMe3vENBjOUt5EvjKE.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "138247" }, "tmdb_id": "138247", "title": "Mandaar", "year": "2021", "rating": 7.6, "poster_url": "https://image.tmdb.org/t/p/w500/4Bug1HjgPQwFPVhngIJw4SBGqvq.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "85930" }, "tmdb_id": "85930", "title": "Eken Babu", "year": "2018", "rating": 5.8, "poster_url": "https://image.tmdb.org/t/p/w500/8YMtqgIEDtk55vNqBEFSgsFgX1d.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "221837" }, "tmdb_id": "221837", "title": "Indubala Bhaater Hotel", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/uIi4LyfbJuI90yKkm5M1HxNajN5.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "75964" }, "tmdb_id": "75964", "title": "Byomkesh", "year": "2017", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/aFQKRML4ttKLTRXbZbtEsOq5qcX.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "115260" }, "tmdb_id": "115260", "title": "Feluda Pherot - Chhinnomostar Obhishap", "year": "2020", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/1SXvTFbiDlvMidEBMb6Rqm2GB5y.jpg", "tag": "WB Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "131066" }, "tmdb_id": "131066", "title": "Robindronath Ekhane Kawkhono Khete Aashenni", "year": "2021", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/b2zvtwRiqlwgvQf3Ea5xXpTskfq.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "127764" }, "tmdb_id": "127764", "title": "Mouchaak", "year": "2021", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/b7hDMQE5MnC8Chl87xokCqfxoTp.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "231310" }, "tmdb_id": "231310", "title": "Sharey Showlo", "year": "2023", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/keA0gGj78vdogdkqPZUQKTHrD3I.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "214233" }, "tmdb_id": "214233", "title": "The Bengal Scam: Bima Kando", "year": "2022", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/cTAsD2tWYBHTDi78BFI4UDy8F8E.jpg", "tag": "Hoichoi", "media_type": "tv" }
   ],
   "disney": [
     {
@@ -5294,6 +5326,34 @@ const DEFAULT_SHOWCASE_CATALOG = {
     { "id": { "provider": "tmdb", "value": "217103" }, "tmdb_id": "217103", "title": "Guti", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/d8XvnfOJg7Az34N4jeCvy9KD3om.jpg", "tag": "BD Series", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "158036" }, "tmdb_id": "158036", "title": "Bachelor Point", "year": "2018", "rating": 8.4, "poster_url": "https://image.tmdb.org/t/p/w500/1GoiEwNggkR0vxVS1WnQXLaiqTk.jpg", "tag": "BD Series", "media_type": "tv" }
   ],
+  "wbmovies": [
+    { "id": { "provider": "tmdb", "value": "1257622" }, "tmdb_id": "1257622", "title": "Bohurupi", "year": "2024", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/aHLUTNxGZq2eALjdsw1u2EwumAy.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1153230" }, "tmdb_id": "1153230", "title": "Khadaan", "year": "2024", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/lP6cxFBUVbf3YR2ems4GDllUXaN.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1126365" }, "tmdb_id": "1126365", "title": "Tekka", "year": "2024", "rating": 5.2, "poster_url": "https://image.tmdb.org/t/p/w500/4ds4KBjx6AREHoNoE3NxroFUZWX.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1105795" }, "tmdb_id": "1105795", "title": "Dawshom Awbotaar", "year": "2023", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/i8OfM0YRzUhNjEusvoK2PaCOls4.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1068501" }, "tmdb_id": "1068501", "title": "Pradhan", "year": "2023", "rating": 5.0, "poster_url": "https://image.tmdb.org/t/p/w500/6yCCMXpr1gkIIZkdOqJ1f9pQYNs.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1061279" }, "tmdb_id": "1061279", "title": "Projapoti", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/5ktpA3v3r9MrF4JiZhU6TObarLa.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "717917" }, "tmdb_id": "717917", "title": "Tonic", "year": "2021", "rating": 7.3, "poster_url": "https://image.tmdb.org/t/p/w500/uzYStMqlqOBjLKUz5LM67sinban.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "400655" }, "tmdb_id": "400655", "title": "Belaseshe", "year": "2015", "rating": 6.9, "poster_url": "https://image.tmdb.org/t/p/w500/9Vk11czZi8TUim4bOyxZIPgPByK.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "90843" }, "tmdb_id": "90843", "title": "Baishe Srabon", "year": "2011", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/l01wF0ImU8I2Mr1lb5zODooqnht.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "596690" }, "tmdb_id": "596690", "title": "Vinci Da", "year": "2019", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/tzH5hX5WWaniUroRtyvTux87RfM.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "532309" }, "tmdb_id": "532309", "title": "Haami", "year": "2018", "rating": 6.9, "poster_url": "https://image.tmdb.org/t/p/w500/dyZ6SSV8F7yQxEiYCk2QSgzLIXI.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "490229" }, "tmdb_id": "490229", "title": "Posto", "year": "2017", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/n04F4JgdBBD6DMXj1gryKKMTphD.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "5801" }, "tmdb_id": "5801", "title": "Pather Panchali", "year": "1955", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/frZj5djlU9hFEjMcL21RJZVuG5O.jpg", "tag": "WB Classic", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "164990" }, "tmdb_id": "164990", "title": "The Golden Fortress (Sonar Kella)", "year": "1974", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/8OP0YahUZTyJV6OuSm17QgCWcKp.jpg", "tag": "WB Classic", "media_type": "movie" }
+  ],
+  "wbseries": [
+    { "id": { "provider": "tmdb", "value": "153871" }, "tmdb_id": "153871", "title": "Gora", "year": "2022", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/9IPVD7PafCMe3vENBjOUt5EvjKE.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "138247" }, "tmdb_id": "138247", "title": "Mandaar", "year": "2021", "rating": 7.6, "poster_url": "https://image.tmdb.org/t/p/w500/4Bug1HjgPQwFPVhngIJw4SBGqvq.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "85930" }, "tmdb_id": "85930", "title": "Eken Babu", "year": "2018", "rating": 5.8, "poster_url": "https://image.tmdb.org/t/p/w500/8YMtqgIEDtk55vNqBEFSgsFgX1d.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "221837" }, "tmdb_id": "221837", "title": "Indubala Bhaater Hotel", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/uIi4LyfbJuI90yKkm5M1HxNajN5.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "75964" }, "tmdb_id": "75964", "title": "Byomkesh", "year": "2017", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/aFQKRML4ttKLTRXbZbtEsOq5qcX.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "115260" }, "tmdb_id": "115260", "title": "Feluda Pherot - Chhinnomostar Obhishap", "year": "2020", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/1SXvTFbiDlvMidEBMb6Rqm2GB5y.jpg", "tag": "WB Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "131066" }, "tmdb_id": "131066", "title": "Robindronath Ekhane Kawkhono Khete Aashenni", "year": "2021", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/b2zvtwRiqlwgvQf3Ea5xXpTskfq.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "127764" }, "tmdb_id": "127764", "title": "Mouchaak", "year": "2021", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/b7hDMQE5MnC8Chl87xokCqfxoTp.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "231310" }, "tmdb_id": "231310", "title": "Sharey Showlo", "year": "2023", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/keA0gGj78vdogdkqPZUQKTHrD3I.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "214233" }, "tmdb_id": "214233", "title": "The Bengal Scam: Bima Kando", "year": "2022", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/cTAsD2tWYBHTDi78BFI4UDy8F8E.jpg", "tag": "Hoichoi", "media_type": "tv" }
+  ],
   "disney": [
     {
       "id": {
@@ -5787,6 +5847,22 @@ const DEFAULT_SHOWCASE_CATALOG = {
       defaultTag: 'BD Series'
     },
     {
+      key: 'wbmovies',
+      carouselEl: () => el.wbMoviesCarousel,
+      sectionEl: () => el.wbMoviesRailSection,
+      title: 'West Bengal Movies (Kolkata Cinema)',
+      endpoint: '/discover/movie?with_original_language=bn&with_origin_country=IN&vote_count.gte=5&sort_by=vote_count.desc',
+      defaultTag: 'WB Movie'
+    },
+    {
+      key: 'wbseries',
+      carouselEl: () => el.wbSeriesCarousel,
+      sectionEl: () => el.wbSeriesRailSection,
+      title: 'West Bengal Web Series & Hoichoi',
+      endpoint: '/discover/tv?with_original_language=bn&with_origin_country=IN&sort_by=vote_count.desc',
+      defaultTag: 'Hoichoi'
+    },
+    {
       key: 'movies',
       carouselEl: () => el.moviesCarousel,
       sectionEl: () => el.moviesRailSection,
@@ -6038,7 +6114,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       }
 
       let mapped = results.map(item => mapTmdbItem(item, cat.defaultTag)).filter(Boolean);
-      if (cat.key === 'jiohotstar' || cat.key === 'bdmovies' || cat.key === 'bdseries') {
+      if (cat.key === 'jiohotstar' || cat.key === 'bdmovies' || cat.key === 'bdseries' || cat.key === 'wbmovies' || cat.key === 'wbseries') {
         const flagship = getFallbackCatalogForCategory(cat.key);
         const seenIds = new Set(flagship.map(x => String(x.tmdb_id || getMediaIdValue(x))));
         mapped = [...flagship, ...mapped.filter(x => !seenIds.has(String(x.tmdb_id || getMediaIdValue(x))))];
@@ -6658,6 +6734,8 @@ const DEFAULT_SHOWCASE_CATALOG = {
         '/web-series': () => loadCategoryGrid('Trending Web Series & TV Shows', 'series'),
         '/bangladeshi-movies': () => openPlatformView('bangladeshi', 'Bangladeshi Movies (Movie BD)', '#10b981'),
         '/bangladeshi-web-series': () => openPlatformView('bd_series', 'Bangladeshi Web Series', '#10b981'),
+        '/west-bengal-movies': () => openPlatformView('westbengal', 'West Bengal Movies (Kolkata Cinema)', '#f59e0b'),
+        '/west-bengal-web-series': () => openPlatformView('wb_series', 'West Bengal Web Series & Hoichoi', '#ef4444'),
         '/anime': () => loadCategoryGrid('Anime (Subbed & Dubbed)', 'anime'),
         '/kdrama': () => loadCategoryGrid('Korean K-Drama', 'kdrama'),
         '/live-sports': () => openSportsView(),
@@ -8894,7 +8972,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
     zee5: { name: 'Zee5 Exclusives', badge: 'ZEE5', color: '#a855f7', desc: 'Top Indian cinema, regional blockbusters, Hindi originals, thriller series, and premier Bollywood releases.' },
     viu: { name: 'Viu Asian Dramas', badge: 'VIU', color: '#f59e0b', desc: 'The leading platform for Asian entertainment: Korean dramas, Japanese anime, Hong Kong action, and Thai romance.' },
     vivamax: { name: 'Vivamax Filipino', badge: 'VIVAMAX', color: '#f97316', desc: 'Philippines premier streaming platform featuring Filipino cinema, exclusive romance, drama, and thrillers.' },
-    hoichoi: { name: 'Hoichoi Bengali', badge: 'HOICHOI', color: '#ef4444', desc: 'The premier platform for Bengali digital entertainment: original thriller series, detective hits, and films.' },
+    hoichoi: { name: 'Hoichoi & West Bengal Originals', badge: 'HOICHOI / WB', color: '#ef4444', desc: 'Complete Kolkata & Bengali digital originals: Gora, Mandaar, Eken Babu, Indubala Bhaater Hotel, Byomkesh, Feluda, and West Bengal cinema.' },
+    westbengal: { name: 'West Bengal Movies (Kolkata Cinema)', badge: 'KOLKATA / TOLYWOOD', color: '#f59e0b', desc: 'Stream 1,950+ West Bengal Bengali blockbusters, SVF films, and Kolkata classics (Bohurupi, Khadaan, Tekka, Dawshom Awbotaar, Belaseshe, Baishe Srabon, Vinci Da, Pather Panchali).' },
+    wb_series: { name: 'West Bengal Web Series & Hoichoi', badge: 'HOICHOI / WB SERIES', color: '#ef4444', desc: 'Stream 380+ Kolkata Bengali thriller web series & Hoichoi originals including Gora, Mandaar, Eken Babu, Indubala Bhaater Hotel, Byomkesh, and Feluda Pherot.' },
     bangladeshi: { name: 'Bangladeshi Movies & Web Series', badge: 'CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Dhallywood blockbusters, Chorki originals, and Bangla web series (Toofan, Hawa, Surongo, Mohanagar, Karagar, Taqdeer).' },
     bd_series: { name: 'Bangladeshi Web Series & Chorki', badge: 'BD SERIES', color: '#10b981', desc: 'Stream acclaimed Bangladeshi web series & Chorki/Hoichoi BD originals including Mohanagar, Karagar, Taqdeer, Kaiser, Syndicate, and Bachelor Point.' },
     chorki: { name: 'Bangladeshi Movies & Web Series', badge: 'CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Chorki originals, Dhallywood hits, and Bangla web series streaming in HD.' },

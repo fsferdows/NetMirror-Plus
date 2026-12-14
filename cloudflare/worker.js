@@ -51,6 +51,26 @@ const SEO_ROUTES = {
     lead:
       "Watch top Bangladeshi thrillers and drama series across Chorki and Hoichoi catalogs with fast CDN playback.",
   },
+  "/west-bengal-movies": {
+    title: "West Bengal Movies & Kolkata Bengali Cinema Online | Movie Hub",
+    description:
+      "Watch top West Bengal movies, Kolkata Bengali cinema, Tollywood blockbusters (Bohurupi, Khadaan, Tekka, Dawshom Awbotaar, Baishe Srabon, Belaseshe) in HD.",
+    keywords:
+      "West Bengal movies, Kolkata Bengali movies, Tollywood Bengali cinema, SVF movies, Bohurupi, Khadaan, Baishe Srabon, Movie Hub",
+    h1: "West Bengal Movies & Kolkata Cinema",
+    lead:
+      "Stream hit Kolkata Bengali cinema, SVF films, and timeless Satyajit Ray & Tollywood blockbusters in HD.",
+  },
+  "/west-bengal-web-series": {
+    title: "West Bengal Web Series & Hoichoi Originals Online | Movie Hub",
+    description:
+      "Stream acclaimed West Bengal web series and Hoichoi Kolkata originals including Gora, Mandaar, Eken Babu, Byomkesh, Feluda, and Indubala Bhaater Hotel.",
+    keywords:
+      "West Bengal web series, Hoichoi web series, Kolkata thriller series, Eken Babu, Byomkesh, Mandaar, Gora, Movie Hub",
+    h1: "West Bengal Web Series & Hoichoi",
+    lead:
+      "Binge complete seasons of popular Hoichoi originals and Kolkata detective, drama, and thriller web series in HD.",
+  },
   "/anime": {
     title: "Watch Anime Online Subbed & English Dubbed HD | Movie Hub",
     description:

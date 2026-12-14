@@ -105,6 +105,15 @@ const PLATFORMS = [
     color: "#10B981",
     bg_gradient: "linear-gradient(135deg, rgba(16,185,129,0.35) 0%, rgba(10,36,28,0.94) 100%)",
   },
+  {
+    key: "westbengal",
+    name: "West Bengal & Kolkata",
+    subtitle: "Tollywood, SVF & Hoichoi Hits",
+    badge: "1,950+ Titles",
+    count_label: "1,980 Titles",
+    color: "#F59E0B",
+    bg_gradient: "linear-gradient(135deg, rgba(245,158,11,0.35) 0%, rgba(45,28,10,0.94) 100%)",
+  },
 ];
 
 const LANGUAGES = [
@@ -161,10 +170,10 @@ const LANGUAGE_SEEDS = {
   ],
   bengali: [
     "Toofan", "Hawa", "Priyotoma", "Surongo", "Taandob", "Utshob", "Poran",
-    "Mirror Game", "Monpura", "Dhaka Attack", "Borbaad", "Kajolrekha",
-    "Mohanagar", "Karagar", "Taqdeer", "Kaiser", "Syndicate",
-    "Myself Allen Swapan", "Pett Kata Shaw", "Feu", "Guti", "Bachelor Point",
-    "Detective Byomkesh Bakshy!", "Pather Panchali", "Asur", "Feluda"
+    "Bohurupi", "Khadaan", "Tekka", "Dawshom Awbotaar", "Pradhan", "Projapoti",
+    "Tonic", "Belaseshe", "Baishe Srabon", "Vinci Da", "Haami", "Posto",
+    "Pather Panchali", "Sonar Kella", "Mohanagar", "Karagar", "Taqdeer",
+    "Kaiser", "Syndicate", "Eken Babu", "Mandaar", "Gora", "Indubala Bhaater Hotel"
   ],
   german: [
     "Dark", "1899", "All Quiet on the Western Front", "Babylon Berlin", "The Lives of Others",
@@ -742,6 +751,19 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
       url: isSeries
         ? `https://frembed.lol/api/serie.php?id=${vidTargetId}&sa=${s}&epi=${ep}`
         : `https://frembed.lol/api/film.php?id=${vidTargetId}`,
+    });
+  }
+
+  // 15. VidZee (India & Fast HD Mirror - Strong West Bengal / Indian Coverage)
+  if (tmdbId) {
+    embedUrls.push({
+      key: "vidzee",
+      name: "VidZee (Fast HD)",
+      priority: 2,
+      quality: "1080p",
+      url: isSeries
+        ? `https://player.vidzee.wtf/embed/tv/${tmdbId}/${s}/${ep}`
+        : `https://player.vidzee.wtf/embed/movie/${tmdbId}`,
     });
   }
 
@@ -1657,6 +1679,43 @@ const BANGLADESHI_CURATED_CATALOG = [
   { id: { provider: "tmdb", value: "89324" }, tmdb_id: "89324", title: "Dhaka Metro", media_type: "series", year: "2019", rating: "8.0", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/zTyzzA34xcGR4NizNyrFVrYKb0U.jpg" }
 ];
 
+const WEST_BENGAL_CURATED_CATALOG = [
+  { id: { provider: "tmdb", value: "1257622" }, tmdb_id: "1257622", title: "Bohurupi", media_type: "movie", year: "2024", rating: "7.5", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/aHLUTNxGZq2eALjdsw1u2EwumAy.jpg" },
+  { id: { provider: "tmdb", value: "1153230" }, tmdb_id: "1153230", title: "Khadaan", media_type: "movie", year: "2024", rating: "6.5", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/lP6cxFBUVbf3YR2ems4GDllUXaN.jpg" },
+  { id: { provider: "tmdb", value: "1126365" }, tmdb_id: "1126365", title: "Tekka", media_type: "movie", year: "2024", rating: "5.2", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/4ds4KBjx6AREHoNoE3NxroFUZWX.jpg" },
+  { id: { provider: "tmdb", value: "1105795" }, tmdb_id: "1105795", title: "Dawshom Awbotaar", media_type: "movie", year: "2023", rating: "6.2", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/i8OfM0YRzUhNjEusvoK2PaCOls4.jpg" },
+  { id: { provider: "tmdb", value: "1068501" }, tmdb_id: "1068501", title: "Pradhan", media_type: "movie", year: "2023", rating: "5.0", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/6yCCMXpr1gkIIZkdOqJ1f9pQYNs.jpg" },
+  { id: { provider: "tmdb", value: "1061279" }, tmdb_id: "1061279", title: "Projapoti", media_type: "movie", year: "2023", rating: "7.5", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/5ktpA3v3r9MrF4JiZhU6TObarLa.jpg" },
+  { id: { provider: "tmdb", value: "717917" }, tmdb_id: "717917", title: "Tonic", media_type: "movie", year: "2021", rating: "7.3", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/uzYStMqlqOBjLKUz5LM67sinban.jpg" },
+  { id: { provider: "tmdb", value: "400655" }, tmdb_id: "400655", title: "Belaseshe", media_type: "movie", year: "2015", rating: "6.9", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/9Vk11czZi8TUim4bOyxZIPgPByK.jpg" },
+  { id: { provider: "tmdb", value: "90843" }, tmdb_id: "90843", title: "Baishe Srabon", media_type: "movie", year: "2011", rating: "7.4", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/l01wF0ImU8I2Mr1lb5zODooqnht.jpg" },
+  { id: { provider: "tmdb", value: "596690" }, tmdb_id: "596690", title: "Vinci Da", media_type: "movie", year: "2019", rating: "7.0", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/tzH5hX5WWaniUroRtyvTux87RfM.jpg" },
+  { id: { provider: "tmdb", value: "532309" }, tmdb_id: "532309", title: "Haami", media_type: "movie", year: "2018", rating: "6.9", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/dyZ6SSV8F7yQxEiYCk2QSgzLIXI.jpg" },
+  { id: { provider: "tmdb", value: "490229" }, tmdb_id: "490229", title: "Posto", media_type: "movie", year: "2017", rating: "7.4", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/n04F4JgdBBD6DMXj1gryKKMTphD.jpg" },
+  { id: { provider: "tmdb", value: "665671" }, tmdb_id: "665671", title: "Dwitiyo Purush", media_type: "movie", year: "2020", rating: "5.0", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/btD6RnSK5QE0XcI0v1j2H9eUrJD.jpg" },
+  { id: { provider: "tmdb", value: "718356" }, tmdb_id: "718356", title: "Belashuru", media_type: "movie", year: "2022", rating: "5.7", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/aDcCoWCzjUtBjA4h6x9D3TI961Q.jpg" },
+  { id: { provider: "tmdb", value: "1094073" }, tmdb_id: "1094073", title: "Raktabeej", media_type: "movie", year: "2023", rating: "4.0", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/pZTeEjNwG57KCil9pkyQQCbRaPq.jpg" },
+  { id: { provider: "tmdb", value: "949024" }, tmdb_id: "949024", title: "Fatafati", media_type: "movie", year: "2023", rating: "4.3", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/boUwVljEdNJxIqn2gnO4d5BkUHE.jpg" },
+  { id: { provider: "tmdb", value: "1003038" }, tmdb_id: "1003038", title: "Bagha Jatin", media_type: "movie", year: "2023", rating: "6.0", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/jH2IygCbXOBeBf6vCMhT355ckAv.jpg" },
+  { id: { provider: "tmdb", value: "302632" }, tmdb_id: "302632", title: "Chotushkone", media_type: "movie", year: "2014", rating: "7.4", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/6NhorrHcB3GYDqgYiXQmDDQnZtu.jpg" },
+  { id: { provider: "tmdb", value: "167558" }, tmdb_id: "167558", title: "Autograph", media_type: "movie", year: "2010", rating: "8.1", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/zSf33ViXQsfsSCTz8QzSwcQIp2E.jpg" },
+  { id: { provider: "tmdb", value: "718099" }, tmdb_id: "718099", title: "Kishmish", media_type: "movie", year: "2022", rating: "5.5", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/k05Xg8ib12GfxF29EYToakG4Sgc.jpg" },
+  { id: { provider: "tmdb", value: "5801" }, tmdb_id: "5801", title: "Pather Panchali", media_type: "movie", year: "1955", rating: "7.8", tag: "WB Classic", poster_url: "https://image.tmdb.org/t/p/w500/frZj5djlU9hFEjMcL21RJZVuG5O.jpg" },
+  { id: { provider: "tmdb", value: "164990" }, tmdb_id: "164990", title: "The Golden Fortress (Sonar Kella)", media_type: "movie", year: "1974", rating: "7.7", tag: "WB Classic", poster_url: "https://image.tmdb.org/t/p/w500/8OP0YahUZTyJV6OuSm17QgCWcKp.jpg" },
+  { id: { provider: "tmdb", value: "153871" }, tmdb_id: "153871", title: "Gora", media_type: "series", year: "2022", rating: "7.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/9IPVD7PafCMe3vENBjOUt5EvjKE.jpg" },
+  { id: { provider: "tmdb", value: "138247" }, tmdb_id: "138247", title: "Mandaar", media_type: "series", year: "2021", rating: "7.6", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/4Bug1HjgPQwFPVhngIJw4SBGqvq.jpg" },
+  { id: { provider: "tmdb", value: "85930" }, tmdb_id: "85930", title: "Eken Babu", media_type: "series", year: "2018", rating: "5.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/8YMtqgIEDtk55vNqBEFSgsFgX1d.jpg" },
+  { id: { provider: "tmdb", value: "75964" }, tmdb_id: "75964", title: "Byomkesh", media_type: "series", year: "2017", rating: "6.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/aFQKRML4ttKLTRXbZbtEsOq5qcX.jpg" },
+  { id: { provider: "tmdb", value: "115260" }, tmdb_id: "115260", title: "Feluda Pherot - Chhinnomostar Obhishap", media_type: "series", year: "2020", rating: "7.8", tag: "WB Series", poster_url: "https://image.tmdb.org/t/p/w500/1SXvTFbiDlvMidEBMb6Rqm2GB5y.jpg" },
+  { id: { provider: "tmdb", value: "221837" }, tmdb_id: "221837", title: "Indubala Bhaater Hotel", media_type: "series", year: "2023", rating: "7.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/uIi4LyfbJuI90yKkm5M1HxNajN5.jpg" },
+  { id: { provider: "tmdb", value: "131066" }, tmdb_id: "131066", title: "Robindronath Ekhane Kawkhono Khete Aashenni", media_type: "series", year: "2021", rating: "7.0", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/b2zvtwRiqlwgvQf3Ea5xXpTskfq.jpg" },
+  { id: { provider: "tmdb", value: "127764" }, tmdb_id: "127764", title: "Mouchaak", media_type: "series", year: "2021", rating: "7.7", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/b7hDMQE5MnC8Chl87xokCqfxoTp.jpg" },
+  { id: { provider: "tmdb", value: "231310" }, tmdb_id: "231310", title: "Sharey Showlo", media_type: "series", year: "2023", rating: "7.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/keA0gGj78vdogdkqPZUQKTHrD3I.jpg" },
+  { id: { provider: "tmdb", value: "214233" }, tmdb_id: "214233", title: "The Bengal Scam: Bima Kando", media_type: "series", year: "2022", rating: "7.0", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/cTAsD2tWYBHTDi78BFI4UDy8F8E.jpg" },
+  { id: { provider: "tmdb", value: "217731" }, tmdb_id: "217731", title: "Shikarpur", media_type: "series", year: "2023", rating: "5.7", tag: "WB Series", poster_url: "https://image.tmdb.org/t/p/w500/qmTQCZxK6TAetG2IfYRqlcCKgFq.jpg" },
+  { id: { provider: "tmdb", value: "196996" }, tmdb_id: "196996", title: "Srikanto", media_type: "series", year: "2022", rating: "5.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/4Cf78yRqOxGCS7wUkv9toFuhhy0.jpg" }
+];
+
 async function fetchTmdbDiscoverPlatform({ platform, displayName, tag, queries, curated = [], page, params }) {
   const mediaType = (params.media_type || "all").toLowerCase();
   const responses = await Promise.all(
@@ -1835,6 +1894,49 @@ async function handleBangladeshiPlatform(page, params, forceType = null) {
   });
 }
 
+async function handleWestBengalPlatform(page, params, forceType = null) {
+  const mediaType = (forceType || params.media_type || "all").toLowerCase();
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const sortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=5"
+    : params.sort_by === "date"
+      ? "first_air_date.desc&vote_count.gte=2"
+      : "vote_count.desc";
+  const movieSortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=10"
+    : params.sort_by === "date"
+      ? `primary_release_date.desc&primary_release_date.lte=${todayStr}&vote_count.gte=3`
+      : `vote_count.desc&primary_release_date.lte=${todayStr}`;
+
+  // TMDB Indian Bengali cinema (1,590+ West Bengal films + 380+ Hoichoi/Kolkata series)
+  const queries = [];
+  if (mediaType === "movie") {
+    queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&with_origin_country=IN&sort_by=${movieSortMode}&page=${page}` });
+    queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&with_origin_country=IN&primary_release_date.gte=2018-01-01&primary_release_date.lte=${todayStr}&vote_count.gte=3&sort_by=popularity.desc&page=${page}` });
+  } else if (mediaType === "tv" || mediaType === "series") {
+    queries.push({ type: "series", path: `/discover/tv?with_original_language=bn&with_origin_country=IN&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?with_networks=3591&sort_by=popularity.desc&page=${page}` });
+  } else {
+    queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&with_origin_country=IN&primary_release_date.gte=2018-01-01&primary_release_date.lte=${todayStr}&vote_count.gte=3&sort_by=popularity.desc&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?with_original_language=bn&with_origin_country=IN&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&with_origin_country=IN&sort_by=${movieSortMode}&page=${page}` });
+  }
+
+  return fetchTmdbDiscoverPlatform({
+    platform: forceType === "series" ? "wb_series" : "westbengal",
+    displayName: mediaType === "tv" || mediaType === "series"
+      ? "West Bengal Web Series & Hoichoi"
+      : mediaType === "movie"
+        ? "West Bengal Movies (Kolkata Cinema)"
+        : "West Bengal & Kolkata Cinema",
+    tag: mediaType === "tv" || mediaType === "series" ? "Hoichoi / WB" : "WB Movie",
+    queries,
+    curated: WEST_BENGAL_CURATED_CATALOG,
+    page,
+    params: forceType ? { ...params, media_type: forceType } : params,
+  });
+}
+
 async function handlePlatformContent(params) {
   const rawName = (params.name || "netflix").toLowerCase().replace(/[\s-]/g, "_");
   const page = Math.max(1, parseInt(params.page || "1", 10));
@@ -1848,6 +1950,12 @@ async function handlePlatformContent(params) {
   }
   if (["bd_series", "bdseries", "bangladeshi_series"].includes(rawName)) {
     return handleBangladeshiPlatform(page, params, "series");
+  }
+  if (["westbengal", "west_bengal", "wb", "wb_movies", "wbmovies", "kolkata", "tollywood_bengali", "svf", "hoichoi"].includes(rawName)) {
+    return handleWestBengalPlatform(page, params, rawName === "hoichoi" ? null : undefined);
+  }
+  if (["wb_series", "wbseries", "west_bengal_series"].includes(rawName)) {
+    return handleWestBengalPlatform(page, params, "series");
   }
   if (["ullu", "ullu_series", "ullu_webseries"].includes(rawName)) {
     return handleUlluPlatform(page, params);
@@ -2057,15 +2165,19 @@ async function handleLanguageContent(params) {
 
   const fetchPromises = [];
   if (langKey === "bengali") {
+    const todayStr = new Date().toISOString().slice(0, 10);
     fetchPromises.push(
+      fetchTmdbJson(`/discover/movie?with_original_language=bn&with_origin_country=IN&primary_release_date.lte=${todayStr}&vote_count.gte=5&sort_by=popularity.desc&page=${page}`)
+        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "WB Movie")).filter(Boolean) : []))
+        .catch(() => []),
       fetchTmdbJson(`/discover/movie?with_origin_country=BD&sort_by=popularity.desc&page=${page}`)
         .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "BD Movie")).filter(Boolean) : []))
         .catch(() => []),
+      fetchTmdbJson(`/discover/tv?with_origin_country=IN&with_original_language=bn&sort_by=popularity.desc&page=${page}`)
+        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "WB Series")).filter(Boolean) : []))
+        .catch(() => []),
       fetchTmdbJson(`/discover/tv?with_origin_country=BD&sort_by=popularity.desc&page=${page}`)
         .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "BD Series")).filter(Boolean) : []))
-        .catch(() => []),
-      fetchTmdbJson(`/discover/movie?with_original_language=bn&sort_by=popularity.desc&page=${page}`)
-        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "Bangla")).filter(Boolean) : []))
         .catch(() => [])
     );
   }
@@ -2380,26 +2492,52 @@ async function handleSearch(params) {
   const resultsLists = await Promise.all(searchPromises);
   const seen = new Map();
   const items = [];
+  const qCanon = getCanonical(q);
 
-  // Priority: Interleave, deduplicate & enrich matches with TMDB IDs/posters
+  // Deduplicate by title + era (preserving distinct releases like Projapoti 2011 vs 2023) & enrich TMDB IDs
   for (const list of resultsLists) {
     for (const item of list) {
       if (!item || !item.id || !item.title) continue;
       const canon = getCanonical(item.title);
       if (!canon) continue;
-      const existing = seen.get(canon);
-      if (existing) {
-        if (!existing.tmdb_id && item.tmdb_id) existing.tmdb_id = item.tmdb_id;
-        if (!existing.poster_url && item.poster_url) existing.poster_url = item.poster_url;
-        if ((!existing.imdb_rating || existing.imdb_rating === "8.0") && item.imdb_rating) {
-          existing.imdb_rating = item.imdb_rating;
+      const yr = parseInt(item.year || "0", 10) || 0;
+      let matchedExisting = null;
+      if (seen.has(canon)) {
+        for (const cand of seen.get(canon)) {
+          const cYr = parseInt(cand.year || "0", 10) || 0;
+          if (!yr || !cYr || Math.abs(yr - cYr) <= 2) {
+            matchedExisting = cand;
+            break;
+          }
+        }
+      }
+      if (matchedExisting) {
+        if (!matchedExisting.tmdb_id && item.tmdb_id) matchedExisting.tmdb_id = item.tmdb_id;
+        if (!matchedExisting.imdb_id && item.imdb_id) matchedExisting.imdb_id = item.imdb_id;
+        if (!matchedExisting.poster_url && item.poster_url) matchedExisting.poster_url = item.poster_url;
+        if ((!matchedExisting.imdb_rating || matchedExisting.imdb_rating === "8.0") && item.imdb_rating) {
+          matchedExisting.imdb_rating = item.imdb_rating;
         }
         continue;
       }
-      seen.set(canon, item);
+      if (!seen.has(canon)) seen.set(canon, []);
+      seen.get(canon).push(item);
       items.push(item);
     }
   }
+
+  // Rank exact title matches first (fixes Vinci Da vs The Da Vinci Code, Boli vs unrelated)
+  items.sort((a, b) => {
+    const aC = getCanonical(a.title);
+    const bC = getCanonical(b.title);
+    const aExact = aC === qCanon ? 2 : aC.startsWith(qCanon) ? 1 : 0;
+    const bExact = bC === qCanon ? 2 : bC.startsWith(qCanon) ? 1 : 0;
+    if (aExact !== bExact) return bExact - aExact;
+    const aTmdb = a.tmdb_id ? 1 : 0;
+    const bTmdb = b.tmdb_id ? 1 : 0;
+    if (aExact === 2 && aTmdb !== bTmdb) return bTmdb - aTmdb;
+    return (parseInt(b.year || "0", 10) || 0) - (parseInt(a.year || "0", 10) || 0);
+  });
 
   return {
     statusCode: 200,

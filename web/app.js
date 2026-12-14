@@ -576,7 +576,8 @@
       hideAllAdUnits();
     }
 
-    // 5. Hydrate 1-month VIP Subscription & Google Account Session
+    // 5. Hydrate 1-month VIP Subscription & persistent Google Account Session
+    hydrateLocalAuthUser();
     hydrateLocalVipSubscription();
     updateAccountUI();
     updateVipStatusUI();
@@ -587,6 +588,45 @@
   }
 
   const ONE_MONTH_VIP_MS = 30 * 24 * 60 * 60 * 1000;
+  const AUTH_TOKEN_KEY = 'moviehub_auth_token';
+  const AUTH_USER_KEY = 'moviehub_auth_user';
+
+  function getStoredAuthToken() {
+    try {
+      return String(localStorage.getItem(AUTH_TOKEN_KEY) || '').trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function persistAuthSession(token, user) {
+    try {
+      if (token) localStorage.setItem(AUTH_TOKEN_KEY, String(token));
+      if (user && user.email) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+    } catch (_) {}
+  }
+
+  function clearStoredAuthSession() {
+    try {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      localStorage.removeItem(AUTH_USER_KEY);
+    } catch (_) {}
+  }
+
+  function hydrateLocalAuthUser() {
+    const token = getStoredAuthToken();
+    const cachedUser = safeGetStorageJson(AUTH_USER_KEY, null);
+    if (token && cachedUser && cachedUser.email) {
+      state.user = cachedUser;
+    }
+  }
+
+  function buildAuthHeaders(extra = {}) {
+    const headers = { ...extra };
+    const token = getStoredAuthToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
 
   function formatSubscriptionExpiry(ts) {
     if (!ts) return '';
@@ -726,19 +766,22 @@
     try {
       const res = await fetch('/api/auth/google', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ credential: response.credential }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Google authentication failed');
       state.user = data.user || null;
+      persistAuthSession(data.sessionToken, state.user);
       if (data.vip && data.vip.active) {
         applyVipSubscription(data.vip, 'account');
       } else if (state.vipSubscription && state.vipSubscription.active && state.vipSubscription.code && state.vipSubscription.source === 'local-passcode') {
         // Sync existing device passcode onto the newly logged-in Google account
         fetch('/api/vip/activate', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ passcode: state.vipSubscription.code }),
         }).catch(() => {});
       } else if (data.vip) {
@@ -771,12 +814,20 @@
     } catch (_) {}
 
     try {
-      const meRes = await fetch('/api/auth/me');
+      const meRes = await fetch('/api/auth/me', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: buildAuthHeaders(),
+      });
       if (meRes.ok) {
         const me = await meRes.json();
-        state.user = me.user || null;
-        if (state.user) {
+        if (me.user) {
+          state.user = me.user;
+          persistAuthSession(me.sessionToken || getStoredAuthToken(), me.user);
           applyVipSubscription(me.vip, 'account');
+        } else if (me.authenticated === false) {
+          state.user = null;
+          clearStoredAuthSession();
         }
       }
     } catch (_) {}
@@ -799,10 +850,11 @@
 
   async function signOutAccount() {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     } catch (_) {}
     state.user = null;
     state.bkashOrder = null;
+    clearStoredAuthSession();
     const cached = safeGetStorageJson('netmirror_vip_subscription', null);
     if (cached && (cached.source === 'account' || cached.code === 'FREE-TRIAL-30D')) {
       try { localStorage.removeItem('netmirror_vip_subscription'); } catch (_) {}
@@ -953,7 +1005,11 @@
     btn.textContent = 'Connecting to bKash Gateway...';
 
     try {
-      const res = await fetch('/api/payment/bkash/create', { method: 'POST' });
+      const res = await fetch('/api/payment/bkash/create', {
+        method: 'POST',
+        credentials: 'include',
+        headers: buildAuthHeaders(),
+      });
       const data = await res.json();
       if (!res.ok) {
         if (res.status === 401) {
@@ -1010,7 +1066,8 @@
     try {
       const res = await fetch('/api/payment/bkash/verify', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           paymentOrderId: state.bkashOrder?.paymentOrderId || '',
           senderNumber,
@@ -1350,7 +1407,8 @@
       try {
         const res = await fetch('/api/vip/activate', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ passcode: rawVal }),
         });
         const data = await res.json();

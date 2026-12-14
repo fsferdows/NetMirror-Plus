@@ -1,11 +1,11 @@
 // moviehub.stream - Production Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'moviehub-stream-v20261214_v52';
+const CACHE_NAME = 'moviehub-stream-v20261214_v53';
 
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=20261214_v52',
-  '/app.js?v=20261214_v52',
+  '/styles.css?v=20261214_v53',
+  '/app.js?v=20261214_v53',
   '/privacy.html',
   '/terms.html',
   '/dmca.html',
@@ -95,6 +95,16 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
     );
+    return;
+  }
+
+  // Never cache authentication, VIP, payment, or admin API endpoints
+  if (
+    url.pathname.startsWith('/api/auth/') ||
+    url.pathname.startsWith('/api/vip/') ||
+    url.pathname.startsWith('/api/payment/') ||
+    url.pathname.startsWith('/api/admin/')
+  ) {
     return;
   }
 

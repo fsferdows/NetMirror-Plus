@@ -5,6 +5,7 @@
  */
 
 const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+const SESSION_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 const SESSION_COOKIE_NAME = "mh_session";
 const VALID_VIP_PASSCODES = ["FSFERDOWS", "FARDIN KHAN", "ILOVEUU"];
 const DEFAULT_BKASH_NUMBER = "01633309081";
@@ -116,10 +117,14 @@ async function hmacSign(message, secret) {
 
 async function createSessionToken(sub, secret) {
   const payload = toBase64Url(
-    new TextEncoder().encode(JSON.stringify({ sub, exp: Date.now() + ONE_MONTH_MS }))
+    new TextEncoder().encode(JSON.stringify({ sub, exp: Date.now() + SESSION_TTL_MS }))
   );
   const sig = await hmacSign(payload, secret);
   return `${payload}.${sig}`;
+}
+
+function buildSessionCookie(token) {
+  return `${SESSION_COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`;
 }
 
 async function verifySessionToken(token, secret) {
@@ -142,6 +147,17 @@ function readSessionCookie(request) {
   for (const part of cookieHeader.split(";")) {
     const [k, ...rest] = part.trim().split("=");
     if (k === SESSION_COOKIE_NAME) return rest.join("=");
+  }
+  return "";
+}
+
+function readAuthToken(request) {
+  const cookieToken = readSessionCookie(request);
+  if (cookieToken) return cookieToken;
+  const authHeader = request.headers.get("Authorization") || "";
+  if (authHeader.startsWith("Bearer ")) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer && bearer.includes(".")) return bearer;
   }
   return "";
 }
@@ -208,6 +224,8 @@ async function ensureSchema(db) {
   const migrations = [
     "ALTER TABLE users ADD COLUMN trial_used INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN plan_type TEXT NOT NULL DEFAULT 'free'",
+    "ALTER TABLE users ADD COLUMN login_count INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE users ADD COLUMN last_login_at INTEGER",
   ];
   for (const sql of migrations) {
     try {
@@ -243,7 +261,7 @@ async function ensureSchema(db) {
 
 async function getAuthenticatedUserRow(request, env) {
   if (!env?.DB) return null;
-  const token = readSessionCookie(request);
+  const token = readAuthToken(request);
   if (!token) return null;
   const sub = await verifySessionToken(token, getSigningSecret(env));
   if (!sub) return null;
@@ -409,8 +427,8 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
       const trialExpiresAt = now + ONE_MONTH_MS;
       await env.DB.prepare(
         `INSERT INTO users
-         (google_sub, email, name, avatar_url, trial_used, plan_type, vip_code, vip_activated_at, vip_expires_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 1, 'trial', 'FREE-TRIAL-30D', ?, ?, ?, ?)`
+         (google_sub, email, name, avatar_url, trial_used, plan_type, vip_code, vip_activated_at, vip_expires_at, login_count, last_login_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 1, 'trial', 'FREE-TRIAL-30D', ?, ?, 1, ?, ?, ?)`
       )
         .bind(
           profile.sub,
@@ -419,6 +437,7 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
           profile.picture || "",
           now,
           trialExpiresAt,
+          now,
           now,
           now
         )
@@ -433,7 +452,8 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
         await env.DB.prepare(
           `UPDATE users
            SET email = ?, name = ?, avatar_url = ?, trial_used = 1, plan_type = 'trial',
-               vip_code = 'FREE-TRIAL-30D', vip_activated_at = ?, vip_expires_at = ?, updated_at = ?
+               vip_code = 'FREE-TRIAL-30D', vip_activated_at = ?, vip_expires_at = ?,
+               login_count = COALESCE(login_count, 0) + 1, last_login_at = ?, updated_at = ?
            WHERE google_sub = ?`
         )
           .bind(
@@ -443,16 +463,18 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
             now,
             trialExpiresAt,
             now,
+            now,
             existing.google_sub
           )
           .run();
       } else {
         await env.DB.prepare(
           `UPDATE users
-           SET email = ?, name = ?, avatar_url = ?, updated_at = ?
+           SET email = ?, name = ?, avatar_url = ?,
+               login_count = COALESCE(login_count, 0) + 1, last_login_at = ?, updated_at = ?
            WHERE google_sub = ?`
         )
-          .bind(profile.email, profile.name || profile.email, profile.picture || "", now, existing.google_sub)
+          .bind(profile.email, profile.name || profile.email, profile.picture || "", now, now, existing.google_sub)
           .run();
       }
     }
@@ -467,12 +489,13 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
         ok: true,
         isNewUser,
         trialGranted,
+        sessionToken,
         user: sanitizeUser(row),
         vip: buildVipState(row),
       },
       200,
       {
-        "Set-Cookie": `${SESSION_COOKIE_NAME}=${sessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor(ONE_MONTH_MS / 1000)}`,
+        "Set-Cookie": buildSessionCookie(sessionToken),
       }
     );
   }
@@ -481,6 +504,7 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
     const row = await getAuthenticatedUserRow(request, env);
     if (!row) {
       return jsonResponse({
+        authenticated: false,
         user: null,
         vip: {
           active: false,
@@ -494,7 +518,19 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
         },
       });
     }
-    return jsonResponse({ user: sanitizeUser(row), vip: buildVipState(row) });
+    const refreshedToken = await createSessionToken(row.google_sub, getSigningSecret(env));
+    return jsonResponse(
+      {
+        authenticated: true,
+        sessionToken: refreshedToken,
+        user: sanitizeUser(row),
+        vip: buildVipState(row),
+      },
+      200,
+      {
+        "Set-Cookie": buildSessionCookie(refreshedToken),
+      }
+    );
   }
 
   if (pathname === "/api/vip/status" && request.method === "GET") {
@@ -782,7 +818,23 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
     });
   }
 
-  // Owner Admin Endpoints to audit or revoke bKash TrxID entries
+  // Owner Admin Endpoints to list signed-in Google users and audit/revoke bKash TrxID entries
+  if (pathname === "/api/admin/users" && request.method === "GET") {
+    const adminSecret = String(env?.ADMIN_SECRET || "").trim();
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!adminSecret || authHeader !== `Bearer ${adminSecret}`) {
+      return jsonResponse({ error: "Unauthorized" }, 401);
+    }
+    if (!env?.DB) return jsonResponse({ error: "DB not configured" }, 500);
+    await ensureSchema(env.DB);
+    const { results } = await env.DB.prepare(
+      `SELECT google_sub, email, name, plan_type, trial_used, vip_code, vip_activated_at, vip_expires_at,
+              COALESCE(login_count, 1) AS login_count, last_login_at, created_at, updated_at
+       FROM users ORDER BY COALESCE(last_login_at, updated_at) DESC LIMIT 500`
+    ).all();
+    return jsonResponse({ users: results || [] });
+  }
+
   if (pathname === "/api/admin/bkash/payments" && request.method === "GET") {
     const adminSecret = String(env?.ADMIN_SECRET || "").trim();
     const authHeader = request.headers.get("Authorization") || "";

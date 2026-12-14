@@ -2167,9 +2167,30 @@ async function handleSuggest(params) {
   };
 }
 
+function doesTitleRoughlyMatch(candidateTitle, hintTitle) {
+  if (!candidateTitle || !hintTitle) return true;
+  const norm = (s) =>
+    String(s || "")
+      .replace(/\[.*?\]|\(.*?\)|\bSeason\s*\d+(?:\s*-\s*\d+)?|\bS\d+(?:-S?\d+)?\b/gi, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  const c = norm(candidateTitle);
+  const h = norm(hintTitle);
+  if (!c || !h) return true;
+  if (c === h || c.includes(h) || h.includes(c)) return true;
+  const cw = new Set(String(candidateTitle).toLowerCase().split(/\W+/).filter(w => w.length > 2));
+  const hw = String(hintTitle).toLowerCase().split(/\W+/).filter(w => w.length > 2);
+  if (hw.length === 0) return true;
+  const overlap = hw.filter(w => cw.has(w)).length;
+  return overlap / hw.length >= 0.5;
+}
+
 async function handleTmdbDetails(id, params = {}) {
-  const preferTv = params.type === "tv" || params.media_type === "series" || /\bS\d+/i.test(params.title || "");
+  const explicitTv = params.type === "tv" || params.media_type === "series" || /\bS\d+/i.test(params.title || "");
+  const explicitMovie = params.type === "movie" || params.media_type === "movie";
+  const preferTv = explicitTv && !explicitMovie;
   const order = preferTv ? ["tv", "movie"] : ["movie", "tv"];
+  let mismatchFallback = null;
 
   for (const kind of order) {
     try {
@@ -2219,7 +2240,7 @@ async function handleTmdbDetails(id, params = {}) {
         }
       }
 
-      return {
+      const payload = {
         statusCode: 200,
         headers: {
           "Content-Type": "application/json",
@@ -2247,10 +2268,18 @@ async function handleTmdbDetails(id, params = {}) {
           dubs: [],
         }),
       };
+
+      // If caller passed a title hint without explicit type, verify it matches before accepting a colliding ID
+      if (!explicitTv && !explicitMovie && params.title && !doesTitleRoughlyMatch(title, params.title)) {
+        if (!mismatchFallback) mismatchFallback = payload;
+        continue;
+      }
+
+      return payload;
     } catch {}
   }
 
-  return null;
+  return mismatchFallback;
 }
 
 async function handleDetails(id, params = {}) {
@@ -2856,12 +2885,18 @@ async function handleStreams(id, params) {
   if (!tmdbId && !imdbId && title) {
     try {
       const cleanQ = title.replace(/\[.*?\]|\(.*?\)|\bSeason\s*\d+(?:\s*-\s*\d+)?|\bS\d+(?:-S?\d+)?\b/gi, "").trim();
-      const sRes = await fetchTmdbJson(`/search/multi?query=${encodeURIComponent(cleanQ)}`, 2500);
-      if (sRes.ok && Array.isArray(sRes.data?.results)) {
-        const match = sRes.data.results.find(r => r.media_type === "movie" || r.media_type === "tv");
-        if (match?.id) {
-          tmdbId = String(match.id);
-          if (match.media_type === "tv") isSeries = true;
+      const searchEndpoint = isSeries ? `/search/tv?query=${encodeURIComponent(cleanQ)}` : `/search/movie?query=${encodeURIComponent(cleanQ)}`;
+      const sRes = await fetchTmdbJson(searchEndpoint, 2500);
+      if (sRes.ok && Array.isArray(sRes.data?.results) && sRes.data.results[0]?.id) {
+        tmdbId = String(sRes.data.results[0].id);
+      } else {
+        const multiRes = await fetchTmdbJson(`/search/multi?query=${encodeURIComponent(cleanQ)}`, 2500);
+        if (multiRes.ok && Array.isArray(multiRes.data?.results)) {
+          const match = multiRes.data.results.find(r => r.media_type === "movie" || r.media_type === "tv");
+          if (match?.id) {
+            tmdbId = String(match.id);
+            if (match.media_type === "tv") isSeries = true;
+          }
         }
       }
     } catch {}

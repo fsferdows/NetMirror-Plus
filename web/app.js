@@ -6483,7 +6483,8 @@ const DEFAULT_SHOWCASE_CATALOG = {
   // ==========================================================================
   // MEDIA DETAILS MODAL
   // ==========================================================================
-  async function openDetailsModal(id, provider = 'moviebox', titleHint = '') {
+  async function openDetailsModal(id, provider = 'moviebox', titleHint = '', mediaTypeOrItem = '') {
+    state.currentDetails = null;
     el.detailsModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     setTimeout(triggerAllAdSenseUnits, 100);
@@ -6500,8 +6501,10 @@ const DEFAULT_SHOWCASE_CATALOG = {
     el.modalDubsSection.classList.add('hidden');
 
     try {
+      const mType = typeof mediaTypeOrItem === 'string' ? mediaTypeOrItem : (mediaTypeOrItem?.media_type || '');
+      const typeParam = (mType === 'series' || mType === 'tv') ? '&type=tv' : (mType === 'movie' ? '&type=movie' : '');
       const titleParam = titleHint ? `&title=${encodeURIComponent(titleHint)}` : '';
-      const res = await fetch(`/api/details/${id}?provider=${provider}${titleParam}`);
+      const res = await fetch(`/api/details/${id}?provider=${provider}${titleParam}${typeParam}`);
       if (!res.ok) throw new Error('Details not found');
       const details = await res.json();
       state.currentDetails = details;
@@ -8508,7 +8511,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       div.onclick = () => {
         el.suggestionsPopover.classList.add('hidden');
         if (el.searchInput) el.searchInput.blur();
-        openDetailsModal(getMediaIdValue(item), getMediaProvider(item), item?.title || '');
+        openDetailsModal(getMediaIdValue(item), getMediaProvider(item), item?.title || '', item);
       };
       el.suggestionsPopover.appendChild(div);
     });
@@ -10029,7 +10032,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (el.heroDetailsBtn) el.heroDetailsBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (state.heroItem) openDetailsModal(getMediaIdValue(state.heroItem), getMediaProvider(state.heroItem), state.heroItem?.title || '');
+      if (state.heroItem) openDetailsModal(getMediaIdValue(state.heroItem), getMediaProvider(state.heroItem), state.heroItem?.title || '', state.heroItem);
     });
 
     if (el.heroFavBtn) el.heroFavBtn.addEventListener('click', () => {

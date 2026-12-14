@@ -346,12 +346,12 @@ body {
 
 .search-wrapper {
   position: relative;
-  width: 280px;
+  width: 220px;
   transition: width var(--transition-normal);
 }
 
 .search-wrapper:focus-within {
-  width: 360px;
+  width: 280px;
 }
 
 .search-icon {
@@ -6620,14 +6620,16 @@ kbd {
 .vip-unlocked-badge {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-size: 9.5px;
   font-weight: 800;
   color: #22c55e;
   background: rgba(34, 197, 94, 0.15);
   border: 1px solid rgba(34, 197, 94, 0.35);
-  padding: 1px 6px;
+  padding: 2px 6px;
   border-radius: 4px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
 }
 
 .vip-perk-text p {
@@ -6870,42 +6872,53 @@ kbd {
   }
 }
 
-/* 2a. Large Laptops & Desktops (1341px - 1440px) */
-@media (min-width: 1341px) and (max-width: 1440px) {
+/* 2a. Large Laptops & Desktops (1341px - 1520px) */
+@media (min-width: 1341px) and (max-width: 1520px) {
   .main-container, .nav-container {
-    max-width: 1440px;
+    max-width: 1520px;
     margin-left: auto;
     margin-right: auto;
   }
   .nav-container {
-    padding: 0 24px !important;
-  }
-  .nav-left {
-    gap: 18px !important;
-  }
-  .nav-links {
-    gap: 12px !important;
-  }
-  .nav-link {
-    font-size: 13px !important;
-    padding: 5px 1px !important;
-  }
-  .search-wrapper {
-    width: 185px !important;
-  }
-  .search-wrapper:focus-within {
-    width: 240px !important;
-  }
-  .nav-right {
+    padding: 0 20px !important;
     gap: 10px !important;
   }
+  .nav-left {
+    gap: 12px !important;
+  }
+  .logo-text {
+    font-size: 18px !important;
+  }
+  .nav-links {
+    gap: 9px !important;
+  }
+  .nav-link {
+    font-size: 12.5px !important;
+    padding: 4px 1px !important;
+  }
+  #shortcutsBtn {
+    display: none !important;
+  }
+  .search-wrapper {
+    width: 155px !important;
+  }
+  .search-wrapper:focus-within {
+    width: 195px !important;
+  }
+  .nav-right {
+    gap: 7px !important;
+  }
   .install-app-nav-btn {
-    padding: 5px 10px !important;
-    font-size: 12px !important;
+    padding: 5px 9px !important;
+    font-size: 11.5px !important;
   }
   .vip-upgrade-btn {
-    padding: 5px 10px !important;
+    padding: 5px 9px !important;
     font-size: 11.5px !important;
+  }
+  .account-nav-btn {
+    padding: 5px 10px !important;
+    font-size: 12px !important;
   }
   .media-grid {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -6933,40 +6946,50 @@ kbd {
     margin-right: auto;
   }
   .nav-container {
-    padding: 0 18px !important;
+    padding: 0 14px !important;
+    gap: 8px !important;
   }
   .nav-left {
-    gap: 14px !important;
-  }
-  .logo-text {
-    font-size: 18.5px !important;
-  }
-  .nav-links {
     gap: 10px !important;
   }
+  .logo-badge {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 17px !important;
+  }
+  .logo-text {
+    font-size: 16.5px !important;
+  }
+  .nav-links {
+    gap: 7px !important;
+  }
   .nav-link {
-    font-size: 12.5px !important;
-    padding: 4px 1px !important;
+    font-size: 12px !important;
+    padding: 4px 0 !important;
   }
   #shortcutsBtn {
     display: none !important;
   }
   .search-wrapper {
-    width: 165px !important;
+    width: 135px !important;
   }
   .search-wrapper:focus-within {
-    width: 215px !important;
+    width: 175px !important;
   }
   .nav-right {
-    gap: 8px !important;
+    gap: 6px !important;
   }
   .install-app-nav-btn {
-    padding: 5px 9px !important;
-    font-size: 11.5px !important;
+    padding: 4px 8px !important;
+    font-size: 11px !important;
   }
   .vip-upgrade-btn {
-    padding: 5px 9px !important;
+    padding: 4px 8px !important;
     font-size: 11px !important;
+  }
+  .account-nav-btn {
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
   }
 }
 
@@ -8882,12 +8905,36 @@ kbd {
     gap: 8px !important;
   }
 
+  .nav-container {
+    gap: 6px !important;
+  }
+
+  .logo-badge {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 15px !important;
+  }
+
   .logo-text {
-    font-size: 15.5px !important;
+    font-size: 14px !important;
+    letter-spacing: -0.25px !important;
   }
 
   .nav-right {
-    gap: 6px !important;
+    gap: 5px !important;
+  }
+
+  .navbar:not(.search-active) .search-wrapper,
+  .nav-right .icon-btn.nav-menu-btn,
+  .nav-menu-btn,
+  .install-app-nav-btn,
+  .vip-upgrade-btn,
+  .account-nav-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
   }
 
   .hero-title {
@@ -9461,6 +9508,12 @@ kbd {
   justify-content: center;
   margin: 14px 0 8px;
   min-height: 44px;
+}
+
+.google-btn-host:empty {
+  display: none;
+  margin: 0;
+  min-height: 0;
 }
 
 /* ==========================================================================

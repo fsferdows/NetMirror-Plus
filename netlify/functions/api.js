@@ -816,7 +816,7 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
         name: server.name,
         url: server.url,
         quality: "FHD",
-        priority: 1,
+        priority: 2,
         verifiedExact: true,
         badge: "Verified",
         ping_ms: Math.max(12, Date.now() - started),
@@ -844,7 +844,7 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
         name: server.name,
         url: server.url,
         quality: "1080p",
-        priority: 2,
+        priority: 1,
         verifiedExact: true,
         badge: langs.length > 1 ? `Verified (${langs.slice(0, 2).join("/")})` : `Verified (${langs[0]})`,
         ping_ms: Math.max(15, Date.now() - started),
@@ -900,8 +900,8 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
       if (!vrRes.ok) return null;
       const vrData = await vrRes.json().catch(() => null);
       if (!vrData || typeof vrData !== "object") return null;
-      const hasStream = Object.values(vrData).some((v) => v && typeof v.url === "string" && v.url.length > 10);
-      if (!hasStream) return null;
+      const liveSources = Object.values(vrData).filter((v) => v && typeof v.url === "string" && v.url.length > 10);
+      if (liveSources.length < 2) return null;
       return {
         name: server.name,
         url: server.url,
@@ -1023,9 +1023,20 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
     }
 
     if (server.key === "nontongo") {
-      const hasWatch = /nontongo\.win\/watch\//i.test(text);
-      if (!hasWatch || !pageTitle) return null;
+      const watchMatch = text.match(/https:\/\/nontongo\.win\/watch\/[^"'\s<>]+/i);
+      if (!watchMatch || !pageTitle) return null;
       if (isUnreleased) return null;
+      // Reject titles whose watch page only embeds a YouTube trailer placeholder
+      try {
+        const wRes = await fetch(watchMatch[0], {
+          headers: { "User-Agent": PROBE_UA, Referer: server.url },
+          signal: AbortSignal.timeout(2600),
+        });
+        const wTxt = wRes.ok ? await wRes.text() : "";
+        if (!wTxt || /youtube\.com\/embed\//i.test(wTxt)) return null;
+      } catch {
+        return null;
+      }
       return {
         name: server.name,
         url: server.url,

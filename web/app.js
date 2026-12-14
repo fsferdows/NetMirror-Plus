@@ -6334,15 +6334,15 @@ const DEFAULT_SHOWCASE_CATALOG = {
       if (mediaSchemaEl) mediaSchemaEl.remove();
       return;
     }
-    document.title = 'Movie Hub (NetMirror) – Movies, Series, Anime & Live Sports';
+    document.title = 'MovieHub (moviehub.stream) – New Movies, Series & Live Sports';
     const descMeta = document.querySelector('meta[name="description"]');
     if (descMeta) {
-      descMeta.setAttribute('content', 'Stream movies, web series, Bangladeshi cinema, anime, and live sports on Movie Hub (NetMirror). Multi-server HD & 4K playback across 16+ languages.');
+      descMeta.setAttribute('content', 'Stream new movies, web series, Bangladeshi cinema, anime, K-Dramas, and live sports on MovieHub (moviehub.stream) in HD & 4K across 16+ languages.');
     }
     const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', 'Movie Hub (NetMirror) – Watch Movies, Web Series, Anime & Live Sports');
+    if (ogTitle) ogTitle.setAttribute('content', 'MovieHub (moviehub.stream) – New Movies, Series & Live Sports');
     const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute('content', 'Stream movies, web series, Bangladeshi cinema, anime, and live sports on Movie Hub (NetMirror) in HD & 4K.');
+    if (ogDesc) ogDesc.setAttribute('content', 'Stream new movies, web series, Bangladeshi cinema, anime, K-Dramas, and 24/7 live sports on MovieHub (moviehub.stream) in HD & 4K across 16+ languages.');
     const ogImg = document.querySelector('meta[property="og:image"]');
     if (ogImg) ogImg.setAttribute('content', 'https://moviehub.stream/og-image.png');
     const canonicalTag = document.getElementById('canonicalTag');

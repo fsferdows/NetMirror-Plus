@@ -337,6 +337,16 @@ function applyEdgeSeoHtmlRewrite(response, target) {
         el.setAttribute("content", description);
       },
     })
+    .on("#homeSeoH1", {
+      element(el) {
+        el.setInnerContent(h1);
+      },
+    })
+    .on("#homeSeoLead", {
+      element(el) {
+        el.setInnerContent(lead);
+      },
+    })
     .on("#heroTitle", {
       element(el) {
         el.setInnerContent(h1);

@@ -8,6 +8,8 @@ const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 const SESSION_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
 const SESSION_COOKIE_NAME = "mh_session";
+const ADMIN_SESSION_COOKIE_NAME = "mh_admin_session";
+const ADMIN_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const VALID_VIP_PASSCODES = ["FSFERDOWS", "FARDIN KHAN", "ILOVEUU"];
 const DEFAULT_BKASH_NUMBER = "01633309081";
 const VIP_PRICE_BDT = 99;
@@ -112,31 +114,96 @@ function normalizeTrxId(raw) {
   return clean;
 }
 
-const DEFAULT_ADMIN_EMAILS = ["fsferdows04@gmail.com", "ferdowsurrahman1@gmail.com"];
+function getAdminCredentials(env) {
+  const username = String(env?.ADMIN_USERNAME || "").trim();
+  const password = String(env?.ADMIN_PASSWORD || "");
+  return {
+    configured: Boolean(username && password),
+    username,
+    password,
+  };
+}
 
-function getAdminEmails(env) {
-  const raw = String(env?.ADMIN_EMAILS || "").trim();
-  if (!raw) return DEFAULT_ADMIN_EMAILS;
-  return raw
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+async function getAdminCredentialFingerprint(creds, env) {
+  const digest = await hmacSign(`${creds.username}:${creds.password}`, getSigningSecret(env));
+  return digest.slice(0, 20);
+}
+
+async function createAdminSessionToken(creds, env) {
+  const fp = await getAdminCredentialFingerprint(creds, env);
+  const payload = toBase64Url(
+    new TextEncoder().encode(
+      JSON.stringify({
+        sub: creds.username,
+        role: "admin",
+        fp,
+        exp: Date.now() + ADMIN_SESSION_TTL_MS,
+      })
+    )
+  );
+  const sig = await hmacSign(payload, `${getSigningSecret(env)}:admin`);
+  return `${payload}.${sig}`;
+}
+
+function buildAdminSessionCookie(token) {
+  return `${ADMIN_SESSION_COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor(ADMIN_SESSION_TTL_MS / 1000)}`;
+}
+
+function clearAdminSessionCookie() {
+  return `${ADMIN_SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+}
+
+function readNamedCookie(request, name) {
+  const cookieHeader = request.headers.get("Cookie") || "";
+  for (const part of cookieHeader.split(";")) {
+    const [k, ...rest] = part.trim().split("=");
+    if (k === name) return rest.join("=");
+  }
+  return "";
+}
+
+function readAdminToken(request) {
+  const cookieToken = readNamedCookie(request, ADMIN_SESSION_COOKIE_NAME);
+  if (cookieToken) return cookieToken;
+  const authHeader = request.headers.get("Authorization") || "";
+  if (authHeader.startsWith("Bearer ")) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer && bearer.includes(".")) return bearer;
+  }
+  return "";
 }
 
 async function authorizeAdmin(request, env) {
-  const adminSecret = String(env?.ADMIN_SECRET || "").trim();
-  const authHeader = request.headers.get("Authorization") || "";
-  if (adminSecret && timingSafeEqualStr(authHeader, `Bearer ${adminSecret}`)) {
-    return { authorized: true, email: "admin-key", name: "Admin API Key" };
+  const creds = getAdminCredentials(env);
+  if (!creds.configured) {
+    return { authorized: false, configured: false, username: null };
   }
-  const userRow = await getAuthenticatedUserRow(request, env);
-  if (userRow && userRow.email) {
-    const allowed = getAdminEmails(env);
-    if (allowed.includes(String(userRow.email).trim().toLowerCase())) {
-      return { authorized: true, email: userRow.email, name: userRow.name || userRow.email };
+  const token = readAdminToken(request);
+  if (!token || !token.includes(".")) {
+    return { authorized: false, configured: true, username: null };
+  }
+  const [payload, sig] = token.split(".");
+  if (!payload || !sig) {
+    return { authorized: false, configured: true, username: null };
+  }
+  const expectedSig = await hmacSign(payload, `${getSigningSecret(env)}:admin`);
+  if (!timingSafeEqualStr(sig, expectedSig)) {
+    return { authorized: false, configured: true, username: null };
+  }
+  try {
+    const data = JSON.parse(new TextDecoder().decode(fromBase64Url(payload)));
+    const expectedFp = await getAdminCredentialFingerprint(creds, env);
+    const roleOk = data?.role === "admin";
+    const subOk = timingSafeEqualStr(String(data?.sub || ""), creds.username);
+    const fpOk = timingSafeEqualStr(String(data?.fp || ""), expectedFp);
+    const expOk = Number(data?.exp || 0) > Date.now();
+    if (roleOk && subOk && fpOk && expOk) {
+      return { authorized: true, configured: true, username: creds.username };
     }
+  } catch {
+    // malformed payload
   }
-  return { authorized: false, email: null, name: null };
+  return { authorized: false, configured: true, username: null };
 }
 
 function formatRemainingDuration(expiresAt, now = Date.now()) {
@@ -357,6 +424,17 @@ async function ensureSchema(db) {
       // Column already exists
     }
   }
+
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS admin_login_attempts (
+        ip TEXT PRIMARY KEY,
+        failures INTEGER NOT NULL DEFAULT 0,
+        first_failed_at INTEGER NOT NULL,
+        blocked_until INTEGER NOT NULL DEFAULT 0
+      )`
+    )
+    .run();
 
   schemaInitialized = true;
 }
@@ -1146,11 +1224,104 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
     });
   }
 
-  // Owner Admin Endpoints (Accessible via Owner Google Session or ADMIN_SECRET)
+  // Dedicated Admin Username/Password Session Endpoints (Zero Google Auth)
+  if (pathname === "/api/admin/session" && request.method === "GET") {
+    const adminAuth = await authorizeAdmin(request, env);
+    return jsonResponse({
+      authenticated: Boolean(adminAuth.authorized),
+      configured: Boolean(adminAuth.configured),
+      username: adminAuth.authorized ? adminAuth.username : null,
+    });
+  }
+
+  if (pathname === "/api/admin/login" && request.method === "POST") {
+    const creds = getAdminCredentials(env);
+    if (!creds.configured) {
+      return jsonResponse({ error: "Admin credentials are not configured on the server." }, 503);
+    }
+    const clientIp =
+      String(request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "unknown")
+        .split(",")[0]
+        .trim()
+        .slice(0, 64) || "unknown";
+    const now = Date.now();
+    if (env?.DB) {
+      await ensureSchema(env.DB);
+      const attemptRow = await env.DB.prepare(
+        "SELECT failures, first_failed_at, blocked_until FROM admin_login_attempts WHERE ip = ?"
+      )
+        .bind(clientIp)
+        .first();
+      if (attemptRow && Number(attemptRow.blocked_until || 0) > now) {
+        const minsLeft = Math.max(1, Math.ceil((Number(attemptRow.blocked_until) - now) / 60000));
+        return jsonResponse(
+          { error: `Too many failed attempts. Please wait ${minsLeft} minute(s) before trying again.` },
+          429
+        );
+      }
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const enteredUser = String(body?.username || "").trim();
+    const enteredPass = String(body?.password || "");
+
+    const userMatch = timingSafeEqualStr(enteredUser, creds.username);
+    const passMatch = timingSafeEqualStr(enteredPass, creds.password);
+
+    if (!userMatch || !passMatch) {
+      if (env?.DB) {
+        const row = await env.DB.prepare(
+          "SELECT failures, first_failed_at FROM admin_login_attempts WHERE ip = ?"
+        )
+          .bind(clientIp)
+          .first();
+        const windowMs = 15 * 60 * 1000;
+        const withinWindow = row && now - Number(row.first_failed_at || 0) < windowMs;
+        const nextFailures = withinWindow ? Number(row.failures || 0) + 1 : 1;
+        const firstFailedAt = withinWindow ? Number(row.first_failed_at) : now;
+        const blockedUntil = nextFailures >= 8 ? now + windowMs : 0;
+        await env.DB.prepare(
+          `INSERT INTO admin_login_attempts (ip, failures, first_failed_at, blocked_until)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT(ip) DO UPDATE SET
+             failures = excluded.failures,
+             first_failed_at = excluded.first_failed_at,
+             blocked_until = excluded.blocked_until`
+        )
+          .bind(clientIp, nextFailures, firstFailedAt, blockedUntil)
+          .run();
+      }
+      return jsonResponse({ error: "Invalid admin username or password." }, 401);
+    }
+
+    if (env?.DB) {
+      await env.DB.prepare("DELETE FROM admin_login_attempts WHERE ip = ?").bind(clientIp).run().catch(() => {});
+    }
+    const adminToken = await createAdminSessionToken(creds, env);
+    return jsonResponse(
+      {
+        ok: true,
+        adminToken,
+        admin: { username: creds.username },
+      },
+      200,
+      { "Set-Cookie": buildAdminSessionCookie(adminToken) }
+    );
+  }
+
+  if (pathname === "/api/admin/logout" && request.method === "POST") {
+    return jsonResponse(
+      { ok: true },
+      200,
+      { "Set-Cookie": clearAdminSessionCookie() }
+    );
+  }
+
+  // Admin Management Endpoints (Strictly requires Username + Password session)
   if (pathname === "/api/admin/overview" && request.method === "GET") {
     const adminAuth = await authorizeAdmin(request, env);
     if (!adminAuth.authorized) {
-      return jsonResponse({ error: "Admin authorization required. Please sign in with your owner Google account." }, 401);
+      return jsonResponse({ error: "Admin login required. Please sign in with your admin username and password." }, 401);
     }
     if (!env?.DB) return jsonResponse({ error: "DB not configured" }, 500);
     const now = Date.now();
@@ -1203,7 +1374,7 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
     const declinedCount = payments.filter((p) => p.status === "declined").length;
 
     return jsonResponse({
-      admin: { email: adminAuth.email, name: adminAuth.name },
+      admin: { username: adminAuth.username },
       summary: {
         totalUsers: users.length,
         activeVipCount: users.filter((u) => u.active && u.plan_type === "vip").length,
@@ -1267,10 +1438,10 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
         now,
         expiresAt,
         formatBdDateTime(now),
-        adminAuth.email || "admin",
+        adminAuth.username || "admin",
         String(body?.note || "Approved by admin").slice(0, 200),
         now,
-        payRow.id
+        payRow.id,
       )
       .run();
 
@@ -1313,7 +1484,7 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
        SET status = 'declined', reviewed_date_time = ?, reviewed_by = ?, admin_note = ?, updated_at = ?
        WHERE id = ?`
     )
-      .bind(formatBdDateTime(now), adminAuth.email || "admin", note, now, payRow.id)
+      .bind(formatBdDateTime(now), adminAuth.username || "admin", note, now, payRow.id)
       .run();
 
     await recordSubscriptionEvent(env.DB, {

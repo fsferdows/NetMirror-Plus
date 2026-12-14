@@ -7,20 +7,19 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --bg: #040714;
-      --surface: #0b1120;
-      --surface-2: #11192e;
+      --bg: #050814;
+      --surface: #0b1222;
+      --surface-2: #121b30;
       --border: rgba(255, 255, 255, 0.09);
       --text: #f8fafc;
       --muted: #94a3b8;
       --red: #e50914;
-      --pink: #e2136e;
       --green: #10b981;
       --amber: #f59e0b;
       --rose: #f43f5e;
+      --blue: #3b82f6;
     }
     * { box-sizing: border-box; }
     body {
@@ -34,13 +33,14 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(4, 7, 20, 0.96);
+      background: rgba(5, 8, 20, 0.96);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
     .brand {
@@ -60,127 +60,208 @@
       font-family: 'Outfit', sans-serif;
       font-weight: 800;
       font-size: 18px;
+      flex-shrink: 0;
     }
     .brand-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
     }
     .brand-sub {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
       display: block;
     }
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .btn {
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 9px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       text-decoration: none;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
     .btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, #e50914, #b91c1c);
       border-color: transparent;
+      color: #fff;
     }
+    .btn-primary:hover { background: linear-gradient(135deg, #f41823, #dc2626); }
+    .btn-wa {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    .btn-wa:hover { background: rgba(16, 185, 129, 0.25); }
     .btn-approve {
       background: rgba(16, 185, 129, 0.18);
       border-color: rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 7px 13px;
+      font-size: 12.5px;
     }
     .btn-approve:hover { background: #10b981; color: #04152d; }
     .btn-decline {
-      background: rgba(244, 63, 94, 0.16);
+      background: rgba(244, 63, 94, 0.15);
       border-color: rgba(244, 63, 94, 0.4);
       color: #fda4af;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 7px 13px;
+      font-size: 12.5px;
     }
     .btn-decline:hover { background: #f43f5e; color: #fff; }
+    .copy-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
     .container {
-      max-width: 1360px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 24px 18px 60px;
+      padding: 20px 16px 64px;
     }
     .auth-card {
-      max-width: 460px;
-      margin: 60px auto;
+      max-width: 410px;
+      margin: 48px auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 28px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
     }
     .auth-card h1 {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       font-family: 'Outfit', sans-serif;
-      font-size: 22px;
+      font-size: 23px;
+      text-align: center;
     }
     .auth-card p {
-      margin: 0 0 18px;
+      margin: 0 0 22px;
       color: var(--muted);
-      font-size: 13.5px;
-      line-height: 1.55;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
     }
-    .g-host {
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      position: relative;
       display: flex;
-      justify-content: center;
-      margin: 14px 0;
-      min-height: 44px;
+      align-items: center;
     }
+    .input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2);
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .pw-toggle:hover { color: #fff; }
+    .auth-error {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      margin-bottom: 14px;
+    }
+
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
+    .stat-card:hover { border-color: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
     .stat-card.highlight {
-      border-color: rgba(245, 158, 11, 0.45);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), var(--surface));
+      border-color: rgba(245, 158, 11, 0.48);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.13), var(--surface));
     }
     .stat-label {
       font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--muted);
     }
     .stat-value {
       font-family: 'Outfit', sans-serif;
       font-size: 28px;
       font-weight: 800;
-      margin-top: 6px;
+      margin-top: 5px;
       color: #fff;
     }
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .tabs {
       display: flex;
@@ -209,25 +290,48 @@
       padding: 9px 14px;
       border-radius: 10px;
       min-width: 260px;
-      font-size: 13px;
+      font-size: 13.5px;
+      outline: none;
     }
+    .search-box:focus { border-color: rgba(255, 255, 255, 0.3); }
+
+    .subfilters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .chip-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
     }
-    .table-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
+    .desktop-table { display: block; overflow-x: auto; }
+    .mobile-cards { display: none; padding: 12px; flex-direction: column; gap: 10px; }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 820px;
     }
     th, td {
-      padding: 13px 14px;
+      padding: 13px 15px;
       text-align: left;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 13px;
@@ -241,7 +345,32 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
+    tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .m-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+    }
+    .m-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .m-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .m-kv-label { font-size: 11px; color: var(--muted); display: block; }
+    .m-kv-val { font-weight: 600; color: #f8fafc; word-break: break-word; }
+
     .pill {
       display: inline-flex;
       align-items: center;
@@ -259,64 +388,112 @@
     .pill-expired, .pill-declined { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.38); }
     .pill-free { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
     .sub-text { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .action-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .rem-active { color: #6ee7b7; font-weight: 700; }
+    .rem-expired { color: #fda4af; font-weight: 700; }
+    .action-row { display: flex; gap: 7px; flex-wrap: wrap; }
     .wa-mini {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       color: #34d399;
       text-decoration: none;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       margin-top: 3px;
     }
     .wa-mini:hover { text-decoration: underline; }
     .hidden { display: none !important; }
+    .empty { padding: 36px 16px; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .modal-card h3 {
+      margin: 0 0 6px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 19px;
+    }
     .toast {
       position: fixed;
       bottom: 20px;
       right: 20px;
       background: #111827;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
-      padding: 12px 18px;
-      border-radius: 12px;
+      padding: 11px 16px;
+      border-radius: 11px;
       font-size: 13px;
       font-weight: 600;
       z-index: 100;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
     }
-    .empty { padding: 36px; text-align: center; color: var(--muted); font-size: 13.5px; }
-    @media (max-width: 640px) {
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .desktop-table { display: none; }
+      .mobile-cards { display: flex; }
       .search-box { width: 100%; min-width: 0; }
-      .topbar { padding: 12px 14px; }
+      .topbar { padding: 11px 14px; }
+      .action-row .btn { flex: 1 1 0; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a href="/" class="brand">
+    <a href="/admin" class="brand">
       <div class="brand-badge">M</div>
       <div>
         <span class="brand-title">moviehub.stream Admin</span>
-        <span class="brand-sub" id="adminIdentityLabel">Users, Subscriptions &amp; bKash Approvals</span>
+        <span class="brand-sub" id="adminIdentityLabel">Protected Admin Access</span>
       </div>
     </a>
     <div class="topbar-actions">
-      <a href="https://wa.me/8801633309081" target="_blank" rel="noopener noreferrer" class="btn">WhatsApp Support (01633309081)</a>
-      <button type="button" class="btn hidden" id="refreshBtn">Refresh Data</button>
-      <a href="/" class="btn">Back to Site</a>
-      <button type="button" class="btn btn-primary hidden" id="signOutBtn">Sign Out</button>
+      <a href="https://wa.me/8801633309081" target="_blank" rel="noopener noreferrer" class="btn btn-wa">WhatsApp: 01633309081</a>
+      <button type="button" class="btn hidden" id="refreshBtn">Refresh</button>
+      <a href="/" class="btn">View Site</a>
+      <button type="button" class="btn btn-primary hidden" id="signOutBtn">Logout</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- Owner Auth Gate -->
-    <section id="authGate" class="auth-card">
-      <h1>Admin Panel Sign-In</h1>
-      <p>Sign in with your authorized owner Google account to view registered users, expiration timers, and approve or decline bKash payment requests.</p>
-      <div id="gSignInWrap" class="g-host"></div>
-      <div id="authError" class="sub-text" style="color:#fda4af;margin-top:10px;"></div>
+    <!-- Simple Admin Username & Password Login -->
+    <section id="authGate" class="auth-card hidden">
+      <h1>Admin Login</h1>
+      <p>Enter your admin username and password to manage bKash approvals and user subscriptions.</p>
+      <div id="authError" class="auth-error hidden"></div>
+      <form id="adminLoginForm" autocomplete="on">
+        <div class="field">
+          <label for="adminUserInput">Admin Username</label>
+          <input type="text" id="adminUserInput" class="input" name="username" autocomplete="username" placeholder="Enter username" required />
+        </div>
+        <div class="field">
+          <label for="adminPassInput">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="adminPassInput" class="input" name="password" autocomplete="current-password" placeholder="Enter password" required style="padding-right: 58px;" />
+            <button type="button" class="pw-toggle" id="togglePwBtn">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;font-size:14px;margin-top:6px;">
+          Sign In to Admin Panel
+        </button>
+      </form>
     </section>
 
     <!-- Admin Dashboard -->
@@ -325,40 +502,63 @@
 
       <div class="toolbar">
         <div class="tabs">
-          <button type="button" class="tab-btn active" data-tab="payments">bKash Requests (<span id="pendingTabBadge">0</span> Pending)</button>
-          <button type="button" class="tab-btn" data-tab="users">All Users (<span id="usersTabBadge">0</span>)</button>
-          <button type="button" class="tab-btn" data-tab="history">Subscription History</button>
+          <button type="button" class="tab-btn active" data-tab="payments">bKash Requests (<span id="pendingTabBadge">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="users">Users (<span id="usersTabBadge">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="history">History</button>
         </div>
         <input type="search" id="searchInput" class="search-box" placeholder="Search email, name, TrxID, or number..." />
       </div>
 
+      <div class="subfilters" id="subfiltersBar"></div>
+
       <div class="panel">
-        <div class="table-wrap" id="panelTableWrap"></div>
+        <div class="desktop-table" id="desktopTableWrap"></div>
+        <div class="mobile-cards" id="mobileCardsWrap"></div>
       </div>
     </section>
   </main>
 
+  <!-- Decline Confirmation Modal -->
+  <div id="declineModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Decline bKash Request</h3>
+      <p class="sub-text" id="declineTargetInfo" style="margin-bottom:12px;"></p>
+      <div class="subfilters" id="declinePresetChips" style="margin-bottom:10px;">
+        <button type="button" class="chip-btn" data-note="Transaction ID not found in bKash">TrxID not matched</button>
+        <button type="button" class="chip-btn" data-note="Amount sent was less than ৳99">Wrong amount</button>
+        <button type="button" class="chip-btn" data-note="Duplicate or invalid payment proof">Invalid proof</button>
+      </div>
+      <div class="field">
+        <label for="declineNoteInput">Reason shown to user (optional)</label>
+        <input type="text" id="declineNoteInput" class="input" maxlength="200" value="Transaction ID not found in bKash" />
+      </div>
+      <div class="action-row" style="margin-top:14px;">
+        <button type="button" class="btn" id="cancelDeclineBtn" style="flex:1;">Cancel</button>
+        <button type="button" class="btn btn-decline" id="confirmDeclineBtn" style="flex:1;padding:10px;">Confirm Decline</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const TOKEN_KEY = 'moviehub_auth_token';
-    const USER_KEY = 'moviehub_auth_user';
-    let state = { tab: 'payments', query: '', overview: null, clientId: '' };
+    const ADMIN_TOKEN_KEY = 'moviehub_admin_token';
+    const state = {
+      tab: 'payments',
+      filter: 'all',
+      query: '',
+      overview: null,
+      pendingDeclineId: '',
+    };
 
     function getToken() {
-      try { return String(localStorage.getItem(TOKEN_KEY) || '').trim(); } catch { return ''; }
+      try { return String(localStorage.getItem(ADMIN_TOKEN_KEY) || '').trim(); } catch { return ''; }
     }
-    function setAuth(token, user) {
-      try {
-        if (token) localStorage.setItem(TOKEN_KEY, token);
-        if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
-      } catch {}
+    function setToken(token) {
+      try { if (token) localStorage.setItem(ADMIN_TOKEN_KEY, token); } catch {}
     }
-    function clearAuth() {
-      try {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(USER_KEY);
-      } catch {}
+    function clearToken() {
+      try { localStorage.removeItem(ADMIN_TOKEN_KEY); } catch {}
     }
     function authHeaders(extra = {}) {
       const h = { ...extra };
@@ -370,28 +570,64 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3400);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
     }
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
+    function friendlyDate(raw) {
+      if (!raw || raw === '—') return '—';
+      const cleaned = String(raw).replace(' +06:00', '').trim();
+      const parts = cleaned.split(' ');
+      if (parts.length !== 2) return esc(raw);
+      const [ymd, hms] = parts;
+      const [y, m, d] = ymd.split('-').map(Number);
+      const [hh, mm] = hms.split(':').map(Number);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      if (!y || !m || !d) return esc(raw);
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      const h12 = hh % 12 || 12;
+      return `${d} ${months[m - 1] || m} ${y}, ${h12}:${String(mm).padStart(2, '0')} ${ampm}`;
+    }
     function planPill(plan, status, active) {
       if (active && plan === 'vip') return '<span class="pill pill-vip">VIP Active</span>';
-      if (active && plan === 'trial') return '<span class="pill pill-trial">30-Day Trial</span>';
+      if (active && plan === 'trial') return '<span class="pill pill-trial">30d Trial</span>';
       if (status === 'expired') return '<span class="pill pill-expired">Expired</span>';
       return '<span class="pill pill-free">Free</span>';
     }
     function payStatusPill(status) {
-      if (status === 'pending_review') return '<span class="pill pill-pending">Pending Review</span>';
+      if (status === 'pending_review') return '<span class="pill pill-pending">Pending</span>';
       if (status === 'verified' || status === 'completed') return '<span class="pill pill-vip">Accepted</span>';
       if (status === 'declined') return '<span class="pill pill-declined">Declined</span>';
       if (status === 'revoked') return '<span class="pill pill-declined">Revoked</span>';
       return `<span class="pill pill-free">${esc(status)}</span>`;
     }
+    function waUrl(num) {
+      const digits = String(num || '').replace(/\D+/g, '');
+      const full = digits.startsWith('01') ? `88${digits}` : digits;
+      return full ? `https://wa.me/${full}` : '';
+    }
+
+    function showLoggedOutView() {
+      document.getElementById('authGate').classList.remove('hidden');
+      document.getElementById('dashboard').classList.add('hidden');
+      document.getElementById('refreshBtn').classList.add('hidden');
+      document.getElementById('signOutBtn').classList.add('hidden');
+      document.getElementById('adminIdentityLabel').textContent = 'Protected Admin Access';
+    }
 
     async function loadDashboard() {
-      const authError = document.getElementById('authError');
-      authError.textContent = '';
       try {
         const res = await fetch('/api/admin/overview', {
           credentials: 'include',
@@ -400,165 +636,288 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          document.getElementById('authGate').classList.remove('hidden');
-          document.getElementById('dashboard').classList.add('hidden');
-          document.getElementById('refreshBtn').classList.add('hidden');
-          document.getElementById('signOutBtn').classList.add('hidden');
-          if (res.status !== 401) authError.textContent = data.error || 'Access denied';
-          return;
+          clearToken();
+          showLoggedOutView();
+          if (res.status !== 401) showAuthError(data.error || 'Could not access admin panel.');
+          return false;
         }
         state.overview = data;
         document.getElementById('authGate').classList.add('hidden');
         document.getElementById('dashboard').classList.remove('hidden');
         document.getElementById('refreshBtn').classList.remove('hidden');
         document.getElementById('signOutBtn').classList.remove('hidden');
-        document.getElementById('adminIdentityLabel').textContent = `Signed in as ${data.admin?.email || 'Admin'}`;
+        document.getElementById('adminIdentityLabel').textContent = `Logged in as ${data.admin?.username || 'Admin'}`;
         render();
-      } catch (err) {
-        authError.textContent = 'Could not load admin data. Please try again.';
+        return true;
+      } catch {
+        showAuthError('Network error while loading dashboard.');
+        return false;
       }
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById('subfiltersBar');
+      let options = [];
+      if (state.tab === 'payments') {
+        options = [
+          { id: 'all', label: 'All Requests' },
+          { id: 'pending', label: 'Pending Only' },
+          { id: 'verified', label: 'Accepted' },
+          { id: 'declined', label: 'Declined' },
+        ];
+      } else if (state.tab === 'users') {
+        options = [
+          { id: 'all', label: 'All Users' },
+          { id: 'active_vip', label: 'Active VIP' },
+          { id: 'trial', label: 'Free Trial' },
+          { id: 'expired', label: 'Expired' },
+        ];
+      }
+      if (!options.length) {
+        bar.innerHTML = '';
+        return;
+      }
+      bar.innerHTML = options
+        .map((o) => `<button type="button" class="chip-btn ${state.filter === o.id ? 'active' : ''}" data-filter="${o.id}">${o.label}</button>`)
+        .join('');
     }
 
     function render() {
       const ov = state.overview;
       if (!ov) return;
       const s = ov.summary || {};
-      document.getElementById('pendingTabBadge').textContent = s.pendingPaymentsCount ?? 0;
-      document.getElementById('usersTabBadge').textContent = s.totalUsers ?? 0;
+      const activeTotal = (s.activeVipCount || 0) + (s.activeTrialCount || 0);
+      document.getElementById('pendingTabBadge').textContent = `${s.pendingPaymentsCount || 0} Pending`;
+      document.getElementById('usersTabBadge').textContent = s.totalUsers || 0;
 
       document.getElementById('statsGrid').innerHTML = `
-        <div class="stat-card highlight">
-          <div class="stat-label">Pending bKash Approvals</div>
+        <div class="stat-card ${s.pendingPaymentsCount ? 'highlight' : ''}" data-jump="payments:pending">
+          <div class="stat-label">Pending bKash</div>
           <div class="stat-value">${s.pendingPaymentsCount || 0}</div>
+          <div class="stat-sub">Tap to review</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Total Signed-In Users</div>
+        <div class="stat-card" data-jump="users:all">
+          <div class="stat-label">Total Users</div>
           <div class="stat-value">${s.totalUsers || 0}</div>
+          <div class="stat-sub">Expired: ${s.expiredCount || 0}</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Active VIP Users</div>
-          <div class="stat-value">${s.activeVipCount || 0}</div>
+        <div class="stat-card" data-jump="users:active_vip">
+          <div class="stat-label">Active Plans</div>
+          <div class="stat-value">${activeTotal}</div>
+          <div class="stat-sub">VIP: ${s.activeVipCount || 0} · Trial: ${s.activeTrialCount || 0}</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Active 30-Day Trials</div>
-          <div class="stat-value">${s.activeTrialCount || 0}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Expired Plans</div>
-          <div class="stat-value">${s.expiredCount || 0}</div>
-        </div>
-        <div class="stat-card">
+        <div class="stat-card" data-jump="payments:verified">
           <div class="stat-label">Approved Revenue</div>
           <div class="stat-value">৳${s.approvedRevenueBdt || 0}</div>
+          <div class="stat-sub">${s.approvedPaymentsCount || 0} accepted</div>
         </div>
       `;
 
+      renderFilters();
       const q = state.query.trim().toLowerCase();
-      const wrap = document.getElementById('panelTableWrap');
+      const deskWrap = document.getElementById('desktopTableWrap');
+      const mobWrap = document.getElementById('mobileCardsWrap');
 
       if (state.tab === 'payments') {
-        const list = (ov.payments || []).filter((p) =>
-          !q || `${p.email} ${p.userName} ${p.trxId} ${p.senderNumber} ${p.id} ${p.status}`.toLowerCase().includes(q)
-        );
+        const list = (ov.payments || []).filter((p) => {
+          if (state.filter === 'pending' && p.status !== 'pending_review') return false;
+          if (state.filter === 'verified' && p.status !== 'verified' && p.status !== 'completed') return false;
+          if (state.filter === 'declined' && p.status !== 'declined' && p.status !== 'revoked') return false;
+          if (!q) return true;
+          return `${p.email} ${p.userName} ${p.trxId} ${p.senderNumber} ${p.id}`.toLowerCase().includes(q);
+        });
+
         if (!list.length) {
-          wrap.innerHTML = '<div class="empty">No bKash payment requests found.</div>';
+          const empty = '<div class="empty">No matching bKash requests found.</div>';
+          deskWrap.innerHTML = empty;
+          mobWrap.innerHTML = empty;
           return;
         }
-        wrap.innerHTML = `
+
+        deskWrap.innerHTML = `
           <table>
             <thead>
               <tr>
-                <th>User &amp; Gmail</th>
-                <th>bKash Sender</th>
-                <th>TrxID &amp; Ref</th>
-                <th>Amount</th>
-                <th>Submitted Date</th>
+                <th>User</th>
+                <th>bKash Number &amp; TrxID</th>
+                <th>Submitted</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody>
               ${list.map((p) => {
-                const digits = String(p.senderNumber || '').replace(/\D+/g, '');
-                const waNum = digits.startsWith('01') ? `88${digits}` : digits;
-                const actionHtml = p.status === 'pending_review'
+                const wa = waUrl(p.senderNumber);
+                const actions = p.status === 'pending_review'
                   ? `<div class="action-row">
-                       <button type="button" class="btn btn-approve" data-approve="${esc(p.id)}">Accept (30d VIP)</button>
+                       <button type="button" class="btn btn-approve" data-approve="${esc(p.id)}">Accept (30d)</button>
                        <button type="button" class="btn btn-decline" data-decline="${esc(p.id)}">Decline</button>
                      </div>`
-                  : `<span class="sub-text">${esc(p.reviewedDateTime || p.adminNote || 'Reviewed')}</span>`;
+                  : `<span class="sub-text">${friendlyDate(p.reviewedDateTime || p.submittedDateTime)}</span>`;
                 return `
                   <tr>
-                    <td><strong>${esc(p.userName)}</strong><span class="sub-text">${esc(p.email)}</span></td>
                     <td>
-                      <strong>${esc(p.senderNumber || '—')}</strong>
-                      ${waNum ? `<a class="wa-mini" href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>` : ''}
+                      <strong>${esc(p.userName)}</strong>
+                      <span class="sub-text">${esc(p.email)}</span>
                     </td>
-                    <td><code>${esc(p.trxId || '—')}</code><span class="sub-text">${esc(p.id)}</span></td>
-                    <td><strong>৳${p.amountBdt || 99}</strong></td>
-                    <td>${esc(p.submittedDateTime || '—')}</td>
-                    <td>${payStatusPill(p.status)}${p.adminNote ? `<span class="sub-text">${esc(p.adminNote)}</span>` : ''}</td>
-                    <td>${actionHtml}</td>
+                    <td>
+                      <div>
+                        <strong>${esc(p.senderNumber || '—')}</strong> · ৳${p.amountBdt || 99}
+                        ${wa ? `<a class="wa-mini" href="${wa}" target="_blank" rel="noopener noreferrer" style="margin-left:8px;">WhatsApp</a>` : ''}
+                      </div>
+                      <span class="sub-text">
+                        TrxID: <code>${esc(p.trxId || '—')}</code>
+                        ${p.trxId ? `<button type="button" class="copy-btn" data-copy="${esc(p.trxId)}">Copy</button>` : ''}
+                      </span>
+                    </td>
+                    <td>${friendlyDate(p.submittedDateTime)}</td>
+                    <td>
+                      ${payStatusPill(p.status)}
+                      ${p.adminNote ? `<span class="sub-text">${esc(p.adminNote)}</span>` : ''}
+                    </td>
+                    <td>${actions}</td>
                   </tr>
                 `;
               }).join('')}
             </tbody>
           </table>
         `;
+
+        mobWrap.innerHTML = list.map((p) => {
+          const wa = waUrl(p.senderNumber);
+          const actions = p.status === 'pending_review'
+            ? `<div class="action-row">
+                 <button type="button" class="btn btn-approve" data-approve="${esc(p.id)}">Accept (30d VIP)</button>
+                 <button type="button" class="btn btn-decline" data-decline="${esc(p.id)}">Decline</button>
+               </div>`
+            : `<div class="sub-text">${p.adminNote ? esc(p.adminNote) : 'Reviewed'}</div>`;
+          return `
+            <div class="m-card">
+              <div class="m-card-head">
+                <div>
+                  <strong>${esc(p.userName)}</strong>
+                  <span class="sub-text">${esc(p.email)}</span>
+                </div>
+                ${payStatusPill(p.status)}
+              </div>
+              <div class="m-grid">
+                <div>
+                  <span class="m-kv-label">Sender bKash</span>
+                  <span class="m-kv-val">${esc(p.senderNumber || '—')}</span>
+                  ${wa ? `<a class="wa-mini" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp User</a>` : ''}
+                </div>
+                <div>
+                  <span class="m-kv-label">TrxID (৳${p.amountBdt || 99})</span>
+                  <span class="m-kv-val"><code>${esc(p.trxId || '—')}</code></span>
+                  ${p.trxId ? `<button type="button" class="copy-btn" data-copy="${esc(p.trxId)}" style="margin-left:0;margin-top:4px;">Copy TrxID</button>` : ''}
+                </div>
+                <div style="grid-column:span 2;">
+                  <span class="m-kv-label">Submitted</span>
+                  <span class="m-kv-val">${friendlyDate(p.submittedDateTime)}</span>
+                </div>
+              </div>
+              ${actions}
+            </div>
+          `;
+        }).join('');
       } else if (state.tab === 'users') {
-        const list = (ov.users || []).filter((u) =>
-          !q || `${u.email} ${u.name} ${u.plan_type} ${u.subscription_status} ${u.vip_code || ''}`.toLowerCase().includes(q)
-        );
+        const list = (ov.users || []).filter((u) => {
+          if (state.filter === 'active_vip' && !(u.active && u.plan_type === 'vip')) return false;
+          if (state.filter === 'trial' && !(u.active && u.plan_type === 'trial')) return false;
+          if (state.filter === 'expired' && !(!u.active && Number(u.vip_expires_at || 0) > 0)) return false;
+          if (!q) return true;
+          return `${u.email} ${u.name} ${u.plan_type} ${u.subscription_status} ${u.vip_code || ''}`.toLowerCase().includes(q);
+        });
+
         if (!list.length) {
-          wrap.innerHTML = '<div class="empty">No users match your search.</div>';
+          const empty = '<div class="empty">No users match your filter.</div>';
+          deskWrap.innerHTML = empty;
+          mobWrap.innerHTML = empty;
           return;
         }
-        wrap.innerHTML = `
+
+        deskWrap.innerHTML = `
           <table>
             <thead>
               <tr>
-                <th>Name &amp; Gmail</th>
-                <th>Plan &amp; Status</th>
+                <th>User &amp; Gmail</th>
+                <th>Status &amp; Expiry</th>
                 <th>Time Remaining</th>
-                <th>Last Login Date (+06:00)</th>
-                <th>VIP Started</th>
-                <th>VIP Expiry</th>
-                <th>Stats</th>
+                <th>Last Login</th>
+                <th>Activity</th>
               </tr>
             </thead>
             <tbody>
               ${list.map((u) => `
                 <tr>
-                  <td><strong>${esc(u.name || u.email)}</strong><span class="sub-text">${esc(u.email)}</span></td>
-                  <td>${planPill(u.plan_type, u.subscription_status, u.active)}${u.vip_code ? `<span class="sub-text">${esc(u.vip_code)}</span>` : ''}</td>
-                  <td><strong>${esc(u.remainingLabel)}</strong></td>
-                  <td>${esc(u.loginDateDisplay)}</td>
-                  <td>${esc(u.vipStartedDisplay)}</td>
-                  <td>${esc(u.vipExpiresDisplay)}</td>
-                  <td>Logins: ${u.login_count || 1}<span class="sub-text">Renewals: ${u.renewed_count || 0}</span></td>
+                  <td>
+                    <strong>${esc(u.name || u.email)}</strong>
+                    <span class="sub-text">${esc(u.email)}</span>
+                  </td>
+                  <td>
+                    ${planPill(u.plan_type, u.subscription_status, u.active)}
+                    <span class="sub-text">Expires: ${friendlyDate(u.vipExpiresDisplay)}</span>
+                  </td>
+                  <td><span class="${u.active ? 'rem-active' : 'rem-expired'}">${esc(u.remainingLabel)}</span></td>
+                  <td>${friendlyDate(u.loginDateDisplay)}</td>
+                  <td>
+                    <span>Logins: ${u.login_count || 1}</span>
+                    <span class="sub-text">Renewals: ${u.renewed_count || 0}</span>
+                  </td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         `;
+
+        mobWrap.innerHTML = list.map((u) => `
+          <div class="m-card">
+            <div class="m-card-head">
+              <div>
+                <strong>${esc(u.name || u.email)}</strong>
+                <span class="sub-text">${esc(u.email)}</span>
+              </div>
+              ${planPill(u.plan_type, u.subscription_status, u.active)}
+            </div>
+            <div class="m-grid">
+              <div>
+                <span class="m-kv-label">Remaining</span>
+                <span class="m-kv-val ${u.active ? 'rem-active' : 'rem-expired'}">${esc(u.remainingLabel)}</span>
+              </div>
+              <div>
+                <span class="m-kv-label">Expires</span>
+                <span class="m-kv-val">${friendlyDate(u.vipExpiresDisplay)}</span>
+              </div>
+              <div>
+                <span class="m-kv-label">Last Login</span>
+                <span class="m-kv-val">${friendlyDate(u.loginDateDisplay)}</span>
+              </div>
+              <div>
+                <span class="m-kv-label">Logins / Renewals</span>
+                <span class="m-kv-val">${u.login_count || 1} / ${u.renewed_count || 0}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
       } else {
         const list = (ov.history || []).filter((h) =>
           !q || `${h.email} ${h.name} ${h.event_type} ${h.trx_id || ''} ${h.vip_code || ''}`.toLowerCase().includes(q)
         );
         if (!list.length) {
-          wrap.innerHTML = '<div class="empty">No subscription history events yet.</div>';
+          const empty = '<div class="empty">No subscription history events yet.</div>';
+          deskWrap.innerHTML = empty;
+          mobWrap.innerHTML = empty;
           return;
         }
-        wrap.innerHTML = `
+
+        deskWrap.innerHTML = `
           <table>
             <thead>
               <tr>
                 <th>Event</th>
-                <th>User &amp; Gmail</th>
-                <th>Plan / Code</th>
+                <th>User</th>
                 <th>Amount / TrxID</th>
-                <th>Start Date</th>
-                <th>Expiry Date</th>
+                <th>Start &amp; Expiry</th>
               </tr>
             </thead>
             <tbody>
@@ -566,145 +925,212 @@
                 <tr>
                   <td><span class="pill ${h.event_type === 'vip_expired' || h.event_type === 'bkash_declined' ? 'pill-expired' : h.event_type === 'bkash_submitted' ? 'pill-pending' : 'pill-vip'}">${esc(h.event_type)}</span></td>
                   <td><strong>${esc(h.name || h.email)}</strong><span class="sub-text">${esc(h.email)}</span></td>
-                  <td>${esc(h.plan_type)}<span class="sub-text">${esc(h.vip_code || '—')}</span></td>
                   <td>৳${h.amount_bdt || 0}${h.trx_id ? `<span class="sub-text">${esc(h.trx_id)}</span>` : ''}</td>
-                  <td>${esc(h.started_date_time || '—')}</td>
-                  <td>${esc(h.expires_date_time || '—')}</td>
+                  <td>${friendlyDate(h.started_date_time)}<span class="sub-text">Exp: ${friendlyDate(h.expires_date_time)}</span></td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         `;
+
+        mobWrap.innerHTML = list.map((h) => `
+          <div class="m-card">
+            <div class="m-card-head">
+              <div>
+                <strong>${esc(h.name || h.email)}</strong>
+                <span class="sub-text">${esc(h.email)}</span>
+              </div>
+              <span class="pill ${h.event_type === 'vip_expired' || h.event_type === 'bkash_declined' ? 'pill-expired' : h.event_type === 'bkash_submitted' ? 'pill-pending' : 'pill-vip'}">${esc(h.event_type)}</span>
+            </div>
+            <div class="m-grid">
+              <div><span class="m-kv-label">Amount / TrxID</span><span class="m-kv-val">৳${h.amount_bdt || 0} ${h.trx_id ? `· ${esc(h.trx_id)}` : ''}</span></div>
+              <div><span class="m-kv-label">Started</span><span class="m-kv-val">${friendlyDate(h.started_date_time)}</span></div>
+            </div>
+          </div>
+        `).join('');
       }
     }
 
-    async function handlePaymentDecision(id, action) {
-      let note = '';
-      if (action === 'decline') {
-        const entered = window.prompt('Optional reason for declining this payment request:', 'Transaction ID not matched in bKash');
-        if (entered === null) return;
-        note = entered;
-      }
-      const res = await fetch(`/api/admin/bkash/${action}`, {
+    async function approvePayment(id) {
+      const res = await fetch('/api/admin/bkash/approve', {
         method: 'POST',
         credentials: 'include',
         headers: authHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ paymentId: id, note }),
+        body: JSON.stringify({ paymentId: id, note: 'Approved by admin' }),
       });
       const data = await res.json();
       if (!res.ok) {
-        showToast(data.error || 'Action failed');
+        showToast(data.error || 'Could not approve request');
         return;
       }
-      showToast(action === 'approve' ? 'Approved! 30-Day VIP activated.' : 'Payment request declined.');
+      showToast('Accepted! 30-Day VIP activated.');
       await loadDashboard();
     }
 
-    async function onGoogleCredential(response) {
-      if (!response?.credential) return;
-      const errEl = document.getElementById('authError');
-      errEl.textContent = 'Verifying owner Google account...';
+    function openDeclineModal(id) {
+      const p = (state.overview?.payments || []).find((x) => x.id === id);
+      state.pendingDeclineId = id;
+      document.getElementById('declineTargetInfo').textContent = p
+        ? `${p.userName} (${p.email}) — TrxID: ${p.trxId || 'N/A'}`
+        : `Payment ID: ${id}`;
+      document.getElementById('declineNoteInput').value = 'Transaction ID not found in bKash';
+      document.getElementById('declineModal').classList.remove('hidden');
+    }
+
+    async function submitDecline() {
+      const id = state.pendingDeclineId;
+      if (!id) return;
+      const note = document.getElementById('declineNoteInput').value.trim();
+      const btn = document.getElementById('confirmDeclineBtn');
+      btn.disabled = true;
       try {
-        const res = await fetch('/api/auth/google', {
+        const res = await fetch('/api/admin/bkash/decline', {
+          method: 'POST',
+          credentials: 'include',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ paymentId: id, note }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Decline failed');
+          return;
+        }
+        document.getElementById('declineModal').classList.add('hidden');
+        state.pendingDeclineId = '';
+        showToast('Payment request declined.');
+        await loadDashboard();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('togglePwBtn').addEventListener('click', () => {
+      const inp = document.getElementById('adminPassInput');
+      const btn = document.getElementById('togglePwBtn');
+      const nextType = inp.type === 'password' ? 'text' : 'password';
+      inp.type = nextType;
+      btn.textContent = nextType === 'text' ? 'Hide' : 'Show';
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAuthError('');
+      const username = document.getElementById('adminUserInput').value.trim();
+      const password = document.getElementById('adminPassInput').value;
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const res = await fetch('/api/admin/login', {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ credential: response.credential }),
+          body: JSON.stringify({ username, password }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Sign-in failed');
-        setAuth(data.sessionToken, data.user);
-        await loadDashboard();
-        if (document.getElementById('dashboard').classList.contains('hidden')) {
-          errEl.textContent = `Signed in as ${data.user?.email}, but this email does not have Admin privileges.`;
+        if (!res.ok) {
+          showAuthError(data.error || 'Invalid username or password.');
+          return;
         }
-      } catch (e) {
-        errEl.textContent = e.message || 'Sign-in failed';
+        if (data.adminToken) setToken(data.adminToken);
+        document.getElementById('adminPassInput').value = '';
+        await loadDashboard();
+      } catch {
+        showAuthError('Login request failed. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Admin Panel';
       }
-    }
+    });
 
-    function initGoogleButton(attempt = 0) {
-      const host = document.getElementById('gSignInWrap');
-      if (!host || !state.clientId) return;
-      if (window.google?.accounts?.id) {
-        window.google.accounts.id.initialize({
-          client_id: state.clientId,
-          callback: onGoogleCredential,
-          ux_mode: 'popup',
-          use_fedcm_for_button: false,
-          use_fedcm_for_prompt: false,
-        });
-        host.innerHTML = '';
-        window.google.accounts.id.renderButton(host, {
-          theme: 'filled_black',
-          size: 'large',
-          shape: 'pill',
-          text: 'continue_with',
-          width: 280,
-        });
-      } else if (attempt < 20) {
-        setTimeout(() => initGoogleButton(attempt + 1), 250);
-      }
-    }
-
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', async (e) => {
       const tabBtn = e.target.closest('.tab-btn[data-tab]');
       if (tabBtn) {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         tabBtn.classList.add('active');
         state.tab = tabBtn.dataset.tab;
+        state.filter = 'all';
         render();
+        return;
+      }
+      const filterBtn = e.target.closest('.chip-btn[data-filter]');
+      if (filterBtn) {
+        state.filter = filterBtn.dataset.filter;
+        render();
+        return;
+      }
+      const presetBtn = e.target.closest('#declinePresetChips .chip-btn[data-note]');
+      if (presetBtn) {
+        document.getElementById('declineNoteInput').value = presetBtn.dataset.note || '';
+        return;
+      }
+      const jumpCard = e.target.closest('.stat-card[data-jump]');
+      if (jumpCard) {
+        const [tab, filter] = String(jumpCard.dataset.jump).split(':');
+        state.tab = tab;
+        state.filter = filter || 'all';
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        render();
+        return;
+      }
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) {
+        const val = copyBtn.dataset.copy || '';
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast(`Copied: ${val}`);
+        } catch {
+          showToast(val);
+        }
         return;
       }
       const approveBtn = e.target.closest('[data-approve]');
       if (approveBtn) {
-        handlePaymentDecision(approveBtn.dataset.approve, 'approve');
+        approveBtn.disabled = true;
+        await approvePayment(approveBtn.dataset.approve);
         return;
       }
       const declineBtn = e.target.closest('[data-decline]');
       if (declineBtn) {
-        handlePaymentDecision(declineBtn.dataset.decline, 'decline');
+        openDeclineModal(declineBtn.dataset.decline);
       }
     });
 
+    document.getElementById('cancelDeclineBtn').addEventListener('click', () => {
+      document.getElementById('declineModal').classList.add('hidden');
+      state.pendingDeclineId = '';
+    });
+    document.getElementById('confirmDeclineBtn').addEventListener('click', submitDecline);
     document.getElementById('searchInput').addEventListener('input', (e) => {
       state.query = e.target.value || '';
       render();
     });
     document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
     document.getElementById('signOutBtn').addEventListener('click', async () => {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
-      clearAuth();
-      document.getElementById('dashboard').classList.add('hidden');
-      document.getElementById('authGate').classList.remove('hidden');
-      document.getElementById('refreshBtn').classList.add('hidden');
-      document.getElementById('signOutBtn').classList.add('hidden');
+      await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+      clearToken();
+      showLoggedOutView();
+      showToast('Logged out.');
     });
 
     (async function boot() {
       try {
-        const cfgRes = await fetch('/api/auth/config', { cache: 'no-store' });
-        if (cfgRes.ok) {
-          const cfg = await cfgRes.json();
-          state.clientId = cfg.googleClientId || '';
-          initGoogleButton();
-        }
-        const meRes = await fetch('/api/auth/me', {
+        const res = await fetch('/api/admin/session', {
           credentials: 'include',
           cache: 'no-store',
           headers: authHeaders(),
         });
-        if (meRes.ok) {
-          const me = await meRes.json();
-          if (me.authenticated && me.user) {
-            setAuth(me.sessionToken || getToken(), me.user);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.authenticated) {
             await loadDashboard();
-            if (document.getElementById('dashboard').classList.contains('hidden')) {
-              document.getElementById('authError').textContent = `Signed in as ${me.user.email}, but this email does not have Admin privileges.`;
-            }
+            return;
           }
         }
       } catch {}
+      showLoggedOutView();
     })();
   </script>
 </body>

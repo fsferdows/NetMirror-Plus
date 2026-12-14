@@ -612,6 +612,12 @@ function resolveChannelName(name) {
   return name || "Sky Sports Cricket FHD UK";
 }
 
+function decodeBase64UrlText(str) {
+  let s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return Buffer.from(s, "base64").toString("utf8");
+}
+
 function extractStreamUrl(html) {
   if (!html) return null;
   // Method 1: Check for direct m3u8 in html
@@ -620,23 +626,52 @@ function extractStreamUrl(html) {
     return directMatch[0];
   }
 
-  // Method 2: Obfuscated base64 chunks
-  const lines = html.split("\n").filter(l => l.includes("var ") && (l.includes("nLax") || l.includes("atob") || (l.includes("(") && l.includes("+"))));
-  for (const line of lines) {
-    const quotes = line.match(/'([^']+)'/g);
-    if (!quotes || quotes.length < 5) continue;
+  // Method 2: cdnlivetv OPlayer `var chunk='b64'; ... source:{src:outVar}` decoder
+  try {
+    const varsMap = new Map();
+    const varRegex = /\bvar\s+([A-Za-z0-9_]+)\s*=\s*'([^']+)'/g;
+    let m;
+    while ((m = varRegex.exec(html)) !== null) {
+      try {
+        varsMap.set(m[1], decodeBase64UrlText(m[2]));
+      } catch {}
+    }
+
+    const srcMatch = html.match(/source\s*:\s*\{\s*src\s*:\s*([A-Za-z0-9_]+)/);
+    if (srcMatch && srcMatch[1]) {
+      const srcVar = srcMatch[1];
+      const exprMatch = html.match(new RegExp(`\\bvar\\s+${srcVar}\\s*=\\s*([^;]+);`));
+      if (exprMatch && exprMatch[1]) {
+        const argMatches = [...exprMatch[1].matchAll(/\(([A-Za-z0-9_]+)\)/g)];
+        const assembled = argMatches.map(x => varsMap.get(x[1]) || "").join("");
+        if (assembled.startsWith("https://") && (assembled.includes(".m3u8") || assembled.includes("/playlist"))) {
+          return assembled;
+        }
+      }
+    }
+  } catch {}
+
+  // Method 3: Sequential Base64Url chunks starting at "https" (`aHR0cHM`)
+  const startIdx = html.indexOf("aHR0cHM");
+  if (startIdx >= 0) {
+    const slice = html.slice(Math.max(0, startIdx - 40), startIdx + 2500);
+    const quotes = slice.match(/'([A-Za-z0-9+/_-]{2,})'/g) || [];
     let decoded = "";
     for (const q of quotes) {
-      let s = q.slice(1, -1).replace(/-/g, "+").replace(/_/g, "/");
-      while (s.length % 4) s += "=";
+      const raw = q.slice(1, -1);
+      if (!decoded && raw !== "aHR0cHM") continue;
       try {
-        decoded += Buffer.from(s, "base64").toString("utf8");
+        decoded += decodeBase64UrlText(raw);
       } catch {}
+      if (decoded.startsWith("https://") && decoded.includes(".m3u8") && decoded.includes("token=")) {
+        return decoded;
+      }
     }
     if (decoded.startsWith("https://") && (decoded.includes(".m3u8") || decoded.includes("/playlist"))) {
       return decoded;
     }
   }
+
   return null;
 }
 
@@ -650,26 +685,26 @@ function generateCleanPlayerHtml(channelName, streamUrl) {
   if (isCricket) {
     pillsHtml = `<div class="alt-pills">
       <span class="alt-label">Switch Live Server:</span>
-      <a href="/api/sports-stream?name=Sky%20Sports%20Cricket%20FHD%20UK" class="alt-btn active">🏏 Sky Cricket</a>
-      <a href="/api/sports-stream?name=Willow%20Cricket%20HD%20US" class="alt-btn">🏏 Willow HD</a>
-      <a href="/api/sports-stream?name=ASTRO%20CRICKET%20HD" class="alt-btn">🏏 Astro Cricket</a>
-      <a href="/api/sports-stream?name=FOX%20Sports%20501%20Cricket%20HD%20AU" class="alt-btn">🏏 Fox 501</a>
+      <a href="/api/sports-stream?name=Sky%20Sports%20Cricket%20FHD%20UK" class="alt-btn active">Sky Cricket</a>
+      <a href="/api/sports-stream?name=Willow%20Cricket%20HD%20US" class="alt-btn">Willow HD</a>
+      <a href="/api/sports-stream?name=ASTRO%20CRICKET%20HD" class="alt-btn">Astro Cricket</a>
+      <a href="/api/sports-stream?name=FOX%20Sports%20501%20Cricket%20HD%20AU" class="alt-btn">Fox 501</a>
     </div>`;
   } else if (isFootball) {
     pillsHtml = `<div class="alt-pills">
       <span class="alt-label">Switch Live Server:</span>
-      <a href="/api/sports-stream?name=Sky%20Sports%20Premier%20League%20FHD%20UK" class="alt-btn active">⚽ Premier League</a>
-      <a href="/api/sports-stream?name=Sky%20Sports%20Football%20FHD%20UK" class="alt-btn">⚽ Sky Football</a>
-      <a href="/api/sports-stream?name=TNT%20Sports%201%20FHD%20UK" class="alt-btn">⚽ TNT Sports 1</a>
-      <a href="/api/sports-stream?name=Canal%2B%20Premier%20League%20HD%20FR" class="alt-btn">⚽ Canal+ PL</a>
+      <a href="/api/sports-stream?name=Sky%20Sports%20Premier%20League%20FHD%20UK" class="alt-btn active">Premier League</a>
+      <a href="/api/sports-stream?name=Sky%20Sports%20Football%20FHD%20UK" class="alt-btn">Sky Football</a>
+      <a href="/api/sports-stream?name=TNT%20Sports%201%20FHD%20UK" class="alt-btn">TNT Sports 1</a>
+      <a href="/api/sports-stream?name=Canal%2B%20Premier%20League%20HD%20FR" class="alt-btn">Canal+ PL</a>
     </div>`;
   } else {
     pillsHtml = `<div class="alt-pills">
       <span class="alt-label">Switch Live Server:</span>
-      <a href="/api/sports-stream?name=Sky%20Sports%20Main%20Event%20FHD%20UK" class="alt-btn active">🔴 Main Event</a>
-      <a href="/api/sports-stream?name=ESPN%20HD%20US" class="alt-btn">🔴 ESPN HD</a>
-      <a href="/api/sports-stream?name=TNT%20Sports%201%20FHD%20UK" class="alt-btn">🔴 TNT Sports</a>
-      <a href="/api/sports-stream?name=Sky%20Sports%20Cricket%20FHD%20UK" class="alt-btn">🏏 Cricket HD</a>
+      <a href="/api/sports-stream?name=Sky%20Sports%20Main%20Event%20FHD%20UK" class="alt-btn active">Main Event</a>
+      <a href="/api/sports-stream?name=ESPN%20HD%20US" class="alt-btn">ESPN HD</a>
+      <a href="/api/sports-stream?name=TNT%20Sports%201%20FHD%20UK" class="alt-btn">TNT Sports</a>
+      <a href="/api/sports-stream?name=Sky%20Sports%20Cricket%20FHD%20UK" class="alt-btn">Cricket HD</a>
     </div>`;
   }
 
@@ -789,7 +824,7 @@ function generateCleanPlayerHtml(channelName, streamUrl) {
       <div class="status-title" id="statusTitle">Connecting Live Broadcast...</div>
       <div class="status-desc" id="statusDesc">Establishing direct HD sports feed</div>
       <div class="action-row" id="actionRow" style="display:none;">
-        <button class="reload-btn" onclick="location.reload()">🔄 Retry Feed</button>
+        <button class="reload-btn" onclick="location.reload()">Retry Feed</button>
       </div>
     </div>
 
@@ -827,7 +862,7 @@ function generateCleanPlayerHtml(channelName, streamUrl) {
     }
 
     if (!streamUrl || streamUrl === 'null' || streamUrl.length < 10) {
-      showError('🔴 Live Broadcast Reconnecting', 'This match channel is preparing its live feed. Switch to an active server above to watch instantly.');
+      showError('Live Broadcast Reconnecting', 'This match channel is preparing its live feed. Switch to an active server above to watch instantly.');
     } else if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
@@ -2752,6 +2787,20 @@ async function handleStreams(id, params) {
       if (!imdbId && mbMatch.imdbId) imdbId = mbMatch.imdbId;
       if (!tmdbId && mbMatch.tmdbId) tmdbId = mbMatch.tmdbId;
     }
+  }
+
+  if (!tmdbId && !imdbId && title) {
+    try {
+      const cleanQ = title.replace(/\[.*?\]|\(.*?\)|\bSeason\s*\d+(?:\s*-\s*\d+)?|\bS\d+(?:-S?\d+)?\b/gi, "").trim();
+      const sRes = await fetchTmdbJson(`/search/multi?query=${encodeURIComponent(cleanQ)}`, 2500);
+      if (sRes.ok && Array.isArray(sRes.data?.results)) {
+        const match = sRes.data.results.find(r => r.media_type === "movie" || r.media_type === "tv");
+        if (match?.id) {
+          tmdbId = String(match.id);
+          if (match.media_type === "tv") isSeries = true;
+        }
+      }
+    } catch {}
   }
 
   // Fetch Cinemeta and Moviebox Direct streams concurrently in parallel

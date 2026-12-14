@@ -7010,15 +7010,30 @@ const DEFAULT_SHOWCASE_CATALOG = {
   // IN-BROWSER VIDEO PLAYER & 3-COLUMN CINEMA COCKPIT
   // Left: Servers List | Center: Video Player | Right: Seasons & Episodes
   // ==========================================================================
-  function getDefaultEmbedServers(media, s = 1, ep = 1) {
-    const isSeries = Boolean(s > 0 || ep > 0 || media?.media_type === 'series');
+  function getVerifiedEmbedTargetId(media) {
+    if (!media) return null;
     const mediaIdVal = getMediaIdValue(media);
-    const detailsIdVal = getMediaIdValue(state.currentDetails);
-    const targetId = (media && (media.tmdb_id || media.tm_id))
-      || (mediaIdVal.startsWith('tt') ? mediaIdVal : null)
-      || (state.currentDetails && (state.currentDetails.tmdb_id || state.currentDetails.tm_id))
-      || (detailsIdVal.startsWith('tt') ? detailsIdVal : null)
-      || (mediaIdVal || '284054');
+    const prov = getMediaProvider(media);
+    const matchingDetails = isSameMedia(state.currentDetails, media) ? state.currentDetails : null;
+    const detailsIdVal = getMediaIdValue(matchingDetails);
+    const detailsProv = getMediaProvider(matchingDetails);
+
+    return (
+      media.tmdb_id ||
+      media.tm_id ||
+      (prov === 'tmdb' && mediaIdVal ? mediaIdVal : null) ||
+      (mediaIdVal.startsWith('tt') ? mediaIdVal : null) ||
+      (matchingDetails && (matchingDetails.tmdb_id || matchingDetails.tm_id)) ||
+      (detailsProv === 'tmdb' && detailsIdVal ? detailsIdVal : null) ||
+      (detailsIdVal.startsWith('tt') ? detailsIdVal : null) ||
+      null
+    );
+  }
+
+  function getDefaultEmbedServers(media, s = 1, ep = 1) {
+    const targetId = getVerifiedEmbedTargetId(media);
+    if (!targetId) return [];
+    const isSeries = Boolean(s > 0 || ep > 0 || media?.media_type === 'series');
     const idKind = String(targetId).startsWith('tt') ? 'imdb' : 'tmdb';
 
     return [
@@ -7055,43 +7070,40 @@ const DEFAULT_SHOWCASE_CATALOG = {
     }
   }
 
-  function renderWatchMovieRecommendations(media) {
-    if (!el.watchMovieRecsContainer || !el.watchMovieRecsGrid) return;
-    el.watchMovieRecsGrid.innerHTML = '';
-
-    const allTitles = [
-      ...(state.currentCatalog || []),
-      ...(state.browseData?.movies || []),
-      ...(state.browseData?.trending || []),
-      ...(DEFAULT_SHOWCASE_CATALOG.movies || []),
-      ...(DEFAULT_SHOWCASE_CATALOG.trending || [])
-    ];
-
-    const currentKey = getCanonicalKey(media);
-    const seen = new Set();
-    if (currentKey) seen.add(currentKey);
-
-    const recs = [];
-    for (const item of allTitles) {
-      if (!item || item.media_type === 'series') continue;
-      const k = getCanonicalKey(item) || getMediaIdValue(item);
-      if (k && seen.has(k)) continue;
-      if (k) seen.add(k);
-      recs.push(item);
-      if (recs.length >= 8) break;
+  function normalizeRecCardItem(raw, mediaTypeFallback = 'movie') {
+    if (!raw || !raw.title && !raw.name) return null;
+    if (raw.id && typeof raw.id === 'object') return raw;
+    if (raw.id) {
+      return {
+        id: { provider: 'tmdb', value: String(raw.id) },
+        tmdb_id: String(raw.id),
+        title: raw.title || raw.name,
+        media_type: raw.media_type || (raw.first_air_date ? 'series' : mediaTypeFallback),
+        year: (raw.release_date || raw.first_air_date || '').slice(0, 4) || '2025',
+        rating: raw.vote_average ? Number(raw.vote_average).toFixed(1) : '8.0',
+        poster_url: raw.poster_path ? `https://image.tmdb.org/t/p/w342${raw.poster_path}` : (raw.poster_url || ''),
+        overview: raw.overview || '',
+      };
     }
+    return raw;
+  }
 
+  function renderRecommendationCardsIntoGrid(recs) {
+    if (!el.watchMovieRecsGrid) return;
+    el.watchMovieRecsGrid.innerHTML = '';
     recs.forEach((item) => {
       const card = document.createElement('div');
       card.className = 'watch-rec-card';
-      const title = cleanDisplayTitle(item.title);
+      const title = cleanDisplayTitle(item.title || item.name);
       const poster = item.poster_url || fallbackPoster(title);
+      const rawScore = Number(item.imdb_rating || item.rating || item.vote_average || 0);
+      const scoreText = rawScore > 0 ? rawScore.toFixed(1) : '8.1';
       card.innerHTML = `
         <img class="watch-rec-poster" src="${poster}" alt="${title}" loading="lazy" onerror="this.src='${fallbackPoster(title)}'" />
         <span class="watch-rec-title" title="${title}">${title}</span>
         <div class="watch-rec-meta">
-          <span>${item.year || 'Movie'}</span>
-          <span>IMDb 8.6</span>
+          <span>${item.year || (item.media_type === 'series' ? 'Series' : 'Movie')}</span>
+          <span>IMDb ${scoreText}</span>
         </div>
       `;
       card.addEventListener('click', () => {
@@ -7099,6 +7111,99 @@ const DEFAULT_SHOWCASE_CATALOG = {
       });
       el.watchMovieRecsGrid.appendChild(card);
     });
+  }
+
+  function renderWatchMovieRecommendations(media) {
+    if (!el.watchMovieRecsContainer || !el.watchMovieRecsGrid) return;
+
+    const pool = [];
+    const pushPool = (arr) => {
+      if (Array.isArray(arr)) {
+        for (const it of arr) {
+          if (it && (it.title || it.name)) pool.push(it);
+        }
+      }
+    };
+
+    pushPool(state.currentCatalog);
+    if (state.browseData && typeof state.browseData === 'object') {
+      Object.values(state.browseData).forEach(pushPool);
+    }
+    if (typeof DEFAULT_SHOWCASE_CATALOG !== 'undefined' && DEFAULT_SHOWCASE_CATALOG) {
+      Object.values(DEFAULT_SHOWCASE_CATALOG).forEach(pushPool);
+    }
+
+    const currentKey = getCanonicalKey(media);
+    const currentNorm = cleanDisplayTitle(media?.title || '').toLowerCase();
+    const wantSeries = media?.media_type === 'series';
+    const mediaGenres = new Set((media?.genres || []).map(g => String(g).toLowerCase()));
+    const titleWords = new Set(currentNorm.split(/\s+/).filter(w => w.length > 3));
+
+    const seenKeys = new Set();
+    const seenTitles = new Set();
+    if (currentKey) seenKeys.add(currentKey);
+    if (currentNorm) seenTitles.add(currentNorm);
+
+    const scored = [];
+    pool.forEach((raw, idx) => {
+      const item = normalizeRecCardItem(raw);
+      if (!item) return;
+      const k = getCanonicalKey(item) || getMediaIdValue(item);
+      const normTitle = cleanDisplayTitle(item.title || item.name).toLowerCase();
+      if (!normTitle) return;
+      if ((k && seenKeys.has(k)) || seenTitles.has(normTitle)) return;
+      if (k) seenKeys.add(k);
+      seenTitles.add(normTitle);
+
+      let score = 0;
+      if ((item.media_type === 'series') === wantSeries) score += 5;
+      if (item.poster_url) score += 3;
+      const itemGenres = (item.genres || []).map(g => String(g).toLowerCase());
+      for (const g of itemGenres) {
+        if (mediaGenres.has(g)) score += 3;
+      }
+      for (const w of normTitle.split(/\s+/)) {
+        if (titleWords.has(w)) score += 2;
+      }
+      // Deterministic rotation offset based on current title so different movies vary recommendations
+      const salt = ((normTitle.charCodeAt(0) || 1) + (currentNorm.charCodeAt(0) || 7) + idx) % 7;
+      score += salt * 0.25;
+      scored.push({ item, score });
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    const initialRecs = scored.slice(0, 12).map(x => x.item);
+    renderRecommendationCardsIntoGrid(initialRecs);
+
+    // Fetch live TMDB similar/recommendations when verified TMDB ID exists
+    const tmdbTarget = getVerifiedEmbedTargetId(media);
+    if (tmdbTarget && /^\d+$/.test(String(tmdbTarget))) {
+      const kind = wantSeries ? 'tv' : 'movie';
+      const reqMediaKey = currentKey;
+      fetch(`/tmdb/${kind}/${encodeURIComponent(tmdbTarget)}/recommendations?language=en-US&page=1`)
+        .then(r => (r.ok ? r.json() : null))
+        .then(json => {
+          if (!json || !Array.isArray(json.results) || json.results.length === 0) return;
+          if (getCanonicalKey(state.activePlaybackMedia) !== reqMediaKey) return;
+          const tmdbCards = json.results
+            .filter(r => r && (r.title || r.name) && r.poster_path)
+            .slice(0, 10)
+            .map(r => normalizeRecCardItem(r, kind))
+            .filter(it => it && cleanDisplayTitle(it.title).toLowerCase() !== currentNorm);
+          if (tmdbCards.length > 0) {
+            const merged = [...tmdbCards];
+            for (const loc of initialRecs) {
+              if (merged.length >= 12) break;
+              const lt = cleanDisplayTitle(loc.title).toLowerCase();
+              if (!merged.some(m => cleanDisplayTitle(m.title).toLowerCase() === lt)) {
+                merged.push(loc);
+              }
+            }
+            renderRecommendationCardsIntoGrid(merged.slice(0, 12));
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   function initWatchMobileTabs() {
@@ -7132,11 +7237,26 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
   async function startPlayback(media, season = 0, episode = 0) {
     const reqId = ++state.playbackRequestSeq;
+    const isNewMedia = !isSameMedia(state.activePlaybackMedia, media);
+    state.activePlaybackMedia = media;
+    if (isNewMedia) {
+      state.currentStreams = [];
+      state.userLockedEmbedServer = false;
+      state.currentEmbedServerName = null;
+      state.currentEmbedIndex = 0;
+    }
+
+    clearEmbedIframe();
+    if (el.videoElement) {
+      el.videoElement.pause();
+      el.videoElement.removeAttribute('src');
+    }
+
     el.playerOverlay.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     setTimeout(triggerAllAdSenseUnits, 150);
     el.playerSpinner.classList.remove('hidden');
-    el.spinnerText.textContent = 'Resolving video streams...';
+    el.spinnerText.textContent = `Resolving "${cleanDisplayTitle(media.title)}"...`;
 
     let s = parseInt(season, 10) || 0;
     let ep = parseInt(episode, 10) || 0;
@@ -7736,21 +7856,6 @@ const DEFAULT_SHOWCASE_CATALOG = {
     };
   }
 
-  // Strict HTML5 sandbox policy for external movie embed iframes:
-  // Blocks window.open popups, popunders, and window.top navigation redirects even with NO ad blocker.
-  const EMBED_SANDBOX_POLICY = 'allow-scripts allow-same-origin allow-forms allow-presentation';
-
-  function shouldSandboxEmbedUrl(url) {
-    if (!url || typeof url !== 'string') return true;
-    if (url.startsWith('/') && !url.startsWith('//')) return false;
-    try {
-      const parsed = new URL(url, window.location.origin);
-      return parsed.origin !== window.location.origin;
-    } catch (_) {
-      return true;
-    }
-  }
-
   function clearEmbedIframe() {
     state.embedLoadSeq += 1;
     if (!el.embedPlayerIframe) return;
@@ -7758,7 +7863,6 @@ const DEFAULT_SHOWCASE_CATALOG = {
     const blank = document.createElement('iframe');
     blank.id = 'embedPlayerIframe';
     blank.className = 'embed-player-iframe hidden';
-    blank.setAttribute('sandbox', EMBED_SANDBOX_POLICY);
     blank.setAttribute('allowfullscreen', '');
     blank.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
     blank.setAttribute('referrerpolicy', 'no-referrer');
@@ -7766,6 +7870,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       parent.replaceChild(blank, el.embedPlayerIframe);
       el.embedPlayerIframe = blank;
     } else {
+      el.embedPlayerIframe.removeAttribute('sandbox');
       el.embedPlayerIframe.classList.add('hidden');
       el.embedPlayerIframe.src = '';
     }
@@ -7775,13 +7880,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
     state.embedLoadSeq += 1;
     if (!el.embedPlayerIframe) return;
     const parent = el.embedPlayerIframe.parentNode;
-    const useSandbox = shouldSandboxEmbedUrl(url);
     const frame = document.createElement('iframe');
     frame.id = 'embedPlayerIframe';
     frame.className = 'embed-player-iframe';
-    if (useSandbox) {
-      frame.setAttribute('sandbox', EMBED_SANDBOX_POLICY);
-    }
     frame.setAttribute('allowfullscreen', 'true');
     frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
     frame.setAttribute('referrerpolicy', 'no-referrer');
@@ -7797,11 +7898,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       parent.replaceChild(frame, el.embedPlayerIframe);
       el.embedPlayerIframe = frame;
     } else {
-      if (useSandbox) {
-        el.embedPlayerIframe.setAttribute('sandbox', EMBED_SANDBOX_POLICY);
-      } else {
-        el.embedPlayerIframe.removeAttribute('sandbox');
-      }
+      el.embedPlayerIframe.removeAttribute('sandbox');
       el.embedPlayerIframe.setAttribute('referrerpolicy', 'no-referrer');
       el.embedPlayerIframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
       el.embedPlayerIframe.setAttribute('loading', 'eager');
@@ -7884,9 +7981,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
         });
       }
 
-      // Sandboxed Cloud Mirrors (Zero Popups & Zero Tab Redirects)
-      const embedList = (embeds && embeds.length > 0) ? embeds : getDefaultEmbedServers(state.currentDetails);
+      // Cloud Mirrors (Zero Sandbox Blockers)
+      const embedList = (embeds && embeds.length > 0) ? embeds : getDefaultEmbedServers(state.activePlaybackMedia || state.currentDetails);
       totalMirrors += embedList.length;
+
+      if (totalMirrors === 0) {
+        el.serverPillsList.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:var(--text-muted);">Resolving stream servers...</div>';
+      }
 
       embedList.forEach((emb, idx) => {
         const pill = document.createElement('button');
@@ -8668,7 +8769,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
           </div>
         `;
       }
-      showToast('Error updating sports fixtures');
+      if (showSpinner) showToast('Error updating sports fixtures');
     } finally {
       state.isSportsLoading = false;
     }

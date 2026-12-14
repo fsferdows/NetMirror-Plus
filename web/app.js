@@ -643,14 +643,25 @@
     updateAccountUI();
   }
 
-  function renderGoogleSignInButton() {
+  let gsiRetryTimer = null;
+
+  function renderGoogleSignInButton(attempt = 0) {
     const host = document.getElementById('googleSignInBtnWrap');
     const notice = document.getElementById('googleAuthNotice');
     if (!host) return;
+    if (gsiRetryTimer) {
+      clearTimeout(gsiRetryTimer);
+      gsiRetryTimer = null;
+    }
 
     const cfg = window.NETMIRROR_MONETIZATION || {};
     const clientId = state.authConfig?.googleClientId || cfg.googleClientId || '';
     if (!clientId) {
+      if (!state.authLoaded) {
+        host.innerHTML = '<span style="font-size:12px;color:#94a3b8;">Initializing Google Sign-In...</span>';
+        if (notice) notice.classList.add('hidden');
+        return;
+      }
       host.innerHTML = '';
       if (notice) {
         notice.className = 'vip-status-message error';
@@ -678,8 +689,11 @@
       } catch (e) {
         console.warn('Google Sign-In init warning:', e);
       }
-    } else {
+    } else if (attempt < 20) {
       host.innerHTML = '<span style="font-size:12px;color:#94a3b8;">Loading Google Sign-In service...</span>';
+      gsiRetryTimer = setTimeout(() => renderGoogleSignInButton(attempt + 1), 300);
+    } else {
+      host.innerHTML = '<span style="font-size:12px;color:#94a3b8;">Google Sign-In script blocked or unavailable in this browser.</span>';
     }
   }
 
@@ -736,6 +750,7 @@
       }
     } catch (_) {}
 
+    state.authLoaded = true;
     updateAccountUI();
     renderGoogleSignInButton();
   }

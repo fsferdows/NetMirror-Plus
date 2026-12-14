@@ -6,7 +6,7 @@
  *   for clean hub routes (/movies, /web-series, /anime, /live-sports, etc.)
  */
 import { handler as apiHandler } from "../netlify/functions/api.js";
-import { handleAuthAndVipRoutes } from "./auth.js";
+import { handleAuthAndVipRoutes, syncExpiredSubscriptions } from "./auth.js";
 
 const ORIGIN = "https://moviehub.stream";
 
@@ -501,5 +501,11 @@ export default {
     }
 
     return new Response("Not Found", { status: 404 });
+  },
+
+  async scheduled(event, env, ctx) {
+    if (env?.DB) {
+      ctx.waitUntil(syncExpiredSubscriptions(env.DB, Date.now()));
+    }
   },
 };

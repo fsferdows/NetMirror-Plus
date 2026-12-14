@@ -6,6 +6,7 @@
 
 const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 const SESSION_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
 const SESSION_COOKIE_NAME = "mh_session";
 const VALID_VIP_PASSCODES = ["FSFERDOWS", "FARDIN KHAN", "ILOVEUU"];
 const DEFAULT_BKASH_NUMBER = "01633309081";
@@ -14,8 +15,32 @@ const VIP_PRICE_BDT = 99;
 const JSON_NO_STORE = {
   "Content-Type": "application/json",
   "Cache-Control": "no-store, no-cache, must-revalidate",
-  "Access-Control-Allow-Origin": "*",
+  "X-Content-Type-Options": "nosniff",
 };
+
+function formatBdDateTime(ms) {
+  const num = Number(ms || 0);
+  if (!num || !Number.isFinite(num)) return "";
+  const bd = new Date(num + BD_OFFSET_MS);
+  const yyyy = bd.getUTCFullYear();
+  const mm = String(bd.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(bd.getUTCDate()).padStart(2, "0");
+  const hh = String(bd.getUTCHours()).padStart(2, "0");
+  const mi = String(bd.getUTCMinutes()).padStart(2, "0");
+  const ss = String(bd.getUTCSeconds()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss} +06:00`;
+}
+
+function timingSafeEqualStr(a, b) {
+  const sA = String(a || "");
+  const sB = String(b || "");
+  if (sA.length !== sB.length || sA.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < sA.length; i++) {
+    diff |= sA.charCodeAt(i) ^ sB.charCodeAt(i);
+  }
+  return diff === 0;
+}
 
 let schemaInitialized = false;
 
@@ -132,7 +157,7 @@ async function verifySessionToken(token, secret) {
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return null;
   const expected = await hmacSign(payload, secret);
-  if (sig !== expected) return null;
+  if (!timingSafeEqualStr(sig, expected)) return null;
   try {
     const data = JSON.parse(new TextDecoder().decode(fromBase64Url(payload)));
     if (!data?.sub || !data?.exp || data.exp < Date.now()) return null;
@@ -226,6 +251,11 @@ async function ensureSchema(db) {
     "ALTER TABLE users ADD COLUMN plan_type TEXT NOT NULL DEFAULT 'free'",
     "ALTER TABLE users ADD COLUMN login_count INTEGER NOT NULL DEFAULT 1",
     "ALTER TABLE users ADD COLUMN last_login_at INTEGER",
+    "ALTER TABLE users ADD COLUMN login_date_time TEXT",
+    "ALTER TABLE users ADD COLUMN vip_started_date_time TEXT",
+    "ALTER TABLE users ADD COLUMN vip_expires_date_time TEXT",
+    "ALTER TABLE users ADD COLUMN subscription_status TEXT NOT NULL DEFAULT 'free'",
+    "ALTER TABLE users ADD COLUMN renewed_count INTEGER NOT NULL DEFAULT 0",
   ];
   for (const sql of migrations) {
     try {
@@ -234,6 +264,27 @@ async function ensureSchema(db) {
       // Column already exists
     }
   }
+
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS subscription_history (
+        id TEXT PRIMARY KEY,
+        google_sub TEXT NOT NULL,
+        email TEXT NOT NULL,
+        name TEXT,
+        event_type TEXT NOT NULL,
+        plan_type TEXT NOT NULL,
+        vip_code TEXT,
+        amount_bdt INTEGER NOT NULL DEFAULT 0,
+        trx_id TEXT,
+        started_at INTEGER NOT NULL,
+        expires_at INTEGER,
+        started_date_time TEXT NOT NULL,
+        expires_date_time TEXT,
+        created_at INTEGER NOT NULL
+      )`
+    )
+    .run();
 
   await db
     .prepare(
@@ -259,6 +310,132 @@ async function ensureSchema(db) {
   schemaInitialized = true;
 }
 
+async function recordSubscriptionEvent(db, evt) {
+  if (!db) return;
+  const now = evt.createdAt || Date.now();
+  await db
+    .prepare(
+      `INSERT INTO subscription_history
+       (id, google_sub, email, name, event_type, plan_type, vip_code, amount_bdt, trx_id, started_at, expires_at, started_date_time, expires_date_time, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      crypto.randomUUID(),
+      evt.googleSub,
+      evt.email || "",
+      evt.name || "",
+      evt.eventType,
+      evt.planType,
+      evt.vipCode || null,
+      Number(evt.amountBdt || 0),
+      evt.trxId || null,
+      evt.startedAt,
+      evt.expiresAt || null,
+      formatBdDateTime(evt.startedAt),
+      evt.expiresAt ? formatBdDateTime(evt.expiresAt) : null,
+      now
+    )
+    .run();
+}
+
+export async function syncExpiredSubscriptions(db, now = Date.now(), targetSub = null) {
+  if (!db) return 0;
+  await ensureSchema(db);
+  const query = targetSub
+    ? `SELECT google_sub, email, name, plan_type, vip_code, vip_activated_at, vip_expires_at
+       FROM users
+       WHERE google_sub = ? AND vip_expires_at IS NOT NULL AND vip_expires_at <= ?
+         AND (plan_type IN ('trial', 'vip') OR subscription_status IN ('trial_active', 'vip_active'))`
+    : `SELECT google_sub, email, name, plan_type, vip_code, vip_activated_at, vip_expires_at
+       FROM users
+       WHERE vip_expires_at IS NOT NULL AND vip_expires_at <= ?
+         AND (plan_type IN ('trial', 'vip') OR subscription_status IN ('trial_active', 'vip_active'))`;
+
+  const stmt = targetSub ? db.prepare(query).bind(targetSub, now) : db.prepare(query).bind(now);
+  const { results } = await stmt.all();
+  const expiredRows = results || [];
+
+  for (const row of expiredRows) {
+    await recordSubscriptionEvent(db, {
+      googleSub: row.google_sub,
+      email: row.email,
+      name: row.name,
+      eventType: "vip_expired",
+      planType: row.plan_type || "free",
+      vipCode: row.vip_code || null,
+      amountBdt: 0,
+      startedAt: Number(row.vip_activated_at || now),
+      expiresAt: Number(row.vip_expires_at || now),
+      createdAt: now,
+    });
+  }
+
+  if (expiredRows.length > 0) {
+    if (targetSub) {
+      await db
+        .prepare(
+          `UPDATE users
+           SET plan_type = 'free', subscription_status = 'expired', vip_code = NULL, updated_at = ?
+           WHERE google_sub = ? AND vip_expires_at IS NOT NULL AND vip_expires_at <= ?`
+        )
+        .bind(now, targetSub, now)
+        .run();
+    } else {
+      await db
+        .prepare(
+          `UPDATE users
+           SET plan_type = 'free', subscription_status = 'expired', vip_code = NULL, updated_at = ?
+           WHERE vip_expires_at IS NOT NULL AND vip_expires_at <= ?
+             AND (plan_type IN ('trial', 'vip') OR subscription_status IN ('trial_active', 'vip_active'))`
+        )
+        .bind(now, now)
+        .run();
+    }
+  }
+  return expiredRows.length;
+}
+
+async function applyPaidVipRenewal(db, userRow, { vipCode, amountBdt = 0, trxId = null, eventType = "vip_renewed_bkash", now = Date.now() }) {
+  const baseStart = Math.max(now, Number(userRow?.vip_expires_at || 0));
+  const expiresAt = baseStart + ONE_MONTH_MS;
+  const startedStr = formatBdDateTime(now);
+  const expiresStr = formatBdDateTime(expiresAt);
+
+  await db
+    .prepare(
+      `UPDATE users
+       SET plan_type = 'vip',
+           subscription_status = 'vip_active',
+           vip_code = ?,
+           vip_activated_at = ?,
+           vip_expires_at = ?,
+           vip_started_date_time = ?,
+           vip_expires_date_time = ?,
+           trial_used = 1,
+           renewed_count = COALESCE(renewed_count, 0) + 1,
+           updated_at = ?
+       WHERE google_sub = ?`
+    )
+    .bind(vipCode, now, expiresAt, startedStr, expiresStr, now, userRow.google_sub)
+    .run();
+
+  await recordSubscriptionEvent(db, {
+    googleSub: userRow.google_sub,
+    email: userRow.email,
+    name: userRow.name,
+    eventType,
+    planType: "vip",
+    vipCode,
+    amountBdt,
+    trxId,
+    startedAt: now,
+    expiresAt,
+    createdAt: now,
+  });
+
+  return expiresAt;
+}
+
 async function getAuthenticatedUserRow(request, env) {
   if (!env?.DB) return null;
   const token = readAuthToken(request);
@@ -266,6 +443,7 @@ async function getAuthenticatedUserRow(request, env) {
   const sub = await verifySessionToken(token, getSigningSecret(env));
   if (!sub) return null;
   await ensureSchema(env.DB);
+  await syncExpiredSubscriptions(env.DB, Date.now(), sub);
   return env.DB.prepare("SELECT * FROM users WHERE google_sub = ?").bind(sub).first();
 }
 
@@ -420,15 +598,20 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
     let isNewUser = false;
     let trialGranted = false;
 
+    const loginDateStr = formatBdDateTime(now);
+
     if (!existing) {
       // Brand new Google user -> grant automatic 1-month (30-day) Free Trial
       isNewUser = true;
       trialGranted = true;
       const trialExpiresAt = now + ONE_MONTH_MS;
+      const trialExpStr = formatBdDateTime(trialExpiresAt);
       await env.DB.prepare(
         `INSERT INTO users
-         (google_sub, email, name, avatar_url, trial_used, plan_type, vip_code, vip_activated_at, vip_expires_at, login_count, last_login_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 1, 'trial', 'FREE-TRIAL-30D', ?, ?, 1, ?, ?, ?)`
+         (google_sub, email, name, avatar_url, trial_used, plan_type, subscription_status, vip_code,
+          vip_activated_at, vip_expires_at, vip_started_date_time, vip_expires_date_time,
+          login_count, last_login_at, login_date_time, renewed_count, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 1, 'trial', 'trial_active', 'FREE-TRIAL-30D', ?, ?, ?, ?, 1, ?, ?, 0, ?, ?)`
       )
         .bind(
           profile.sub,
@@ -437,23 +620,45 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
           profile.picture || "",
           now,
           trialExpiresAt,
+          loginDateStr,
+          trialExpStr,
           now,
+          loginDateStr,
           now,
           now
         )
         .run();
+
+      await recordSubscriptionEvent(env.DB, {
+        googleSub: profile.sub,
+        email: profile.email,
+        name: profile.name || profile.email,
+        eventType: "trial_activated",
+        planType: "trial",
+        vipCode: "FREE-TRIAL-30D",
+        amountBdt: 0,
+        startedAt: now,
+        expiresAt: trialExpiresAt,
+        createdAt: now,
+      });
     } else {
-      // Check if an existing user created before trial_used existed should receive their initial free trial
-      const alreadyHadTrial = Number(existing.trial_used || 0) === 1;
-      const currentlyActive = Number(existing.vip_expires_at || 0) > now;
-      if (!alreadyHadTrial && !currentlyActive && !existing.vip_code) {
+      await syncExpiredSubscriptions(env.DB, now, existing.google_sub);
+      const refreshedExisting = await env.DB.prepare("SELECT * FROM users WHERE google_sub = ?")
+        .bind(existing.google_sub)
+        .first();
+      const targetRow = refreshedExisting || existing;
+      const alreadyHadTrial = Number(targetRow.trial_used || 0) === 1;
+      const currentlyActive = Number(targetRow.vip_expires_at || 0) > now;
+      if (!alreadyHadTrial && !currentlyActive && !targetRow.vip_code) {
         trialGranted = true;
         const trialExpiresAt = now + ONE_MONTH_MS;
+        const trialExpStr = formatBdDateTime(trialExpiresAt);
         await env.DB.prepare(
           `UPDATE users
            SET email = ?, name = ?, avatar_url = ?, trial_used = 1, plan_type = 'trial',
-               vip_code = 'FREE-TRIAL-30D', vip_activated_at = ?, vip_expires_at = ?,
-               login_count = COALESCE(login_count, 0) + 1, last_login_at = ?, updated_at = ?
+               subscription_status = 'trial_active', vip_code = 'FREE-TRIAL-30D',
+               vip_activated_at = ?, vip_expires_at = ?, vip_started_date_time = ?, vip_expires_date_time = ?,
+               login_count = COALESCE(login_count, 0) + 1, last_login_at = ?, login_date_time = ?, updated_at = ?
            WHERE google_sub = ?`
         )
           .bind(
@@ -462,19 +667,35 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
             profile.picture || "",
             now,
             trialExpiresAt,
+            loginDateStr,
+            trialExpStr,
             now,
+            loginDateStr,
             now,
             existing.google_sub
           )
           .run();
+
+        await recordSubscriptionEvent(env.DB, {
+          googleSub: existing.google_sub,
+          email: profile.email,
+          name: profile.name || profile.email,
+          eventType: "trial_activated",
+          planType: "trial",
+          vipCode: "FREE-TRIAL-30D",
+          amountBdt: 0,
+          startedAt: now,
+          expiresAt: trialExpiresAt,
+          createdAt: now,
+        });
       } else {
         await env.DB.prepare(
           `UPDATE users
            SET email = ?, name = ?, avatar_url = ?,
-               login_count = COALESCE(login_count, 0) + 1, last_login_at = ?, updated_at = ?
+               login_count = COALESCE(login_count, 0) + 1, last_login_at = ?, login_date_time = ?, updated_at = ?
            WHERE google_sub = ?`
         )
-          .bind(profile.email, profile.name || profile.email, profile.picture || "", now, now, existing.google_sub)
+          .bind(profile.email, profile.name || profile.email, profile.picture || "", now, loginDateStr, now, existing.google_sub)
           .run();
       }
     }
@@ -550,28 +771,37 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
       return jsonResponse({ error: "Invalid VIP passcode. Please verify your code and try again." }, 400);
     }
 
-    const activatedAt = Date.now();
-    const expiresAt = activatedAt + ONE_MONTH_MS;
+    const now = Date.now();
     const row = await getAuthenticatedUserRow(request, env);
 
     if (row && env?.DB) {
-      await env.DB.prepare(
-        `UPDATE users
-         SET vip_code = ?, plan_type = 'vip', vip_activated_at = ?, vip_expires_at = ?, updated_at = ?
-         WHERE google_sub = ?`
-      )
-        .bind(rawCode, activatedAt, expiresAt, activatedAt, row.google_sub)
-        .run();
+      const expiresAt = await applyPaidVipRenewal(env.DB, row, {
+        vipCode: rawCode,
+        amountBdt: 0,
+        eventType: "vip_activated_code",
+        now,
+      });
+      const updated = await env.DB.prepare("SELECT * FROM users WHERE google_sub = ?")
+        .bind(row.google_sub)
+        .first();
+      return jsonResponse({
+        ok: true,
+        linkedToAccount: true,
+        vip: buildVipState(updated),
+        expiresAt,
+      });
     }
 
+    const activatedAt = now;
+    const expiresAt = activatedAt + ONE_MONTH_MS;
     return jsonResponse({
       ok: true,
-      linkedToAccount: Boolean(row),
+      linkedToAccount: false,
       vip: {
         active: true,
         planType: "vip",
         isTrial: false,
-        trialUsed: Number(row?.trial_used || 0) === 1,
+        trialUsed: false,
         trialExpired: false,
         code: rawCode,
         activatedAt,
@@ -678,8 +908,14 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
       const userRow = await env.DB.prepare("SELECT * FROM users WHERE google_sub = ?")
         .bind(orderRow.google_sub)
         .first();
-      const baseStart = Math.max(now, Number(userRow?.vip_expires_at || 0));
-      const expiresAt = baseStart + ONE_MONTH_MS;
+      const resolvedTrx = execData.trxID || orderRow.id;
+      const expiresAt = await applyPaidVipRenewal(env.DB, userRow, {
+        vipCode: `BKASH-${resolvedTrx}`,
+        amountBdt: VIP_PRICE_BDT,
+        trxId: resolvedTrx,
+        eventType: "vip_renewed_bkash",
+        now,
+      });
 
       await env.DB.prepare(
         `UPDATE bkash_payments
@@ -687,14 +923,6 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
          WHERE id = ?`
       )
         .bind(execData.trxID || paymentID, execData.customerMsisdn || "", now, expiresAt, now, orderRow.id)
-        .run();
-
-      await env.DB.prepare(
-        `UPDATE users
-         SET plan_type = 'vip', vip_code = ?, vip_activated_at = ?, vip_expires_at = ?, trial_used = 1, updated_at = ?
-         WHERE google_sub = ?`
-      )
-        .bind(`BKASH-${execData.trxID || orderRow.id}`, now, expiresAt, now, orderRow.google_sub)
         .run();
 
       return Response.redirect(`${origin}/?bkash=success`, 302);
@@ -750,8 +978,14 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
     }
 
     const now = Date.now();
-    const baseStart = Math.max(now, Number(row.vip_expires_at || 0));
-    const expiresAt = baseStart + ONE_MONTH_MS;
+    const vipCode = `BKASH-${trxId}`;
+    const expiresAt = await applyPaidVipRenewal(env.DB, row, {
+      vipCode,
+      amountBdt: VIP_PRICE_BDT,
+      trxId,
+      eventType: "vip_renewed_bkash",
+      now,
+    });
     const orderId = paymentOrderId || generateOrderId();
 
     const existingOrder = await env.DB.prepare(
@@ -791,15 +1025,6 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
         .run();
     }
 
-    const vipCode = `BKASH-${trxId}`;
-    await env.DB.prepare(
-      `UPDATE users
-       SET plan_type = 'vip', vip_code = ?, vip_activated_at = ?, vip_expires_at = ?, trial_used = 1, updated_at = ?
-       WHERE google_sub = ?`
-    )
-      .bind(vipCode, now, expiresAt, now, row.google_sub)
-      .run();
-
     const updatedUser = await env.DB.prepare("SELECT * FROM users WHERE google_sub = ?")
       .bind(row.google_sub)
       .first();
@@ -822,23 +1047,41 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
   if (pathname === "/api/admin/users" && request.method === "GET") {
     const adminSecret = String(env?.ADMIN_SECRET || "").trim();
     const authHeader = request.headers.get("Authorization") || "";
-    if (!adminSecret || authHeader !== `Bearer ${adminSecret}`) {
+    if (!adminSecret || !timingSafeEqualStr(authHeader, `Bearer ${adminSecret}`)) {
       return jsonResponse({ error: "Unauthorized" }, 401);
     }
     if (!env?.DB) return jsonResponse({ error: "DB not configured" }, 500);
-    await ensureSchema(env.DB);
+    await syncExpiredSubscriptions(env.DB, Date.now());
     const { results } = await env.DB.prepare(
-      `SELECT google_sub, email, name, plan_type, trial_used, vip_code, vip_activated_at, vip_expires_at,
-              COALESCE(login_count, 1) AS login_count, last_login_at, created_at, updated_at
+      `SELECT google_sub, email, name, plan_type, subscription_status, trial_used, vip_code,
+              vip_activated_at, vip_expires_at, vip_started_date_time, vip_expires_date_time,
+              COALESCE(login_count, 1) AS login_count, COALESCE(renewed_count, 0) AS renewed_count,
+              last_login_at, login_date_time, created_at, updated_at
        FROM users ORDER BY COALESCE(last_login_at, updated_at) DESC LIMIT 500`
     ).all();
     return jsonResponse({ users: results || [] });
   }
 
+  if (pathname === "/api/admin/subscriptions/history" && request.method === "GET") {
+    const adminSecret = String(env?.ADMIN_SECRET || "").trim();
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!adminSecret || !timingSafeEqualStr(authHeader, `Bearer ${adminSecret}`)) {
+      return jsonResponse({ error: "Unauthorized" }, 401);
+    }
+    if (!env?.DB) return jsonResponse({ error: "DB not configured" }, 500);
+    await ensureSchema(env.DB);
+    const { results } = await env.DB.prepare(
+      `SELECT id, email, name, event_type, plan_type, vip_code, amount_bdt, trx_id,
+              started_date_time, expires_date_time, created_at
+       FROM subscription_history ORDER BY created_at DESC LIMIT 200`
+    ).all();
+    return jsonResponse({ history: results || [] });
+  }
+
   if (pathname === "/api/admin/bkash/payments" && request.method === "GET") {
     const adminSecret = String(env?.ADMIN_SECRET || "").trim();
     const authHeader = request.headers.get("Authorization") || "";
-    if (!adminSecret || authHeader !== `Bearer ${adminSecret}`) {
+    if (!adminSecret || !timingSafeEqualStr(authHeader, `Bearer ${adminSecret}`)) {
       return jsonResponse({ error: "Unauthorized" }, 401);
     }
     if (!env?.DB) return jsonResponse({ error: "DB not configured" }, 500);
@@ -853,7 +1096,7 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
   if (pathname === "/api/admin/bkash/revoke" && request.method === "POST") {
     const adminSecret = String(env?.ADMIN_SECRET || "").trim();
     const authHeader = request.headers.get("Authorization") || "";
-    if (!adminSecret || authHeader !== `Bearer ${adminSecret}`) {
+    if (!adminSecret || !timingSafeEqualStr(authHeader, `Bearer ${adminSecret}`)) {
       return jsonResponse({ error: "Unauthorized" }, 401);
     }
     if (!env?.DB) return jsonResponse({ error: "DB not configured" }, 500);
@@ -868,7 +1111,7 @@ export async function handleAuthAndVipRoutes(request, env, pathname) {
       .bind(now, trxId)
       .run();
     await env.DB.prepare(
-      `UPDATE users SET plan_type = 'free', vip_code = NULL, vip_expires_at = ?, updated_at = ? WHERE google_sub = ? AND vip_code = ?`
+      `UPDATE users SET plan_type = 'free', subscription_status = 'expired', vip_code = NULL, vip_expires_at = ?, updated_at = ? WHERE google_sub = ? AND vip_code = ?`
     )
       .bind(now - 1000, now, payRow.google_sub, `BKASH-${trxId}`)
       .run();

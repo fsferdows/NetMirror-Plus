@@ -539,7 +539,17 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 2. AutoEmbed Cloud (Ad-clean backup)
+  // 2. VidFast Pro (4K UHD)
+  if (vidTargetId) {
+    embedUrls.push({
+      name: "VidFast Pro (4K)",
+      url: isSeries
+        ? `https://vidfast.pro/tv/${vidTargetId}/${s}/${ep}?autoPlay=true`
+        : `https://vidfast.pro/movie/${vidTargetId}?autoPlay=true`,
+    });
+  }
+
+  // 3. AutoEmbed Cloud (HD)
   const cleanVidId = tmdbId || imdbId;
   if (cleanVidId) {
     const idKind = String(cleanVidId).startsWith("tt") ? "imdb" : "tmdb";
@@ -551,7 +561,17 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 3. VidSrc Cloud (HD)
+  // 4. VidSrc Pro (.pm HD)
+  if (vidTargetId) {
+    embedUrls.push({
+      name: "VidSrc Pro (HD)",
+      url: isSeries
+        ? `https://vidsrc.pm/embed/tv/${vidTargetId}/${s}/${ep}`
+        : `https://vidsrc.pm/embed/movie/${vidTargetId}`,
+    });
+  }
+
+  // 5. VidSrc Cloud (.su HD)
   if (vidTargetId) {
     embedUrls.push({
       name: "VidSrc Cloud (HD)",
@@ -561,7 +581,17 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 4. SmashyStream (Cinema HD) - High-speed clean cinema player
+  // 6. VidSrc To (Global CDN)
+  if (vidTargetId) {
+    embedUrls.push({
+      name: "VidSrc To (Global)",
+      url: isSeries
+        ? `https://vidsrc.to/embed/tv/${vidTargetId}/${s}/${ep}`
+        : `https://vidsrc.to/embed/movie/${vidTargetId}`,
+    });
+  }
+
+  // 7. SmashyStream (Cinema HD)
   if (imdbId) {
     embedUrls.push({
       name: "SmashyStream (Cinema HD)",
@@ -575,6 +605,27 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
       url: isSeries
         ? `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}&season=${s}&episode=${ep}`
         : `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}`,
+    });
+  }
+
+  // 8. VidSrc Me (Classic Mirror)
+  if (tmdbId || imdbId) {
+    const meParam = tmdbId ? `tmdb=${tmdbId}` : `imdb=${imdbId}`;
+    embedUrls.push({
+      name: "VidSrc Me (Mirror)",
+      url: isSeries
+        ? `https://vidsrc.me/embed/tv?${meParam}&season=${s}&episode=${ep}`
+        : `https://vidsrc.me/embed/movie?${meParam}`,
+    });
+  }
+
+  // 9. NontonGo (Multi-Server Backup)
+  if (vidTargetId) {
+    embedUrls.push({
+      name: "NontonGo (Multi-Server)",
+      url: isSeries
+        ? `https://www.nontongo.win/embed/tv/${vidTargetId}/${s}/${ep}`
+        : `https://www.nontongo.win/embed/movie/${vidTargetId}`,
     });
   }
 

@@ -695,6 +695,11 @@
         window.google.accounts.id.initialize({
           client_id: clientId,
           callback: handleGoogleCredentialResponse,
+          ux_mode: 'popup',
+          use_fedcm_for_button: false,
+          use_fedcm_for_prompt: false,
+          itp_support: true,
+          context: 'signin',
         });
         host.innerHTML = '';
         window.google.accounts.id.renderButton(host, {
@@ -1441,6 +1446,22 @@
         }
       };
 
+      const isGoogleAuthDomain = (rawUrl) => {
+        try {
+          const parsed = new URL(String(rawUrl || ''), window.location.origin);
+          const h = parsed.hostname.toLowerCase();
+          return (
+            h === 'accounts.google.com' ||
+            h.endsWith('.accounts.google.com') ||
+            h === 'apis.google.com' ||
+            h === 'oauth2.googleapis.com' ||
+            h === 'content.googleapis.com'
+          );
+        } catch (_) {
+          return false;
+        }
+      };
+
       const isSameOriginUrl = (rawUrl) => {
         if (!rawUrl || typeof rawUrl !== 'string') return false;
         if (rawUrl.startsWith('/') && !rawUrl.startsWith('//')) return true;
@@ -1460,7 +1481,12 @@
         }
 
         const isGoogleAd = isGoogleAdDomain(url);
+        const isGoogleAuth = isGoogleAuthDomain(url);
         const isSameOrigin = isSameOriginUrl(url);
+
+        if (isGoogleAuth) {
+          return nativeOpen.call(window, url, target, features);
+        }
 
         // Strictly block all non-AdSense / third-party popups when player is open
         if (!isGoogleAd && !isSameOrigin && (state.isEmbedMode || (el.playerOverlay && !el.playerOverlay.classList.contains('hidden')))) {
@@ -1474,7 +1500,7 @@
           lower.startsWith('https://ko-fi.com') ||
           lower.startsWith('https://paypal.me');
 
-        if (!isSameOrigin && !isGoogleAd && !isSupporterDonation) {
+        if (!isSameOrigin && !isGoogleAd && !isGoogleAuth && !isSupporterDonation) {
           console.warn('[AdShield] Blocked unauthorized popup attempt:', url);
           return dummyWindow;
         }
@@ -1500,7 +1526,10 @@
           const href = link.getAttribute('href') || '';
           if (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('//')) {
             const isGoogleAd = isGoogleAdDomain(href);
+            const isGoogleAuth = isGoogleAuthDomain(href);
             const isSameOrigin = isSameOriginUrl(href);
+
+            if (isGoogleAuth) return true;
 
             // Always block untrusted/scripted synthetic external clicks (popunders)
             if (!e.isTrusted && !isGoogleAd && !isSameOrigin) {
@@ -7034,7 +7063,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
     const targetId = getVerifiedEmbedTargetId(media);
     if (!targetId) return [];
     const isSeries = Boolean(s > 0 || ep > 0 || media?.media_type === 'series');
-    const idKind = String(targetId).startsWith('tt') ? 'imdb' : 'tmdb';
+    const isTmdb = !String(targetId).startsWith('tt');
+    const idKind = isTmdb ? 'tmdb' : 'imdb';
+    const meParam = `${idKind}=${targetId}`;
 
     return [
       {
@@ -7044,10 +7075,22 @@ const DEFAULT_SHOWCASE_CATALOG = {
           : `https://vidlink.pro/movie/${targetId}?primaryColor=e50914&autoplay=true`
       },
       {
+        name: 'VidFast Pro (4K)',
+        url: isSeries
+          ? `https://vidfast.pro/tv/${targetId}/${s}/${ep}?autoPlay=true`
+          : `https://vidfast.pro/movie/${targetId}?autoPlay=true`
+      },
+      {
         name: 'AutoEmbed (Cloud HD)',
         url: isSeries
           ? `https://autoembed.co/tv/${idKind}/${targetId}-${s}-${ep}`
           : `https://autoembed.co/movie/${idKind}/${targetId}`
+      },
+      {
+        name: 'VidSrc Pro (HD)',
+        url: isSeries
+          ? `https://vidsrc.pm/embed/tv/${targetId}/${s}/${ep}`
+          : `https://vidsrc.pm/embed/movie/${targetId}`
       },
       {
         name: 'VidSrc Cloud (HD)',
@@ -7056,10 +7099,28 @@ const DEFAULT_SHOWCASE_CATALOG = {
           : `https://vidsrc.su/embed/movie/${targetId}`
       },
       {
+        name: 'VidSrc To (Global)',
+        url: isSeries
+          ? `https://vidsrc.to/embed/tv/${targetId}/${s}/${ep}`
+          : `https://vidsrc.to/embed/movie/${targetId}`
+      },
+      {
         name: 'SmashyStream (Cinema HD)',
         url: isSeries
           ? `https://embed.smashystream.com/playere.php?${idKind}=${targetId}&season=${s}&episode=${ep}`
           : `https://embed.smashystream.com/playere.php?${idKind}=${targetId}`
+      },
+      {
+        name: 'VidSrc Me (Mirror)',
+        url: isSeries
+          ? `https://vidsrc.me/embed/tv?${meParam}&season=${s}&episode=${ep}`
+          : `https://vidsrc.me/embed/movie?${meParam}`
+      },
+      {
+        name: 'NontonGo (Multi-Server)',
+        url: isSeries
+          ? `https://www.nontongo.win/embed/tv/${targetId}/${s}/${ep}`
+          : `https://www.nontongo.win/embed/movie/${targetId}`
       }
     ];
   }
@@ -7997,27 +8058,44 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
         let displayName = `Server ${serverCounter}`;
         let tag = '4K UHD';
-        let ping = `${20 + (idx * 4)}ms`;
-        const isSmashy = emb.name.includes('Smashy') || emb.name.includes('Cinema');
-        const isVidSrc = emb.name.includes('VidSrc');
-        const isAutoEmbed = emb.name.includes('AutoEmbed');
+        let ping = `${20 + (idx * 3)}ms`;
 
         if (emb.name.includes('VidLink')) {
           displayName = `Server ${serverCounter} • Cloud Pro`;
           tag = '4K UHD';
-          ping = '20ms';
-        } else if (isAutoEmbed) {
-          displayName = `Server ${serverCounter} • Cloud HD`;
+          ping = '18ms';
+        } else if (emb.name.includes('VidFast')) {
+          displayName = `Server ${serverCounter} • VidFast`;
+          tag = '4K UHD';
+          ping = '21ms';
+        } else if (emb.name.includes('AutoEmbed')) {
+          displayName = `Server ${serverCounter} • AutoEmbed`;
           tag = '1080p';
-          ping = '24ms';
-        } else if (isVidSrc) {
-          displayName = `Server ${serverCounter} • Stream HD`;
+          ping = '23ms';
+        } else if (emb.name.includes('VidSrc Pro')) {
+          displayName = `Server ${serverCounter} • VidSrc Pro`;
           tag = '1080p';
-          ping = '26ms';
-        } else if (isSmashy) {
-          displayName = `Server ${serverCounter} • Cinema HD`;
+          ping = '25ms';
+        } else if (emb.name.includes('VidSrc Cloud')) {
+          displayName = `Server ${serverCounter} • VidSrc Cloud`;
+          tag = '1080p';
+          ping = '27ms';
+        } else if (emb.name.includes('VidSrc To')) {
+          displayName = `Server ${serverCounter} • VidSrc Global`;
           tag = 'HD';
-          ping = '28ms';
+          ping = '29ms';
+        } else if (emb.name.includes('Smashy')) {
+          displayName = `Server ${serverCounter} • Cinema HD`;
+          tag = '1080p';
+          ping = '31ms';
+        } else if (emb.name.includes('VidSrc Me')) {
+          displayName = `Server ${serverCounter} • VidSrc Mirror`;
+          tag = 'HD';
+          ping = '33ms';
+        } else if (emb.name.includes('NontonGo')) {
+          displayName = `Server ${serverCounter} • Multi-Server`;
+          tag = 'HD';
+          ping = '35ms';
         } else {
           displayName = `Server ${serverCounter} • ${emb.name.replace(/\(.*?\)/g, '').trim() || 'Mirror'}`;
           tag = 'HD';
@@ -8040,7 +8118,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
           </div>
         `;
 
-        pill.title = `Switch to ${emb.name} (Sandboxed AdShield mirror)`;
+        pill.title = `Switch to ${emb.name} (AdShield protected mirror)`;
         pill.addEventListener('click', () => {
           state.userLockedEmbedServer = true;
           playEmbedUrl(emb.url, emb.name);

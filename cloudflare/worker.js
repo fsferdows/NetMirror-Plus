@@ -4,6 +4,7 @@
  * serves static files from web/ via env.ASSETS.
  */
 import { handler as apiHandler } from "../netlify/functions/api.js";
+import { handleAuthAndVipRoutes } from "./auth.js";
 
 function buildNetlifyEvent(request, url) {
   const queryStringParameters = {};
@@ -37,6 +38,10 @@ export default {
       pathname.startsWith("/tmdb/")
     ) {
       try {
+        if (pathname.startsWith("/api/auth/") || pathname.startsWith("/api/vip/")) {
+          const authRes = await handleAuthAndVipRoutes(request, env, pathname);
+          if (authRes) return authRes;
+        }
         const event = buildNetlifyEvent(request, url);
         if (request.method !== "GET" && request.method !== "HEAD") {
           event.body = await request.text();

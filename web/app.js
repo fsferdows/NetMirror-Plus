@@ -70,7 +70,10 @@
     audioBoost: parseFloat((typeof localStorage !== 'undefined' && localStorage.getItem('moviebox_audio_boost')) || '1.5'),
     audioLimiter: (typeof localStorage !== 'undefined' && localStorage.getItem('moviebox_audio_limiter')) !== 'false',
     audioVoiceEq: (typeof localStorage !== 'undefined' && localStorage.getItem('moviebox_audio_voice_eq')) !== 'false',
-    isVip: true, // All VIP facilities (4K UHD, 300% sound booster, AdShield protection, live sports) permanently unlocked for all users
+    isVip: false,
+    user: null,
+    vipSubscription: null,
+    authConfig: { googleEnabled: false, googleClientId: '' },
     isPlaying: false,
     controlsTimeout: null,
     nextEpCountdownInterval: null,
@@ -370,10 +373,15 @@
     shortcutsCloseBtn: document.getElementById('shortcutsCloseBtn'),
     toastContainer: document.getElementById('toastContainer'),
 
-    // VIP & Monetization Elements
+    // VIP, Account & Monetization Elements
     vipModalBtn: document.getElementById('vipModalBtn'),
     vipModal: document.getElementById('vipModal'),
     vipCloseBtn: document.getElementById('vipCloseBtn'),
+    accountNavBtn: document.getElementById('accountNavBtn'),
+    accountModal: document.getElementById('accountModal'),
+    accountCloseBtn: document.getElementById('accountCloseBtn'),
+    accountSignOutBtn: document.getElementById('accountSignOutBtn'),
+    openVipFromAccountBtn: document.getElementById('openVipFromAccountBtn'),
     footerVipLink: document.getElementById('footerVipLink'),
     detailsSponsorBanner: document.getElementById('detailsSponsorBanner'),
     playerSponsorPill: document.getElementById('playerSponsorPill'),
@@ -578,11 +586,247 @@
       hideAllAdUnits();
     }
 
-    // 5. Update VIP Status UI
+    // 5. Hydrate 1-month VIP Subscription & Google Account Session
+    hydrateLocalVipSubscription();
+    updateAccountUI();
     updateVipStatusUI();
 
-    // 6. Setup VIP & Monetization Listeners
+    // 6. Setup VIP & Account Listeners and sync with Cloudflare D1 backend
     setupMonetizationListeners();
+    loadAuthAndVipState();
+  }
+
+  const ONE_MONTH_VIP_MS = 30 * 24 * 60 * 60 * 1000;
+
+  function formatSubscriptionExpiry(ts) {
+    if (!ts) return '';
+    try {
+      return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function hydrateLocalVipSubscription() {
+    const sub = safeGetStorageJson('netmirror_vip_subscription', null);
+    if (sub && sub.expiresAt && Number(sub.expiresAt) > Date.now()) {
+      const daysRemaining = Math.max(1, Math.ceil((Number(sub.expiresAt) - Date.now()) / (24 * 60 * 60 * 1000)));
+      state.isVip = true;
+      state.vipSubscription = { ...sub, active: true, daysRemaining, durationDays: 30 };
+      hideAllAdUnits();
+      return;
+    }
+    if (sub && sub.expiresAt && Number(sub.expiresAt) <= Date.now()) {
+      try { localStorage.removeItem('netmirror_vip_subscription'); } catch (_) {}
+    }
+    state.isVip = false;
+    state.vipSubscription = null;
+  }
+
+  function applyVipSubscription(vipData) {
+    if (vipData && vipData.active && vipData.expiresAt && Number(vipData.expiresAt) > Date.now()) {
+      state.isVip = true;
+      state.vipSubscription = {
+        active: true,
+        code: vipData.code || 'VIP',
+        activatedAt: Number(vipData.activatedAt || Date.now()),
+        expiresAt: Number(vipData.expiresAt),
+        daysRemaining: Math.max(1, Math.ceil((Number(vipData.expiresAt) - Date.now()) / (24 * 60 * 60 * 1000))),
+        durationDays: 30,
+      };
+      try { localStorage.setItem('netmirror_vip_subscription', JSON.stringify(state.vipSubscription)); } catch (_) {}
+      hideAllAdUnits();
+    } else {
+      hydrateLocalVipSubscription();
+    }
+    updateVipStatusUI();
+    updateAccountUI();
+  }
+
+  function renderGoogleSignInButton() {
+    const host = document.getElementById('googleSignInBtnWrap');
+    const notice = document.getElementById('googleAuthNotice');
+    if (!host) return;
+
+    const cfg = window.NETMIRROR_MONETIZATION || {};
+    const clientId = state.authConfig?.googleClientId || cfg.googleClientId || '';
+    if (!clientId) {
+      host.innerHTML = '';
+      if (notice) {
+        notice.className = 'vip-status-message error';
+        notice.classList.remove('hidden');
+        notice.textContent = 'Google Sign-In requires a Google Cloud Web OAuth Client ID (GOOGLE_CLIENT_ID) configured for moviehub.stream.';
+      }
+      return;
+    }
+
+    if (notice) notice.classList.add('hidden');
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      try {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredentialResponse,
+        });
+        host.innerHTML = '';
+        window.google.accounts.id.renderButton(host, {
+          theme: 'filled_black',
+          size: 'large',
+          shape: 'pill',
+          text: 'continue_with',
+          width: 300,
+        });
+      } catch (e) {
+        console.warn('Google Sign-In init warning:', e);
+      }
+    } else {
+      host.innerHTML = '<span style="font-size:12px;color:#94a3b8;">Loading Google Sign-In service...</span>';
+    }
+  }
+
+  async function handleGoogleCredentialResponse(response) {
+    const notice = document.getElementById('googleAuthNotice');
+    if (!response || !response.credential) return;
+    try {
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: response.credential }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Google authentication failed');
+      state.user = data.user || null;
+      if (data.vip && data.vip.active) {
+        applyVipSubscription(data.vip);
+      } else if (state.vipSubscription && state.vipSubscription.active && state.vipSubscription.code) {
+        // Sync existing device 30-day VIP pass onto the newly logged-in Google account
+        fetch('/api/vip/activate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: state.vipSubscription.code }),
+        }).catch(() => {});
+      }
+      updateAccountUI();
+      updateVipStatusUI();
+      showToast(`Signed in as ${state.user?.name || state.user?.email}`);
+    } catch (err) {
+      if (notice) {
+        notice.className = 'vip-status-message error';
+        notice.classList.remove('hidden');
+        notice.textContent = err.message || 'Failed to sign in with Google.';
+      }
+    }
+  }
+
+  async function loadAuthAndVipState() {
+    try {
+      const cfgRes = await fetch('/api/auth/config');
+      if (cfgRes.ok) {
+        state.authConfig = await cfgRes.json();
+      }
+    } catch (_) {}
+
+    try {
+      const meRes = await fetch('/api/auth/me');
+      if (meRes.ok) {
+        const me = await meRes.json();
+        state.user = me.user || null;
+        if (me.vip && me.vip.active) {
+          applyVipSubscription(me.vip);
+        }
+      }
+    } catch (_) {}
+
+    updateAccountUI();
+    renderGoogleSignInButton();
+  }
+
+  async function signOutAccount() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (_) {}
+    state.user = null;
+    if (window.google?.accounts?.id) {
+      try { window.google.accounts.id.disableAutoSelect(); } catch (_) {}
+    }
+    updateAccountUI();
+    updateVipStatusUI();
+    renderGoogleSignInButton();
+    showToast('Signed out of your Google account.');
+  }
+
+  function updateAccountUI() {
+    if (el.accountNavBtn) {
+      if (state.user) {
+        const first = String(state.user.name || state.user.email || 'Account').split(' ')[0];
+        const avatarHtml = state.user.avatarUrl
+          ? `<img src="${state.user.avatarUrl}" alt="" class="account-nav-avatar" referrerpolicy="no-referrer" />`
+          : `<span class="account-nav-avatar" style="display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:#10b981;color:#fff;">${first.charAt(0).toUpperCase()}</span>`;
+        el.accountNavBtn.classList.add('signed-in');
+        el.accountNavBtn.innerHTML = `${avatarHtml}<span class="account-btn-text">${first}</span>`;
+        el.accountNavBtn.title = `Signed in as ${state.user.email}`;
+      } else {
+        el.accountNavBtn.classList.remove('signed-in');
+        el.accountNavBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0;">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span class="account-btn-text">Sign In</span>
+        `;
+        el.accountNavBtn.title = 'Sign In with Google Account';
+      }
+    }
+
+    const signedOutView = document.getElementById('accountSignedOutView');
+    const signedInView = document.getElementById('accountSignedInView');
+    if (signedOutView && signedInView) {
+      if (state.user) {
+        signedOutView.classList.add('hidden');
+        signedInView.classList.remove('hidden');
+        const avatarWrap = document.getElementById('accountAvatarWrap');
+        const nameEl = document.getElementById('accountDisplayName');
+        const emailEl = document.getElementById('accountDisplayEmail');
+        if (nameEl) nameEl.textContent = state.user.name || 'Google User';
+        if (emailEl) emailEl.textContent = state.user.email || '';
+        if (avatarWrap) {
+          avatarWrap.innerHTML = state.user.avatarUrl
+            ? `<img src="${state.user.avatarUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" referrerpolicy="no-referrer" />`
+            : String(state.user.name || 'U').charAt(0).toUpperCase();
+        }
+      } else {
+        signedOutView.classList.remove('hidden');
+        signedInView.classList.add('hidden');
+      }
+    }
+
+    const subCard = document.getElementById('accountSubCard');
+    const planTitle = document.getElementById('accountPlanTitle');
+    const planBadge = document.getElementById('accountPlanBadge');
+    const planDesc = document.getElementById('accountPlanDesc');
+    const barWrap = document.getElementById('accountSubBarWrap');
+    const barFill = document.getElementById('accountSubBarFill');
+    const vip = state.vipSubscription;
+    if (subCard && planTitle && planBadge && planDesc) {
+      if (vip && vip.active) {
+        subCard.classList.remove('is-free');
+        const pct = Math.min(100, Math.max(4, Math.round(((vip.daysRemaining || 30) / 30) * 100)));
+        planTitle.textContent = '1-Month VIP Subscription';
+        planBadge.textContent = `${vip.daysRemaining}d remaining`;
+        planBadge.className = 'badge badge-gold';
+        planDesc.textContent = `Active until ${formatSubscriptionExpiry(vip.expiresAt)} (${state.user ? 'synced to your Google account' : 'sign in with Google to sync across devices'}).`;
+        if (barWrap && barFill) {
+          barWrap.classList.remove('hidden');
+          barFill.style.width = `${pct}%`;
+        }
+      } else {
+        subCard.classList.add('is-free');
+        planTitle.textContent = 'Free Tier';
+        planBadge.textContent = 'Standard Access';
+        planBadge.className = 'badge badge-outline';
+        planDesc.textContent = 'Activate a VIP passcode to enjoy 1 full month (30 days) of ad-free 4K VIP streaming.';
+        if (barWrap) barWrap.classList.add('hidden');
+      }
+    }
   }
 
   function isElementVisibleForAd(node) {
@@ -689,22 +933,84 @@
   }
 
   function updateVipStatusUI() {
+    const sub = state.vipSubscription;
+    const isActive = Boolean(state.isVip && sub && sub.active && Number(sub.expiresAt) > Date.now());
+    const days = isActive ? Math.max(1, Math.ceil((Number(sub.expiresAt) - Date.now()) / (24 * 60 * 60 * 1000))) : 0;
+    const expStr = isActive ? formatSubscriptionExpiry(sub.expiresAt) : '';
+
     if (el.vipModalBtn) {
-      el.vipModalBtn.innerHTML = `
-        <svg viewBox="0 0 24 24" class="vip-crown-icon" style="fill:#eab308"><path d="M2 4l3 12h14l3-12-6 7-4-11-4 11-6-7zm3 16h14v2H5v-2z"/></svg>
-        <span class="vip-btn-text" style="color:#fde047">VIP Active</span>
-      `;
-      el.vipModalBtn.style.borderColor = 'rgba(234, 179, 8, 0.6)';
-      el.vipModalBtn.title = 'VIP Pass Active • All Facilities Unlocked';
+      if (isActive) {
+        el.vipModalBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" class="vip-crown-icon" style="fill:#eab308"><path d="M2 4l3 12h14l3-12-6 7-4-11-4 11-6-7zm3 16h14v2H5v-2z"/></svg>
+          <span class="vip-btn-text" style="color:#fde047">VIP Active • ${days}d</span>
+        `;
+        el.vipModalBtn.style.borderColor = 'rgba(234, 179, 8, 0.6)';
+        el.vipModalBtn.title = `1-Month VIP Pass Active • ${days} days left (Expires ${expStr})`;
+      } else {
+        el.vipModalBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" class="vip-crown-icon"><path d="M2 4l3 12h14l3-12-6 7-4-11-4 11-6-7zm3 16h14v2H5v-2z"/></svg>
+          <span class="vip-btn-text">VIP Pass</span>
+        `;
+        el.vipModalBtn.style.borderColor = '';
+        el.vipModalBtn.title = 'Unlock 1-Month VIP Pass';
+      }
     }
     if (el.vipStatusMsg) {
-      el.vipStatusMsg.classList.remove('hidden');
-      el.vipStatusMsg.className = 'vip-status-message success';
-      el.vipStatusMsg.innerHTML = '👑 <strong>VIP Privileges Active:</strong> Ultra 4K Direct Speed, 300% Studio Sound Booster, AdShield Protection &amp; All Live Sports Broadcasts Unlocked.';
+      if (isActive) {
+        el.vipStatusMsg.classList.remove('hidden');
+        el.vipStatusMsg.className = 'vip-status-message success';
+        el.vipStatusMsg.innerHTML = `<strong>1-Month VIP Active:</strong> Valid until ${expStr} (${days} days remaining). Ultra 4K Direct Speed, 300% Studio Sound Booster, AdShield Protection &amp; Live Sports Unlocked.`;
+      } else if (el.vipStatusMsg.classList.contains('success')) {
+        el.vipStatusMsg.classList.add('hidden');
+        el.vipStatusMsg.textContent = '';
+      }
     }
   }
 
+  function openAccountModal() {
+    if (!el.accountModal) return;
+    const sheet = document.getElementById('mobilePlatformsSheet');
+    if (sheet) sheet.classList.add('hidden');
+    el.accountModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    updateAccountUI();
+    renderGoogleSignInButton();
+  }
+
+  function closeAccountModal() {
+    if (!el.accountModal) return;
+    el.accountModal.classList.add('hidden');
+    document.body.style.overflow = 'auto';
+  }
+
   function setupMonetizationListeners() {
+    // Open Account Modal
+    if (el.accountNavBtn) {
+      el.accountNavBtn.addEventListener('click', openAccountModal);
+    }
+    const mobileAccountBtn = document.getElementById('mobileAccountBtn');
+    if (mobileAccountBtn) {
+      mobileAccountBtn.addEventListener('click', openAccountModal);
+    }
+    if (el.accountCloseBtn) {
+      el.accountCloseBtn.addEventListener('click', closeAccountModal);
+    }
+    if (el.accountModal) {
+      el.accountModal.addEventListener('click', (e) => {
+        if (e.target === el.accountModal) closeAccountModal();
+      });
+    }
+    if (el.accountSignOutBtn) {
+      el.accountSignOutBtn.addEventListener('click', signOutAccount);
+    }
+    if (el.openVipFromAccountBtn && el.vipModal) {
+      el.openVipFromAccountBtn.addEventListener('click', () => {
+        closeAccountModal();
+        el.vipModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+    }
+
     // Open VIP Modal
     if (el.vipModalBtn && el.vipModal) {
       el.vipModalBtn.addEventListener('click', () => {
@@ -758,7 +1064,7 @@
       });
     });
 
-    // Activate VIP Passcode
+    // Activate 1-Month VIP Passcode
     if (el.activateVipBtn && el.vipPasscodeInput) {
       el.activateVipBtn.addEventListener('click', handleVipActivation);
       el.vipPasscodeInput.addEventListener('keydown', (e) => {
@@ -767,7 +1073,7 @@
     }
   }
 
-  function handleVipActivation() {
+  async function handleVipActivation() {
     const rawVal = (el.vipPasscodeInput.value || '').trim().toUpperCase();
     const normalizedInput = rawVal.replace(/\s+/g, ' ');
     const noSpaceInput = rawVal.replace(/\s+/g, '');
@@ -779,26 +1085,71 @@
       return;
     }
 
-    const isMatch = validCodes.some(c => {
-      const normCode = c.replace(/\s+/g, ' ');
-      const noSpaceCode = c.replace(/\s+/g, '');
-      return normalizedInput === normCode || noSpaceInput === noSpaceCode;
-    });
+    const origBtnText = el.activateVipBtn ? el.activateVipBtn.textContent : 'Activate';
+    if (el.activateVipBtn) {
+      el.activateVipBtn.disabled = true;
+      el.activateVipBtn.textContent = 'Activating...';
+    }
 
-    if (isMatch) {
-      state.isVip = true;
-      localStorage.setItem('netmirror_is_vip', 'true');
-      updateVipStatusUI();
-      showVipMessage('🎉 VIP Supporter Pass Activated! Ultra 4K Priority & Ad-Free Cinema unlocked.', 'success');
-      showToast('👑 VIP Pass Activated! Enjoy Premium moviehub.stream.');
+    try {
+      let vipResult = null;
+      let rejectedByServer = false;
+      try {
+        const res = await fetch('/api/vip/activate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: rawVal }),
+        });
+        const data = await res.json();
+        if (res.ok && data && data.vip && data.vip.active) {
+          vipResult = data.vip;
+        } else if (res.status === 400) {
+          rejectedByServer = true;
+          showVipMessage(data.error || 'Invalid passcode. Support the site or check your code and try again.', 'error');
+        }
+      } catch (_) {
+        // Network unavailable (e.g. offline preview); fall back to client passcode check below
+      }
+
+      if (rejectedByServer) return;
+
+      if (!vipResult) {
+        const isMatch = validCodes.some(c => {
+          const normCode = c.replace(/\s+/g, ' ');
+          const noSpaceCode = c.replace(/\s+/g, '');
+          return normalizedInput === normCode || noSpaceInput === noSpaceCode;
+        });
+        if (!isMatch) {
+          showVipMessage('Invalid passcode. Support the site or check your code and try again.', 'error');
+          return;
+        }
+        const now = Date.now();
+        vipResult = {
+          active: true,
+          code: normalizedInput,
+          activatedAt: now,
+          expiresAt: now + ONE_MONTH_VIP_MS,
+          daysRemaining: 30,
+          durationDays: 30,
+        };
+      }
+
+      applyVipSubscription(vipResult);
+      const expStr = formatSubscriptionExpiry(vipResult.expiresAt);
+      const syncHint = state.user ? ' Synced to your Google account.' : ' Sign in with Google to sync across devices.';
+      showVipMessage(`1-Month VIP Pass Activated! Valid until ${expStr} (30 days).${syncHint}`, 'success');
+      showToast(`1-Month VIP Pass Activated (valid until ${expStr}).`);
       setTimeout(() => {
         if (el.vipModal) {
           el.vipModal.classList.add('hidden');
           document.body.style.overflow = 'auto';
         }
-      }, 2500);
-    } else {
-      showVipMessage('Invalid passcode. Support the site or check your code and try again.', 'error');
+      }, 2400);
+    } finally {
+      if (el.activateVipBtn) {
+        el.activateVipBtn.disabled = false;
+        el.activateVipBtn.textContent = origBtnText;
+      }
     }
   }
 
@@ -918,7 +1269,7 @@
       if (pill) {
         pill.style.cursor = 'pointer';
         pill.addEventListener('click', () => {
-          showToast('🛡️ AdShield Active: Zero redirects, zero popups. 100% clean streaming.');
+          showToast('AdShield Active: Zero redirects, zero popups. 100% clean streaming.');
         });
       }
     } catch (_) {}
@@ -960,44 +1311,44 @@
       mac: {
         url: '/downloads/moviehub.stream-Plus-Mac.dmg',
         filename: 'moviehub.stream-Plus-Mac.dmg',
-        btnText: '⬇️ Download Mac DMG',
+        btnText: 'Download Mac DMG',
         bannerTitle: 'Download Native macOS App (Apple Silicon & Intel DMG)',
-        toast: '⬇️ Starting download: moviehub.stream for Mac (DMG)...'
+        toast: 'Starting download: moviehub.stream for Mac (DMG)...'
       },
       windows: {
         url: '/downloads/moviehub.stream-Plus-Windows.zip',
         filename: 'moviehub.stream-Plus-Windows.zip',
-        btnText: '⬇️ Download Windows (.zip)',
+        btnText: 'Download Windows (.zip)',
         bannerTitle: 'Download Native Windows Launcher (.zip)',
-        toast: '⬇️ Starting download: moviehub.stream for Windows (.zip)...'
+        toast: 'Starting download: moviehub.stream for Windows (.zip)...'
       },
       android: {
         url: '/downloads/moviehub.stream-Plus.apk',
         filename: 'moviehub.stream-Plus.apk',
-        btnText: '⬇️ Download Android APK',
+        btnText: 'Download Android APK',
         bannerTitle: 'Download Standalone Android APK (Phones, Tablets & TV)',
-        toast: '⬇️ Starting download: moviehub.stream for Android (APK)...'
+        toast: 'Starting download: moviehub.stream for Android (APK)...'
       },
       linux: {
         url: '/downloads/moviehub.stream-Plus-Linux.tar.gz',
         filename: 'moviehub.stream-Plus-Linux.tar.gz',
-        btnText: '⬇️ Download Linux Package',
+        btnText: 'Download Linux Package',
         bannerTitle: 'Download Native Linux Package (.tar.gz)',
-        toast: '⬇️ Starting download: moviehub.stream for Linux (.tar.gz)...'
+        toast: 'Starting download: moviehub.stream for Linux (.tar.gz)...'
       },
       extension: {
         url: '/downloads/moviebox-extension.zip',
         filename: 'moviebox-extension.zip',
-        btnText: '⬇️ Download Extension (ZIP)',
+        btnText: 'Download Extension (ZIP)',
         bannerTitle: 'Download Chrome Extension (Manifest V3)',
-        toast: '⬇️ Starting download: moviehub.stream Chrome Extension (ZIP)...'
+        toast: 'Starting download: moviehub.stream Chrome Extension (ZIP)...'
       },
       ios: {
         url: null,
         filename: null,
-        btnText: '📲 How to Install on iOS',
+        btnText: 'How to Install on iOS',
         bannerTitle: 'Install Standalone Fullscreen Web App for iPhone & iPad',
-        toast: '📲 On iPhone/iPad: Tap Share (⎋) in Safari, then "Add to Home Screen"!'
+        toast: 'On iPhone/iPad: Tap Share in Safari, then "Add to Home Screen".'
       }
     };
 
@@ -1067,7 +1418,7 @@
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       closeInstallModal();
-      showToast('🎉 moviehub.stream software installed successfully! Enjoy 4K streaming.');
+      showToast('moviehub.stream installed successfully. Enjoy 4K streaming.');
     });
 
     // Wire trigger buttons
@@ -1097,7 +1448,7 @@
           triggerFileDownload(meta.url, meta.filename);
           showToast(meta.toast);
         } else if (currentTab === 'ios') {
-          showToast('📲 On iPhone/iPad: Tap Share (⎋) in Safari, then "Add to Home Screen"!');
+          showToast('On iPhone/iPad: Tap Share in Safari, then "Add to Home Screen".');
         }
 
         // Also prompt PWA installer if browser supports it
@@ -5140,7 +5491,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
     carousel.innerHTML = `
       <div class="rail-fallback-msg">
-        <span class="rail-fallback-icon">📡</span>
+        <span class="rail-fallback-icon"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span>
         <div class="rail-fallback-content">
           <span class="rail-fallback-text">Unable to load ${cat.title} right now.</span>
           <button type="button" class="rail-retry-btn" data-category="${cat.key}">Retry</button>
@@ -5353,7 +5704,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (el.heroMediaType) el.heroMediaType.textContent = (item.media_type === 'series' || item.media_type === 'tv') ? 'TV SERIES' : 'MOVIE';
     if (el.heroRating) {
       const vote = item.rating || (item.vote_average ? (Math.round(Number(item.vote_average) * 10) / 10).toFixed(1) : '8.6');
-      el.heroRating.textContent = `⭐ ${vote}`;
+      el.heroRating.textContent = `IMDb ${vote}`;
     }
     if (el.heroSynopsis) {
       el.heroSynopsis.textContent = item.overview ||
@@ -5744,7 +6095,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
         setTimeout(() => { el.modalShareBtnText.textContent = orig; }, 2200);
       }
 
-      showToast(`🔗 Movie URL copied to clipboard!`);
+      showToast('Movie URL copied to clipboard.');
     } catch (err) {
       showToast('Could not copy link to clipboard');
     }
@@ -5886,7 +6237,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       el.modalYear.textContent = details.year || '2025';
       el.modalDuration.textContent = formatDisplayDuration(details.duration, details.media_type === 'series');
       el.modalMediaType.textContent = details.media_type === 'series' ? 'TV SERIES' : 'MOVIE';
-      el.modalRating.textContent = `⭐ ${details.imdb_rating || '8.5'}`;
+      el.modalRating.textContent = `IMDb ${details.imdb_rating || '8.5'}`;
       el.modalOverview.textContent = details.description || 'No detailed overview available.';
 
       // NetMirror Signature Circular Progress Rating
@@ -6334,7 +6685,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       el.audioEnhanceBadge.textContent = `${profile.badge} ${boostPercent}%`;
     }
     if (el.watchSoundBoosterLabel) {
-      el.watchSoundBoosterLabel.textContent = `🔊 Sound (${profile.name} ${boostPercent}%)`;
+      el.watchSoundBoosterLabel.textContent = `Sound (${profile.name} ${boostPercent}%)`;
     }
     if (el.floatingSoundLabel) {
       el.floatingSoundLabel.textContent = `${boostPercent}%`;
@@ -6389,10 +6740,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     } else {
       const boostVal = (boostGainNode && audioCtx) ? boostGainNode.gain.value : (state.audioBoost || 1.5);
       const totalPercent = Math.round(video.volume * boostVal * 100);
-      let icon = '';
-      if (totalPercent >= 200) icon = ' 🔥';
-      else if (totalPercent >= 140) icon = ' ⚡';
-      el.volumePercentBadge.textContent = `${totalPercent}%${icon}`;
+      el.volumePercentBadge.textContent = `${totalPercent}%`;
       el.volumePercentBadge.style.color = totalPercent > 100 ? '#ff4d58' : '#38bdf8';
     }
   }
@@ -6450,7 +6798,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
   function updateCurrentStreamIndicator(serverName) {
     if (el.currentStreamIndicator) {
-      el.currentStreamIndicator.innerHTML = `⚡ ${serverName || 'Server 1 • Cloud Pro (4K UHD)'}`;
+      el.currentStreamIndicator.innerHTML = `${serverName || 'Server 1 • Cloud Pro (4K UHD)'}`;
     }
   }
 
@@ -6490,7 +6838,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
         <span class="watch-rec-title" title="${title}">${title}</span>
         <div class="watch-rec-meta">
           <span>${item.year || 'Movie'}</span>
-          <span>⭐ 8.6</span>
+          <span>IMDb 8.6</span>
         </div>
       `;
       card.addEventListener('click', () => {
@@ -6595,14 +6943,14 @@ const DEFAULT_SHOWCASE_CATALOG = {
       if (el.watchMovieRecsContainer) el.watchMovieRecsContainer.classList.add('hidden');
       if (el.watchRightColTitle) el.watchRightColTitle.textContent = 'Seasons & Episodes';
       if (el.watchRightColSub) el.watchRightColSub.textContent = `Season ${s} • Select episode`;
-      if (el.watchRightColIcon) el.watchRightColIcon.textContent = '📺';
+      if (el.watchRightColIcon) el.watchRightColIcon.textContent = 'TV';
       setupWatchEpisodesPanel(media, s, ep, true, reqId);
     } else {
       if (el.watchSeriesContainer) el.watchSeriesContainer.classList.add('hidden');
       if (el.watchMovieRecsContainer) el.watchMovieRecsContainer.classList.remove('hidden');
       if (el.watchRightColTitle) el.watchRightColTitle.textContent = 'Recommended Titles';
       if (el.watchRightColSub) el.watchRightColSub.textContent = 'More movies you might like';
-      if (el.watchRightColIcon) el.watchRightColIcon.textContent = '🎬';
+      if (el.watchRightColIcon) el.watchRightColIcon.textContent = 'HD';
       renderWatchMovieRecommendations(media);
       if (!hasMatchingDetails) {
         setupWatchEpisodesPanel(media, s, ep, false, reqId);
@@ -6942,7 +7290,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (directStreams.length > 0) {
       const heading = document.createElement('div');
       heading.className = 'download-section-heading';
-      heading.textContent = '🚀 Direct High-Speed Download Streams';
+      heading.textContent = 'Direct High-Speed Download Streams';
       el.downloadStreamsList.appendChild(heading);
 
       directStreams.forEach((stream) => {
@@ -6961,24 +7309,24 @@ const DEFAULT_SHOWCASE_CATALOG = {
         card.innerHTML = `
           <div class="download-quality-info">
             <div class="download-quality-name">
-              <span>${isUhd ? '⚡' : isFhd ? '🎬' : '📱'} ${qual} ${isUhd ? 'Ultra HD' : isFhd ? 'Full HD' : 'HD'}</span>
+              <span>${qual} ${isUhd ? 'Ultra HD' : isFhd ? 'Full HD' : 'HD'}</span>
               ${isUhd ? '<span class="download-badge-uhd">4K UHD</span>' : ''}
             </div>
             <div class="download-quality-meta">${stream.server}${codecStr}${sizeStr} • Direct CDN MP4</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button type="button" class="download-action-btn btn-copy" title="Copy Direct Stream Link for IDM/ADM/VLC">
-              📋 Copy Link
+              Copy Link
             </button>
             <a href="${directFileUrl}" download="${streamFile}" target="_blank" class="download-action-btn">
-              ⬇ Download
+              Download
             </a>
           </div>
         `;
 
         card.querySelector('.btn-copy').addEventListener('click', () => {
           copyTextToClipboard(directFileUrl);
-          showToast('📋 Direct MP4 Stream URL copied! Paste into IDM, 1DM, ADM or VLC for max speed.');
+          showToast('Direct MP4 Stream URL copied. Paste into IDM, 1DM, ADM or VLC.');
         });
 
         el.downloadStreamsList.appendChild(card);
@@ -7002,13 +7350,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
     const cloudHeading = document.createElement('div');
     cloudHeading.className = 'download-section-heading';
     cloudHeading.style.marginTop = '10px';
-    cloudHeading.textContent = '⚡ 4K & 8K Ultra HD Cloud Multi-Mirror Downloader';
+    cloudHeading.textContent = '4K & 8K Ultra HD Cloud Multi-Mirror Downloader';
     el.downloadStreamsList.appendChild(cloudHeading);
 
     const cloudOptions = [
-      { name: '4K Ultra HD Cloud Stream (2160p HDR)', badge: '4K UHD', server: 'VidLink Cloud 4K (Ultra Fast)', icon: '⚡' },
-      { name: '1080p Cinema Full HD Stream', badge: '1080P', server: 'SmashyStream Cinema HD', icon: '🎬' },
-      { name: '720p Fast Mobile Download', badge: '720P', server: 'MultiEmbed Cloud Mirror', icon: '📱' },
+      { name: '4K Ultra HD Cloud Stream (2160p HDR)', badge: '4K UHD', server: 'VidLink Cloud 4K (Ultra Fast)', icon: '' },
+      { name: '1080p Cinema Full HD Stream', badge: '1080P', server: 'SmashyStream Cinema HD', icon: '' },
+      { name: '720p Fast Mobile Download', badge: '720P', server: 'MultiEmbed Cloud Mirror', icon: '' },
     ];
 
     cloudOptions.forEach((opt, idx) => {
@@ -7019,7 +7367,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       card.innerHTML = `
         <div class="download-quality-info">
           <div class="download-quality-name">
-            <span>${opt.icon} ${opt.name}</span>
+            <span>${opt.name}</span>
             <span class="badge" style="background:rgba(255,255,255,0.1);font-size:10px;">${opt.badge}</span>
           </div>
           <div class="download-quality-meta">${opt.server} • Multi-Language Audio Dubs & Subtitles</div>
@@ -7038,7 +7386,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       el.copyDirectStreamUrlBtn.onclick = () => {
         const url = bestStreamUrl || (state.embedUrls && state.embedUrls[0] ? state.embedUrls[0].url : window.location.href);
         copyTextToClipboard(url);
-        showToast('📋 4K Link copied! Paste into IDM, ADM or VLC.');
+        showToast('4K stream link copied. Paste into IDM, ADM or VLC.');
       };
     }
 
@@ -7267,11 +7615,11 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
         pill.innerHTML = `
           <div class="server-pill-left">
-            ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span style="font-size:13px;opacity:0.8;">⚡</span>'}
+            ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span style="font-size:11px;font-weight:700;opacity:0.75;">HD</span>'}
             <span class="server-pill-name">${displayName}</span>
           </div>
           <div class="server-pill-badges">
-            <span class="server-pill-ping">🟢 ${ping}</span>
+            <span class="server-pill-ping"><span class="live-dot-pulse" style="width:6px;height:6px;display:inline-block;margin-right:4px;"></span>${ping}</span>
             <span class="server-pill-tag">${tag}</span>
           </div>
         `;
@@ -7304,11 +7652,11 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
           pill.innerHTML = `
             <div class="server-pill-left">
-              ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span style="font-size:13px;opacity:0.8;">📡</span>'}
+              ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span style="font-size:11px;font-weight:700;opacity:0.75;">CDN</span>'}
               <span class="server-pill-name">${displayName}</span>
             </div>
             <div class="server-pill-badges">
-              <span class="server-pill-ping">🟢 18ms</span>
+              <span class="server-pill-ping"><span class="live-dot-pulse" style="width:6px;height:6px;display:inline-block;margin-right:4px;"></span>18ms</span>
               <span class="server-pill-tag">${stream.quality || 'Auto'}</span>
             </div>
           `;
@@ -7332,7 +7680,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       }
 
       if (el.serversStatusBadge) {
-        el.serversStatusBadge.textContent = `🟢 ${totalMirrors} Fast Mirrors`;
+        el.serversStatusBadge.textContent = `${totalMirrors} Fast Mirrors`;
       }
     }
 
@@ -7350,7 +7698,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       streams.forEach((stream, idx) => {
         const btn = document.createElement('button');
         btn.className = `menu-item ${idx === state.currentStreamIndex && !state.isEmbedMode ? 'active' : ''}`;
-        btn.textContent = `⚡ ${stream.server || 'Direct CDN'} (${stream.quality})`;
+        btn.textContent = `${stream.server || 'Direct CDN'} (${stream.quality})`;
         btn.addEventListener('click', () => {
           state.currentStreamIndex = idx;
           state.isEmbedMode = false;
@@ -7385,7 +7733,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
         const btn = document.createElement('button');
         const isActive = state.isEmbedMode && el.embedPlayerIframe && el.embedPlayerIframe.src === emb.url;
         btn.className = `menu-item ${isActive ? 'active' : ''}`;
-        btn.textContent = `🌐 ${emb.name}`;
+        btn.textContent = `${emb.name}`;
         btn.addEventListener('click', () => {
           state.userLockedEmbedServer = true;
           playEmbedUrl(emb.url, emb.name);
@@ -7804,9 +8152,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
     viu: { name: 'Viu Asian Dramas', badge: 'VIU', color: '#f59e0b', desc: 'The leading platform for Asian entertainment: Korean dramas, Japanese anime, Hong Kong action, and Thai romance.' },
     vivamax: { name: 'Vivamax Filipino', badge: 'VIVAMAX', color: '#f97316', desc: 'Philippines premier streaming platform featuring Filipino cinema, exclusive romance, drama, and thrillers.' },
     hoichoi: { name: 'Hoichoi Bengali', badge: 'HOICHOI', color: '#ef4444', desc: 'The premier platform for Bengali digital entertainment: original thriller series, detective hits, and films.' },
-    bangladeshi: { name: 'Bangladeshi Movies & Web Series', badge: '🇧🇩 CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Dhallywood blockbusters, Chorki originals, and Bangla web series (Toofan, Hawa, Surongo, Mohanagar, Karagar, Taqdeer).' },
-    bd_series: { name: 'Bangladeshi Web Series & Chorki', badge: '🇧🇩 BD SERIES', color: '#10b981', desc: 'Stream acclaimed Bangladeshi web series & Chorki/Hoichoi BD originals including Mohanagar, Karagar, Taqdeer, Kaiser, Syndicate, and Bachelor Point.' },
-    chorki: { name: 'Bangladeshi Movies & Web Series', badge: '🇧🇩 CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Chorki originals, Dhallywood hits, and Bangla web series streaming in HD.' },
+    bangladeshi: { name: 'Bangladeshi Movies & Web Series', badge: 'CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Dhallywood blockbusters, Chorki originals, and Bangla web series (Toofan, Hawa, Surongo, Mohanagar, Karagar, Taqdeer).' },
+    bd_series: { name: 'Bangladeshi Web Series & Chorki', badge: 'BD SERIES', color: '#10b981', desc: 'Stream acclaimed Bangladeshi web series & Chorki/Hoichoi BD originals including Mohanagar, Karagar, Taqdeer, Kaiser, Syndicate, and Bachelor Point.' },
+    chorki: { name: 'Bangladeshi Movies & Web Series', badge: 'CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Chorki originals, Dhallywood hits, and Bangla web series streaming in HD.' },
     ullu: { name: 'ULLU Web Series', badge: 'ULLU', color: '#ec4899', desc: 'Browse 150+ ULLU original Indian web series, dramas, and anthology seasons streaming in HD.' },
     marvel: { name: 'Marvel Cinematic Universe', badge: 'MARVEL', color: '#ed1d24', desc: 'All MCU superhero films, Disney+ Phase 4-5 series, and Marvel multiverse releases.' },
     dc: { name: 'DC Studios Universe', badge: 'DC STUDIOS', color: '#0476f2', desc: 'DC universe superheroes: Batman, Superman, Justice League, and animated blockbusters.' },
@@ -7827,7 +8175,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     tamil_telugu: { name: 'South Indian Cinema (Tamil & Telugu)', badge: 'SOUTH CINEMA', color: '#f97316', desc: 'Blockbusters from Tollywood & Kollywood: RRR, Baahubali, Pushpa, KGF, Kantara, and Kalki 2898 AD.' },
     tamil: { name: 'Tamil Cinema (Kollywood)', badge: 'TAMIL CINEMA', color: '#f97316', desc: 'Top Tamil blockbusters and movies: Leo, Jailer, Vikram, Master, and Ponniyin Selvan.' },
     telugu: { name: 'Telugu Cinema (Tollywood)', badge: 'TELUGU CINEMA', color: '#f97316', desc: 'Top Telugu blockbusters: RRR, Baahubali, Pushpa, Salaar, Devara, and Kalki 2898 AD.' },
-    bengali: { name: 'Bangladeshi & Bengali Cinema (বাংলা)', badge: '🇧🇩 বাংলা / CHORKI / BD', color: '#10b981', desc: 'Complete catalog of Bangladeshi movies (Toofan, Hawa, Surongo, Priyotoma), Chorki web series (Mohanagar, Karagar, Taqdeer), Hoichoi & Tollywood hits.' },
+    bengali: { name: 'Bangladeshi & Bengali Cinema (বাংলা)', badge: 'বাংলা / CHORKI / BD', color: '#10b981', desc: 'Complete catalog of Bangladeshi movies (Toofan, Hawa, Surongo, Priyotoma), Chorki web series (Mohanagar, Karagar, Taqdeer), Hoichoi & Tollywood hits.' },
     german: { name: 'German Cinema (Deutsch)', badge: 'DEUTSCH / CINEMA', color: '#6366f1', desc: 'Acclaimed German sci-fi and drama: Dark, 1899, All Quiet on the Western Front, and Babylon Berlin.' },
     italian: { name: 'Italian Cinema (Italiano)', badge: 'ITALIANO / CINEMA', color: '#14b8a6', desc: 'Cinematic classics and gritty series: Cinema Paradiso, Life is Beautiful, Suburra, and Gomorrah.' },
     arabic: { name: 'Arabic Cinema & Dramas (العربية)', badge: 'العربية / CINEMA', color: '#84cc16', desc: 'Middle Eastern and North African hits: AlRawabi School for Girls, Fauda, Capernaum, and historical epics.' },
@@ -7987,24 +8335,8 @@ const DEFAULT_SHOWCASE_CATALOG = {
   // ==========================================================================
   // LIVE SPORTS STREAMING LOGIC
   // ==========================================================================
-  function getSportEmoji(sport) {
-    if (!sport) return '🏆';
-    const s = sport.toLowerCase();
-    if (s.includes('soccer') || s.includes('football')) return '⚽';
-    if (s.includes('nba') || s.includes('basketball')) return '🏀';
-    if (s.includes('nfl') || s.includes('american football')) return '🏈';
-    if (s.includes('motorsport') || s.includes('f1') || s.includes('formula')) return '🏎️';
-    if (s.includes('combat') || s.includes('ufc') || s.includes('mma') || s.includes('boxing') || s.includes('wwe')) return '🥊';
-    if (s.includes('cricket')) return '🏏';
-    if (s.includes('tennis')) return '🎾';
-    if (s.includes('golf')) return '⛳';
-    if (s.includes('hockey') || s.includes('nhl')) return '🏒';
-    if (s.includes('baseball') || s.includes('mlb')) return '⚾';
-    if (s.includes('darts')) return '🎯';
-    if (s.includes('rugby')) return '🏉';
-    if (s.includes('cycling')) return '🚴';
-    if (s.includes('volleyball')) return '🏐';
-    return '🏆';
+  function getSportEmoji() {
+    return '';
   }
 
   function openSportsView() {
@@ -8089,13 +8421,12 @@ const DEFAULT_SHOWCASE_CATALOG = {
       const isFootball = /premier|football/i.test(ch.name);
       const isF1 = /f1/i.test(ch.name);
       const sportName = isCricket ? 'Cricket' : isFootball ? 'Football' : isF1 ? 'Formula 1' : 'Live Sports';
-      const emoji = isCricket ? '🏏' : isFootball ? '⚽' : isF1 ? '🏎️' : '📺';
 
       const card = document.createElement('div');
       card.className = 'sports-spotlight-card featured-network-spotlight';
       card.innerHTML = `
         <div class="spotlight-card-top">
-          <span class="spotlight-sport-tag">${emoji} ${sportName}</span>
+          <span class="spotlight-sport-tag">${sportName}</span>
           <span class="spotlight-live-badge"><span class="live-dot-pulse"></span> LIVE NOW</span>
         </div>
         <div class="spotlight-tournament">${isCricket ? 'International Cricket HD' : isFootball ? 'Premier League / European Football' : 'Formula 1 World Championship'}</div>
@@ -8108,7 +8439,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       `;
 
       card.addEventListener('click', () => {
-        openSportsPlayer(ch.name, `🔴 24/7 Live Broadcast • ${sportName}`, [{ name: ch.name, url: ch.url }], 0);
+        openSportsPlayer(ch.name, `LIVE • 24/7 Broadcast • ${sportName}`, [{ name: ch.name, url: ch.url }], 0);
       });
 
       el.sportsSpotlightCarousel.appendChild(card);
@@ -8121,11 +8452,10 @@ const DEFAULT_SHOWCASE_CATALOG = {
     spotlightMatches.forEach((match) => {
       const card = document.createElement('div');
       card.className = 'sports-spotlight-card';
-      const emoji = getSportEmoji(match.sport);
       const isLive = match.has_stream || match.status === 'LIVE';
       const statusBadge = isLive
         ? `<span class="spotlight-live-badge"><span class="live-dot-pulse"></span> LIVE NOW</span>`
-        : `<span class="spotlight-upcoming-badge">⏳ ${match.time || 'Today'}</span>`;
+        : `<span class="spotlight-upcoming-badge">${match.time || 'Today'}</span>`;
 
       const homeLogo = match.home_logo || 'https://cdnlivetv.tv/api/v1/team/logo.png';
       const awayLogo = match.away_logo || 'https://cdnlivetv.tv/api/v1/team/logo.png';
@@ -8133,7 +8463,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
       card.innerHTML = `
         <div class="spotlight-card-top">
-          <span class="spotlight-sport-tag">${emoji} ${match.sport || 'Sports'}</span>
+          <span class="spotlight-sport-tag">${match.sport || 'Sports'}</span>
           ${statusBadge}
         </div>
         <div class="spotlight-tournament">${match.tournament || match.country || 'Live Match'}</div>
@@ -8163,7 +8493,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
       card.addEventListener('click', () => {
         if (match.channels && match.channels.length > 0) {
-          openSportsPlayer(match.event, `🔴 LIVE • ${match.tournament || match.sport}`, match.channels, 0);
+          openSportsPlayer(match.event, `LIVE • ${match.tournament || match.sport}`, match.channels, 0);
         } else if (state.sportsChannels && state.sportsChannels.length > 0) {
           const ch = state.sportsChannels[0];
           openSportsPlayer(ch.name, `24/7 Live Broadcast • ${match.event}`, [{ name: ch.name, url: ch.url }], 0);
@@ -8201,41 +8531,41 @@ const DEFAULT_SHOWCASE_CATALOG = {
           <div class="cricket-channel-action-card" data-channel="Sky Sports Cricket FHD UK">
             <div class="c-card-top">
               <span class="c-card-badge">LIVE 24/7</span>
-              <span class="c-card-sport">🏏 ICC & International</span>
+              <span class="c-card-sport">ICC &amp; International</span>
             </div>
             <div class="c-card-title">Sky Sports Cricket HD</div>
-            <div class="c-card-sub">International Tests, T20s, The Ashes, County Cricket & Series</div>
-            <button class="c-card-watch-btn">🔴 Stream Sky Cricket ›</button>
+            <div class="c-card-sub">International Tests, T20s, The Ashes, County Cricket &amp; Series</div>
+            <button class="c-card-watch-btn">Stream Sky Cricket ›</button>
           </div>
 
           <div class="cricket-channel-action-card" data-channel="Willow Cricket HD US">
             <div class="c-card-top">
               <span class="c-card-badge">LIVE 24/7</span>
-              <span class="c-card-sport">🏏 IPL & Global Leagues</span>
+              <span class="c-card-sport">IPL &amp; Global Leagues</span>
             </div>
             <div class="c-card-title">Willow Cricket HD</div>
-            <div class="c-card-sub">Indian Premier League, Asia Cup, Major League Cricket & Tours</div>
-            <button class="c-card-watch-btn">🔴 Stream Willow Cricket ›</button>
+            <div class="c-card-sub">Indian Premier League, Asia Cup, Major League Cricket &amp; Tours</div>
+            <button class="c-card-watch-btn">Stream Willow Cricket ›</button>
           </div>
 
           <div class="cricket-channel-action-card" data-channel="FOX Sports 501 Cricket HD AU">
             <div class="c-card-top">
               <span class="c-card-badge">LIVE 24/7</span>
-              <span class="c-card-sport">🏏 Australia & BBL</span>
+              <span class="c-card-sport">Australia &amp; BBL</span>
             </div>
             <div class="c-card-title">Fox Cricket 501 HD</div>
-            <div class="c-card-sub">Big Bash League (BBL), Australia Home Internationals & Shield</div>
-            <button class="c-card-watch-btn">🔴 Stream Fox Cricket ›</button>
+            <div class="c-card-sub">Big Bash League (BBL), Australia Home Internationals &amp; Shield</div>
+            <button class="c-card-watch-btn">Stream Fox Cricket ›</button>
           </div>
 
           <div class="cricket-channel-action-card" data-channel="ASTRO CRICKET HD">
             <div class="c-card-top">
               <span class="c-card-badge">LIVE 24/7</span>
-              <span class="c-card-sport">🏏 World Cricket</span>
+              <span class="c-card-sport">World Cricket</span>
             </div>
             <div class="c-card-title">Astro Cricket HD</div>
-            <div class="c-card-sub">Global T20 tournaments, ICC Trophy qualifiers & bilateral cups</div>
-            <button class="c-card-watch-btn">🔴 Stream Astro Cricket ›</button>
+            <div class="c-card-sub">Global T20 tournaments, ICC Trophy qualifiers &amp; bilateral cups</div>
+            <button class="c-card-watch-btn">Stream Astro Cricket ›</button>
           </div>
         </div>
       `;
@@ -8244,7 +8574,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
         card.addEventListener('click', () => {
           const chName = card.dataset.channel;
           const found = cricketChannels.find((c) => c.name === chName) || { name: chName, url: `/api/sports-stream?name=${encodeURIComponent(chName)}` };
-          openSportsPlayer(found.name, '🔴 LIVE 24/7 Cricket Network', [found], 0);
+          openSportsPlayer(found.name, 'LIVE 24/7 Cricket Network', [found], 0);
         });
       });
 
@@ -8312,8 +8642,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (filtered.length === 0) {
       el.sportsMatchesGrid.innerHTML = `
         <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
-          <div style="font-size: 32px; margin-bottom: 12px;">🏟️</div>
-          <div style="font-size: 16px; font-weight: 600; color: #fff;">No fixtures matching your filter</div>
+          <div style="font-size: 16px; font-weight: 600; color: #fff; margin-top: 8px;">No fixtures matching your filter</div>
           <div style="font-size: 13px; margin-top: 6px;">Try switching to "All Sports" or tuning into 24/7 TV channels below.</div>
         </div>
       `;
@@ -8341,11 +8670,11 @@ const DEFAULT_SHOWCASE_CATALOG = {
         <div class="match-card-header">
           <div class="match-tournament-info">
             ${flagHtml}
-            <span class="match-sport-badge">${emoji} ${m.sport || 'Sport'}</span>
+            <span class="match-sport-badge">${m.sport || 'Sport'}</span>
             <span class="match-tournament-name" title="${m.tournament || m.country}">${m.tournament || m.country || ''}</span>
           </div>
           <span class="match-status-badge ${isLive ? 'status-live' : 'status-upcoming'}">
-            ${isLive ? '<span class="live-dot-pulse"></span> LIVE' : `⏳ ${m.time || 'Upcoming'}`}
+            ${isLive ? '<span class="live-dot-pulse"></span> LIVE' : `${m.time || 'Upcoming'}`}
           </span>
         </div>
 
@@ -8383,7 +8712,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
               serverCount > 0
                 ? m.channels
                     .slice(0, 3)
-                    .map((ch, idx) => `<button class="server-stream-btn" data-sidx="${idx}">⚡ Server ${idx + 1}</button>`)
+                    .map((ch, idx) => `<button class="server-stream-btn" data-sidx="${idx}">Server ${idx + 1}</button>`)
                     .join('')
                 : `<span style="font-size:11px;color:var(--text-muted);">Broadcast feed ready</span>`
             }
@@ -8401,7 +8730,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
           e.stopPropagation();
           const sidx = parseInt(btn.dataset.sidx || '0', 10);
           if (m.channels && m.channels[sidx]) {
-            openSportsPlayer(m.event, `🔴 LIVE • ${m.tournament || m.sport}`, m.channels, sidx);
+            openSportsPlayer(m.event, `LIVE • ${m.tournament || m.sport}`, m.channels, sidx);
           }
         });
       });
@@ -8409,7 +8738,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       // Click on Card or Watch button
       card.addEventListener('click', () => {
         if (m.channels && m.channels.length > 0) {
-          openSportsPlayer(m.event, `🔴 LIVE • ${m.tournament || m.sport}`, m.channels, 0);
+          openSportsPlayer(m.event, `LIVE • ${m.tournament || m.sport}`, m.channels, 0);
         } else if (state.sportsChannels && state.sportsChannels.length > 0) {
           const ch = state.sportsChannels[0];
           openSportsPlayer(ch.name, `24/7 Live Sports Broadcast • ${m.event}`, [{ name: ch.name, url: ch.url }], 0);
@@ -8464,13 +8793,11 @@ const DEFAULT_SHOWCASE_CATALOG = {
     list.forEach((ch) => {
       const card = document.createElement('div');
       card.className = 'sports-channel-card';
-      const isCricket = /cricket|willow/i.test(ch.name);
-      const isFoot = /football|soccer|premier|bundesliga/i.test(ch.name);
-      const icon = isCricket ? '🏏' : isFoot ? '⚽' : '📺';
+      const label = isCricket ? 'CRIC' : isFoot ? 'FOOT' : 'TV';
 
       card.innerHTML = `
         <div class="channel-info-left">
-          <div class="channel-icon-badge">${icon}</div>
+          <div class="channel-icon-badge">${label}</div>
           <div style="min-width:0;">
             <div class="channel-title-text" title="${ch.name}">${ch.name}</div>
             <div class="channel-status-sub">
@@ -8566,7 +8893,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       enrichedChannels.forEach((c, idx) => {
         const btn = document.createElement('button');
         btn.className = `menu-item ${idx === initialIndex ? 'active' : ''}`;
-        btn.innerHTML = `🔴 <span>${c.name || 'Server ' + (idx + 1)}</span>`;
+        btn.innerHTML = `<span class="live-dot-pulse" style="width:6px;height:6px;display:inline-block;margin-right:6px;"></span><span>${c.name || 'Server ' + (idx + 1)}</span>`;
         btn.addEventListener('click', () => {
           openSportsPlayer(title, subtitle, enrichedChannels, idx);
           el.serverMenu.classList.add('hidden');
@@ -9057,7 +9384,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
             name: channelName,
             url: `/api/sports-stream?name=${encodeURIComponent(channelName)}`
           };
-          openSportsPlayer(found.name, `🔴 24/7 Live Broadcast • ${sportName}`, [found], 0);
+          openSportsPlayer(found.name, `LIVE • 24/7 Broadcast • ${sportName}`, [found], 0);
         }
       });
     }
@@ -9703,7 +10030,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
           setVolumeBoost(boost, true);
           el.volumeSlider.value = Math.min(2.0, boost);
           updateVolumeIcons();
-          showToast(`Volume Boost: ${Math.round(boost * 100)}% ⚡`);
+          showToast(`Volume Boost: ${Math.round(boost * 100)}%`);
         });
       });
 
@@ -9846,7 +10173,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
         ensureAudioEngine();
         const boost = parseFloat(chip.dataset.boost);
         setVolumeBoost(boost, true);
-        showToast(`Volume Boost: ${Math.round(boost * 100)}% ⚡`);
+        showToast(`Volume Boost: ${Math.round(boost * 100)}%`);
       });
     });
 
@@ -10000,7 +10327,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       try {
         el.videoElement.webkitEnterFullscreen();
         updateFullscreenUI();
-        showToast('⛶ Fullscreen Active');
+        showToast('Fullscreen Active');
         return;
       } catch (err) {
         console.warn('iOS webkitEnterFullscreen note:', err);
@@ -10057,7 +10384,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     }
 
     updateFullscreenUI();
-    showToast(nativeSuccess ? '⛶ Fullscreen Active (Press Esc to exit)' : '⛶ Zoomed to Fullscreen');
+    showToast(nativeSuccess ? 'Fullscreen Active (Press Esc to exit)' : 'Zoomed to Fullscreen');
   }
 
   async function exitFullscreen() {
@@ -10115,7 +10442,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
         const profile = audioProfiles[state.audioProfile || 'cinema'] || audioProfiles.cinema;
         modeHint.innerHTML = `
           <div style="padding:10px 14px;background:rgba(229,9,20,0.1);border:1px solid rgba(229,9,20,0.3);border-radius:8px;font-size:12.5px;color:#fca5a5;line-height:1.5;margin-bottom:14px;">
-            ⚡ <strong>Current Sound Profile:</strong> ${profile.name} • <strong>${boostPercent}% Volume Multiplier</strong>. Tap any preset or drag the slider to change acoustics on any device.
+            <strong>Current Sound Profile:</strong> ${profile.name} • <strong>${boostPercent}% Volume Multiplier</strong>. Tap any preset or drag the slider to change acoustics on any device.
           </div>
         `;
       }
@@ -10140,7 +10467,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
         btn.className = `menu-item preset-item ${idx === 0 ? 'active' : ''}`;
         btn.style.cssText = 'padding:12px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.06);margin-bottom:6px;';
         btn.innerHTML = `
-          <span style="font-weight:600;font-size:14px;">🎧 ${dub.label || dub.language || `Audio Track ${idx + 1}`}</span>
+          <span style="font-weight:600;font-size:14px;">${dub.label || dub.language || `Audio Track ${idx + 1}`}</span>
           <span style="font-size:12px;color:var(--text-muted);">${dub.language ? 'Available' : 'Primary'}</span>
         `;
         btn.addEventListener('click', () => {
@@ -10155,7 +10482,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     } else {
       el.audioDubsListContainer.innerHTML = `
         <div style="padding:14px 16px;background:rgba(255,255,255,0.05);border-radius:8px;font-size:13px;line-height:1.6;color:var(--text-secondary);">
-          <p><strong>⚡ Multi-Language Server:</strong> Server 1 (Ultra 4K) includes built-in multi-language audio dubs and subtitles.</p>
+          <p><strong>Multi-Language Server:</strong> Server 1 (Ultra 4K) includes built-in multi-language audio dubs and subtitles.</p>
           <p style="margin-top:8px;">Click the <strong>Audio / Subtitles (CC)</strong> icon inside the player bottom-right controls to switch between English, Hindi, Spanish, French, and other languages instantly!</p>
         </div>
       `;
@@ -10217,6 +10544,10 @@ const DEFAULT_SHOWCASE_CATALOG = {
         exitFullscreen();
         return;
       }
+      if (el.accountModal && !el.accountModal.classList.contains('hidden')) {
+        closeAccountModal();
+        return;
+      }
       if (el.vipModal && !el.vipModal.classList.contains('hidden')) {
         el.vipModal.classList.add('hidden');
         document.body.style.overflow = 'auto';
@@ -10272,7 +10603,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
         }
         updateVolumeIcons();
         const total = Math.round(video.volume * (state.audioBoost || 1.5) * 100);
-        showToast(`Volume: ${total}% ${total > 100 ? '⚡ (Boosted)' : ''}`);
+        showToast(`Volume: ${total}% ${total > 100 ? '(Boosted)' : ''}`);
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         ensureAudioEngine();

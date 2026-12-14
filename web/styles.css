@@ -1902,10 +1902,17 @@ body {
 .lang-card[data-lang="portuguese"]:hover::before { background: #059669; }
 
 .lang-flag {
-  font-size: 24px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
   line-height: 1;
-  margin-bottom: 4px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  margin-bottom: 6px;
+  text-transform: uppercase;
 }
 
 .lang-name {
@@ -5966,7 +5973,8 @@ kbd {
   justify-content: center;
   color: #00d2ff;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
   flex-shrink: 0;
 }
 
@@ -9335,99 +9343,371 @@ kbd {
 
 
 /* ==========================================================================
-   ORGANIC SEO & AEO KNOWLEDGE HUB / FAQ SECTION
+   GOOGLE ACCOUNT SIGN-IN & 1-MONTH VIP SUBSCRIPTION UI
+   ========================================================================== */
+.account-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.account-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
+}
+
+.account-nav-btn.signed-in {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.account-nav-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.account-modal-card {
+  background: linear-gradient(180deg, #0f172a 0%, #060a14 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  max-width: 480px;
+  width: 100%;
+  padding: 28px 26px;
+  position: relative;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
+}
+
+.account-profile-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+
+.account-profile-avatar-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(16, 185, 129, 0.6);
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.account-sub-card {
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.1), rgba(15, 23, 42, 0.8));
+  border: 1px solid rgba(234, 179, 8, 0.28);
+  margin-bottom: 18px;
+}
+
+.account-sub-card.is-free {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.account-sub-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.account-sub-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #eab308, #22c55e);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.google-signin-box {
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.google-btn-host {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0 8px;
+  min-height: 44px;
+}
+
+/* ==========================================================================
+   LUXURY STREAMING KNOWLEDGE BASE / INTERACTIVE FAQ ACCORDION
    ========================================================================== */
 .seo-content-hub {
-  padding: 56px 24px 36px;
-  background: linear-gradient(180deg, transparent 0%, rgba(6, 10, 20, 0.95) 40%, #060a14 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  margin-top: 48px;
+  position: relative;
+  padding: 72px 24px 52px;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(229, 9, 20, 0.09) 0%, rgba(16, 185, 129, 0.04) 45%, #060a14 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin-top: 56px;
 }
 
 .seo-hub-container {
-  max-width: 1200px;
+  max-width: 1220px;
   margin: 0 auto;
 }
 
 .seo-hub-header {
   text-align: center;
-  max-width: 780px;
-  margin: 0 auto 36px;
+  max-width: 760px;
+  margin: 0 auto 44px;
 }
 
 .seo-hub-pill {
-  display: inline-block;
-  padding: 4px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 16px;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--red);
+  color: #f87171;
   background: rgba(229, 9, 20, 0.12);
   border: 1px solid rgba(229, 9, 20, 0.35);
   border-radius: 9999px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.seo-hub-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e50914;
+  box-shadow: 0 0 8px #e50914;
 }
 
 .seo-hub-title {
-  font-size: clamp(22px, 3vw, 32px);
+  font-family: var(--font-title);
+  font-size: clamp(24px, 3.2vw, 36px);
   font-weight: 900;
-  color: #fff;
-  line-height: 1.25;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.2;
   margin-bottom: 12px;
 }
 
 .seo-hub-subtitle {
-  font-size: clamp(13px, 1.3vw, 15px);
+  font-size: clamp(13.5px, 1.3vw, 15.5px);
   color: #94a3b8;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .seo-faq-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
 }
 
 .seo-faq-card {
-  background: rgba(14, 23, 42, 0.6);
+  background: linear-gradient(145deg, rgba(17, 25, 45, 0.78) 0%, rgba(10, 14, 26, 0.92) 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 22px 24px;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  border-radius: 16px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  overflow: hidden;
 }
 
 .seo-faq-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(229, 9, 20, 0.4);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(229, 9, 20, 0.15);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.seo-faq-card[open] {
+  border-color: rgba(229, 9, 20, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 24px rgba(229, 9, 20, 0.12);
 }
 
 .seo-faq-q {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 22px;
   font-size: 15px;
   font-weight: 700;
   color: #f8fafc;
-  margin-bottom: 10px;
   line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+}
+
+.seo-faq-q::-webkit-details-marker {
+  display: none;
+}
+
+.seo-faq-q-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.seo-faq-num {
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f87171;
+  background: rgba(229, 9, 20, 0.14);
+  border: 1px solid rgba(229, 9, 20, 0.28);
+  border-radius: 8px;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+
+.seo-faq-toggle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #cbd5e1;
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.seo-faq-card[open] .seo-faq-toggle {
+  transform: rotate(45deg);
+  background: rgba(229, 9, 20, 0.22);
+  border-color: rgba(229, 9, 20, 0.45);
+  color: #fff;
 }
 
 .seo-faq-a {
+  padding: 0 22px 20px 60px;
   font-size: 13.5px;
   color: #94a3b8;
-  line-height: 1.65;
+  line-height: 1.7;
   margin: 0;
 }
 
-@media (max-width: 640px) {
+.seo-keywords-directory {
+  margin-top: 32px;
+  padding: 24px 26px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.72) 0%, rgba(9, 13, 24, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.seo-dir-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.seo-dir-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #cbd5e1;
+  font-weight: 800;
+  margin: 0;
+}
+
+.seo-dir-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seo-dir-pills .lang-filter-chip {
+  font-size: 12px;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 1440px) and (min-width: 1200px) {
+  .account-nav-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .vip-upgrade-btn {
+    padding: 5px 10px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .seo-faq-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
   .seo-content-hub {
-    padding: 36px 14px 24px;
+    padding: 40px 14px 32px;
     margin-top: 32px;
   }
   .seo-faq-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 12px;
   }
-  .seo-faq-card {
-    padding: 16px 18px;
+  .seo-faq-q {
+    padding: 15px 16px;
+    font-size: 14px;
+  }
+  .seo-faq-a {
+    padding: 0 16px 16px;
+  }
+  .account-nav-btn .account-btn-text {
+    display: none !important;
+  }
+  .account-nav-btn {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .account-nav-btn {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
   }
 }

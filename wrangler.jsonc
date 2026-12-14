@@ -13,6 +13,13 @@
     { "pattern": "moviehub.stream", "custom_domain": true },
     { "pattern": "www.moviehub.stream", "custom_domain": true }
   ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "moviehub-accounts",
+      "database_id": "7cf6c6bf-36b2-4b45-a589-38aefa4245a3f"
+    }
+  ],
   "assets": {
     "directory": "./web",
     "binding": "ASSETS",

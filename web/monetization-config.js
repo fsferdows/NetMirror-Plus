@@ -29,8 +29,12 @@ window.NETMIRROR_MONETIZATION = {
     sol: "So11111111111111111111111111111111111111112 (Solana)"
   },
 
-  // 4. VIP PASSCODES (Users can enter these to unlock VIP ad-free status)
+  // 4. VIP PASSCODES & GOOGLE AUTH (1-Month / 30-Day VIP Subscription when activated)
   vipPasscodes: ["FSFERDOWS", "FARDIN KHAN", "ILOVEUU"],
+  vipDurationDays: 30,
+  // Optional: set your Google Cloud Web OAuth Client ID ("....apps.googleusercontent.com") here
+  // or via Cloudflare Worker secret GOOGLE_CLIENT_ID to enable Google Sign-In.
+  googleClientId: "",
 
   // 5. BANNER ADVERTISING NETWORKS – GOOGLE ADSENSE (ca-pub-4512671475286537)
   // Google AdSense is the only permitted monetization partner.

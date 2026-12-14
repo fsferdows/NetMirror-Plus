@@ -66,7 +66,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261214_v39" />
+  <link rel="stylesheet" href="/styles.css?v=20261214_v40" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <!-- Structured Data: Schema.org JSON-LD (WebSite, Organization, WebApplication, FAQPage, ItemList) -->
   <script type="application/ld+json">
@@ -314,7 +315,7 @@
       min-height: 100vh;
     }
   </style>
-  <script src="/monetization-config.js?v=20261214_v39"></script>
+  <script src="/monetization-config.js?v=20261214_v40"></script>
   <!-- Google AdSense (ca-pub-4512671475286537) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537"
     crossorigin="anonymous"></script>
@@ -382,7 +383,7 @@
                   style="background:#10b981"></span> Top Box Office</button>
               <div class="dropdown-divider"></div>
               <button class="dropdown-item" data-ott="dubbed"><span class="dropdown-dot"
-                  style="background:#8b5cf6"></span> 🎧 All Dubbed Series</button>
+                  style="background:#8b5cf6"></span> All Dubbed Series</button>
             </div>
           </div>
           <div class="nav-dropdown" id="languagesDropdown">
@@ -392,25 +393,25 @@
               </svg>
             </button>
             <div class="dropdown-menu" id="languagesDropdownMenu">
-              <button class="dropdown-item" data-lang="dubbed" style="color:#c4b5fd;font-weight:700;">🎧 Dual Audio &
+              <button class="dropdown-item" data-lang="dubbed" style="color:#c4b5fd;font-weight:700;">Dual Audio &amp;
                 Dubs</button>
               <div class="dropdown-divider"></div>
-              <button class="dropdown-item" data-lang="hindi">🇮🇳 Hindi / हिन्दी</button>
-              <button class="dropdown-item" data-lang="japanese">🇯🇵 Anime / 日本語</button>
-              <button class="dropdown-item" data-lang="korean">🇰🇷 K-Drama / 한국어</button>
-              <button class="dropdown-item" data-lang="english">🇺🇸 English / Hollywood</button>
-              <button class="dropdown-item" data-lang="spanish">🇪🇸 Spanish / Español</button>
-              <button class="dropdown-item" data-lang="french">🇫🇷 French / Français</button>
-              <button class="dropdown-item" data-lang="tamil_telugu">🇮🇳 Tamil & Telugu</button>
-              <button class="dropdown-item" data-lang="bengali">🇧🇩 Bengali / বাংলা</button>
-              <button class="dropdown-item" data-lang="german">🇩🇪 German / Deutsch</button>
-              <button class="dropdown-item" data-lang="italian">🇮🇹 Italian / Italiano</button>
-              <button class="dropdown-item" data-lang="arabic">🇸🇦 Arabic / العربية</button>
-              <button class="dropdown-item" data-lang="turkish">🇹🇷 Turkish / Türkçe</button>
-              <button class="dropdown-item" data-lang="chinese">🇨🇳 Chinese / 中文</button>
-              <button class="dropdown-item" data-lang="russian">🇷🇺 Russian / Русский</button>
-              <button class="dropdown-item" data-lang="tagalog">🇵🇭 Filipino / Tagalog</button>
-              <button class="dropdown-item" data-lang="portuguese">🇵🇹 Portuguese / Português</button>
+              <button class="dropdown-item" data-lang="hindi">Hindi / हिन्दी</button>
+              <button class="dropdown-item" data-lang="japanese">Anime / 日本語</button>
+              <button class="dropdown-item" data-lang="korean">K-Drama / 한국어</button>
+              <button class="dropdown-item" data-lang="english">English / Hollywood</button>
+              <button class="dropdown-item" data-lang="spanish">Spanish / Español</button>
+              <button class="dropdown-item" data-lang="french">French / Français</button>
+              <button class="dropdown-item" data-lang="tamil_telugu">Tamil &amp; Telugu</button>
+              <button class="dropdown-item" data-lang="bengali">Bengali / বাংলা</button>
+              <button class="dropdown-item" data-lang="german">German / Deutsch</button>
+              <button class="dropdown-item" data-lang="italian">Italian / Italiano</button>
+              <button class="dropdown-item" data-lang="arabic">Arabic / العربية</button>
+              <button class="dropdown-item" data-lang="turkish">Turkish / Türkçe</button>
+              <button class="dropdown-item" data-lang="chinese">Chinese / 中文</button>
+              <button class="dropdown-item" data-lang="russian">Russian / Русский</button>
+              <button class="dropdown-item" data-lang="tagalog">Filipino / Tagalog</button>
+              <button class="dropdown-item" data-lang="portuguese">Portuguese / Português</button>
             </div>
           </div>
           <a href="#" class="nav-link" data-nav="mylist">My List</a>
@@ -446,11 +447,20 @@
         </button>
 
         <!-- VIP & Supporter Monetization Pass -->
-        <button class="vip-upgrade-btn" id="vipModalBtn" title="VIP Access & Support">
+        <button class="vip-upgrade-btn" id="vipModalBtn" title="VIP 1-Month Pass & Support">
           <svg viewBox="0 0 24 24" class="vip-crown-icon">
             <path d="M2 4l3 12h14l3-12-6 7-4-11-4 11-6-7zm3 16h14v2H5v-2z" />
           </svg>
           <span class="vip-btn-text">VIP Pass</span>
+        </button>
+
+        <!-- Google Account & Profile Button -->
+        <button class="account-nav-btn" id="accountNavBtn" type="button" title="Sign In with Google Account">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0;">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span class="account-btn-text">Sign In</span>
         </button>
 
         <button class="icon-btn" id="shortcutsBtn" type="button" title="Keyboard Shortcuts (?)">
@@ -475,8 +485,8 @@
   <!-- TMDB API Diagnostics Error Banner (visible only if TMDB endpoint errors or requires attention) -->
   <aside id="tmdbDebugBanner" class="tmdb-debug-banner" style="display: none;" role="alert" aria-live="assertive">
     <div class="tmdb-debug-content">
-      <span class="tmdb-debug-icon">⚠️</span>
-      <span class="tmdb-debug-title">TMDB Diagnostic Notice:</span>
+      <span class="tmdb-debug-icon" style="font-weight:800;">Notice:</span>
+      <span class="tmdb-debug-title">TMDB Diagnostic</span>
       <span id="tmdbDebugMessage" class="tmdb-debug-msg">Using offline high-fidelity fallback catalog.</span>
       <button type="button" id="tmdbDebugDismiss" class="tmdb-debug-dismiss" aria-label="Dismiss">&times;</button>
     </div>
@@ -489,7 +499,7 @@
     <div class="hero-content">
       <div class="hero-meta-badges">
         <span class="badge badge-red" id="heroMediaType">MOVIE</span>
-        <span class="badge badge-gold" id="heroRating">⭐ 8.7</span>
+        <span class="badge badge-gold" id="heroRating">IMDb 8.7</span>
         <span class="badge badge-outline" id="heroYear">2024</span>
         <span class="badge badge-outline">4K UHD</span>
         <span class="badge badge-accent">ATMOS</span>
@@ -665,7 +675,7 @@
       <section class="rail-section language-rail-section" id="languagesSection">
         <div class="rail-header">
           <div>
-            <h2 class="rail-title"><span class="rail-indicator lang-indicator"></span> 🌍 Explore Movies by Language
+            <h2 class="rail-title"><span class="rail-indicator lang-indicator"></span> Explore Movies by Language
             </h2>
             <p class="rail-subtitle">Stream Hollywood, Bollywood, Anime, K-Drama, Spanish, French, Bengali & 16+ global
               languages</p>
@@ -676,98 +686,98 @@
           <button class="rail-nav-btn rail-prev" data-target="languageBrandCards" aria-label="Slide Left">‹</button>
           <div class="language-brand-cards" id="languageBrandCards">
           <div class="lang-card" data-lang="hindi" data-title="Hindi Cinema (Bollywood)" data-color="#eab308">
-            <span class="lang-flag">🇮🇳</span>
+            <span class="lang-flag">IN</span>
             <span class="lang-name">Hindi / हिन्दी</span>
             <span class="lang-desc">Bollywood Blockbusters</span>
             <span class="lang-badge">1,800+ Titles</span>
           </div>
           <div class="lang-card" data-lang="japanese" data-title="Japanese Anime & Cinema" data-color="#ec4899">
-            <span class="lang-flag">🇯🇵</span>
+            <span class="lang-flag">JP</span>
             <span class="lang-name">Anime / 日本語</span>
             <span class="lang-desc">Dubbed & Subbed</span>
             <span class="lang-badge">Top Rated</span>
           </div>
           <div class="lang-card" data-lang="korean" data-title="Korean K-Drama & Cinema" data-color="#f43f5e">
-            <span class="lang-flag">🇰🇷</span>
+            <span class="lang-flag">KR</span>
             <span class="lang-name">K-Drama / 한국어</span>
             <span class="lang-desc">Global Phenomenon</span>
             <span class="lang-badge">Trending</span>
           </div>
           <div class="lang-card" data-lang="english" data-title="Hollywood & Global English" data-color="#06b6d4">
-            <span class="lang-flag">🇺🇸</span>
+            <span class="lang-flag">EN</span>
             <span class="lang-name">English / Hollywood</span>
             <span class="lang-desc">Global Blockbusters</span>
             <span class="lang-badge">2,500+</span>
           </div>
           <div class="lang-card" data-lang="spanish" data-title="Spanish Cinema (Español)" data-color="#f59e0b">
-            <span class="lang-flag">🇪🇸</span>
+            <span class="lang-flag">ES</span>
             <span class="lang-name">Spanish / Español</span>
             <span class="lang-desc">Money Heist, Elite, Narcos</span>
             <span class="lang-badge">Popular</span>
           </div>
           <div class="lang-card" data-lang="french" data-title="French Cinema (Français)" data-color="#3b82f6">
-            <span class="lang-flag">🇫🇷</span>
+            <span class="lang-flag">FR</span>
             <span class="lang-name">French / Français</span>
             <span class="lang-desc">Lupin & French Classics</span>
             <span class="lang-badge">HD</span>
           </div>
           <div class="lang-card" data-lang="tamil_telugu" data-title="South Indian Cinema (Tamil & Telugu)"
             data-color="#f97316">
-            <span class="lang-flag">🇮🇳</span>
+            <span class="lang-flag">TA/TE</span>
             <span class="lang-name">Tamil & Telugu</span>
             <span class="lang-desc">RRR, Pushpa, Kalki</span>
             <span class="lang-badge">Blockbusters</span>
           </div>
           <div class="lang-card" data-lang="bengali" data-title="Bangladeshi &amp; Bengali Cinema (বাংলা)" data-color="#10b981">
-            <span class="lang-flag">🇧🇩</span>
+            <span class="lang-flag">BD</span>
             <span class="lang-name">Bengali / বাংলা</span>
             <span class="lang-desc">Chorki, BD &amp; Hoichoi</span>
             <span class="lang-badge">2,450+</span>
           </div>
           <div class="lang-card" data-lang="german" data-title="German Cinema (Deutsch)" data-color="#6366f1">
-            <span class="lang-flag">🇩🇪</span>
+            <span class="lang-flag">DE</span>
             <span class="lang-name">German / Deutsch</span>
             <span class="lang-desc">Dark, 1899, European</span>
             <span class="lang-badge">Sci-Fi</span>
           </div>
           <div class="lang-card" data-lang="italian" data-title="Italian Cinema (Italiano)" data-color="#14b8a6">
-            <span class="lang-flag">🇮🇹</span>
+            <span class="lang-flag">IT</span>
             <span class="lang-name">Italian / Italiano</span>
             <span class="lang-desc">Classics & Thrillers</span>
             <span class="lang-badge">Cinema</span>
           </div>
           <div class="lang-card" data-lang="arabic" data-title="Arabic Cinema (العربية)" data-color="#84cc16">
-            <span class="lang-flag">🇸🇦</span>
+            <span class="lang-flag">AR</span>
             <span class="lang-name">Arabic / العربية</span>
             <span class="lang-desc">Middle Eastern Hits</span>
             <span class="lang-badge">Dramas</span>
           </div>
           <div class="lang-card" data-lang="turkish" data-title="Turkish Cinema (Türkçe)" data-color="#e11d48">
-            <span class="lang-flag">🇹🇷</span>
+            <span class="lang-flag">TR</span>
             <span class="lang-name">Turkish / Türkçe</span>
             <span class="lang-desc">Ertugrul & Historical</span>
             <span class="lang-badge">Epics</span>
           </div>
           <div class="lang-card" data-lang="chinese" data-title="Chinese Cinema & C-Drama (中文)" data-color="#d97706">
-            <span class="lang-flag">🇨🇳</span>
+            <span class="lang-flag">CN</span>
             <span class="lang-name">Chinese / 中文</span>
             <span class="lang-desc">C-Drama & Wuxia</span>
             <span class="lang-badge">Series</span>
           </div>
           <div class="lang-card" data-lang="russian" data-title="Russian Cinema (Русский)" data-color="#8b5cf6">
-            <span class="lang-flag">🇷🇺</span>
+            <span class="lang-flag">RU</span>
             <span class="lang-name">Russian / Русский</span>
             <span class="lang-desc">Sci-Fi & Action</span>
             <span class="lang-badge">HD</span>
           </div>
           <div class="lang-card" data-lang="tagalog" data-title="Filipino Cinema (Tagalog)" data-color="#ea580c">
-            <span class="lang-flag">🇵🇭</span>
+            <span class="lang-flag">PH</span>
             <span class="lang-name">Tagalog / Pinoy</span>
             <span class="lang-desc">Vivamax & Pinoy Films</span>
             <span class="lang-badge">Pinoy</span>
           </div>
           <div class="lang-card" data-lang="portuguese" data-title="Portuguese Cinema (Português)" data-color="#059669">
-            <span class="lang-flag">🇵🇹</span>
+            <span class="lang-flag">PT</span>
             <span class="lang-name">Portuguese / Português</span>
             <span class="lang-desc">City of God & Brazilian</span>
             <span class="lang-badge">Dramas</span>
@@ -802,27 +812,27 @@
       <!-- Interactive Category Quick Navigation Strip (Sticky on Home) -->
       <div class="home-category-bar" id="homeCategoryBar">
         <div class="home-category-scroll" id="homeCategoryScroll">
-          <button type="button" class="cat-pill active" data-target="all">🌟 All Categories</button>
-          <button type="button" class="cat-pill" data-target="trendingRailSection">🔥 Trending</button>
-          <button type="button" class="cat-pill" data-target="englishRailSection">🇺🇸 English</button>
-          <button type="button" class="cat-pill" data-target="hindiRailSection">🇮🇳 Hindi</button>
-          <button type="button" class="cat-pill" data-target="kannadaRailSection">🟡 Kannada</button>
-          <button type="button" class="cat-pill" data-target="netflixRailSection">🔴 Netflix</button>
-          <button type="button" class="cat-pill" data-target="primeRailSection">🔵 Prime</button>
-          <button type="button" class="cat-pill" data-target="jiohotstarRailSection">🌀 JioHotstar</button>
-          <button type="button" class="cat-pill" data-target="disneyRailSection">🔷 Disney+</button>
-          <button type="button" class="cat-pill" data-target="bdMoviesRailSection">🇧🇩 BD Movies</button>
-          <button type="button" class="cat-pill" data-target="bdSeriesRailSection">📺 BD Series</button>
-          <button type="button" class="cat-pill" data-target="moviesRailSection">🎬 Movies</button>
-          <button type="button" class="cat-pill" data-target="seriesRailSection">📺 TV Series</button>
-          <button type="button" class="cat-pill" data-target="actionRailSection">💥 Action</button>
-          <button type="button" class="cat-pill" data-target="scifiRailSection">🚀 Sci-Fi</button>
-          <button type="button" class="cat-pill" data-target="horrorRailSection">👻 Horror</button>
-          <button type="button" class="cat-pill" data-target="animeRailSection">🎌 Anime</button>
-          <button type="button" class="cat-pill" data-target="kdramaRailSection">🇰🇷 K-Drama</button>
-          <button type="button" class="cat-pill" data-target="comedyRailSection">😂 Comedy</button>
-          <button type="button" class="cat-pill" data-target="topRatedRailSection">🏆 Top Rated</button>
-          <button type="button" class="cat-pill" data-target="sportsSpotlightSection">⚽ Sports</button>
+          <button type="button" class="cat-pill active" data-target="all">All Categories</button>
+          <button type="button" class="cat-pill" data-target="trendingRailSection">Trending</button>
+          <button type="button" class="cat-pill" data-target="englishRailSection">English</button>
+          <button type="button" class="cat-pill" data-target="hindiRailSection">Hindi</button>
+          <button type="button" class="cat-pill" data-target="kannadaRailSection">Kannada</button>
+          <button type="button" class="cat-pill" data-target="netflixRailSection">Netflix</button>
+          <button type="button" class="cat-pill" data-target="primeRailSection">Prime</button>
+          <button type="button" class="cat-pill" data-target="jiohotstarRailSection">JioHotstar</button>
+          <button type="button" class="cat-pill" data-target="disneyRailSection">Disney+</button>
+          <button type="button" class="cat-pill" data-target="bdMoviesRailSection">BD Movies</button>
+          <button type="button" class="cat-pill" data-target="bdSeriesRailSection">BD Series</button>
+          <button type="button" class="cat-pill" data-target="moviesRailSection">Movies</button>
+          <button type="button" class="cat-pill" data-target="seriesRailSection">TV Series</button>
+          <button type="button" class="cat-pill" data-target="actionRailSection">Action</button>
+          <button type="button" class="cat-pill" data-target="scifiRailSection">Sci-Fi</button>
+          <button type="button" class="cat-pill" data-target="horrorRailSection">Horror</button>
+          <button type="button" class="cat-pill" data-target="animeRailSection">Anime</button>
+          <button type="button" class="cat-pill" data-target="kdramaRailSection">K-Drama</button>
+          <button type="button" class="cat-pill" data-target="comedyRailSection">Comedy</button>
+          <button type="button" class="cat-pill" data-target="topRatedRailSection">Top Rated</button>
+          <button type="button" class="cat-pill" data-target="sportsSpotlightSection">Sports</button>
         </div>
       </div>
 
@@ -843,7 +853,7 @@
             <!-- 1. Sky Sports Premier League HD -->
             <div class="sports-spotlight-card featured-network-spotlight" data-sport="Football" data-channel="Sky Sports Premier League HD" data-title="Sky Sports Premier League HD">
               <div class="spotlight-card-top">
-                <span class="spotlight-sport-tag">⚽ Football</span>
+                <span class="spotlight-sport-tag">Football</span>
                 <span class="spotlight-live-badge"><span class="live-dot-pulse"></span> LIVE NOW</span>
               </div>
               <div class="spotlight-tournament">Premier League / European Football</div>
@@ -858,7 +868,7 @@
             <!-- 2. Willow Cricket HD -->
             <div class="sports-spotlight-card featured-network-spotlight" data-sport="Cricket" data-channel="Willow Cricket HD US" data-title="Willow Cricket HD">
               <div class="spotlight-card-top">
-                <span class="spotlight-sport-tag">🏏 Cricket</span>
+                <span class="spotlight-sport-tag">Cricket</span>
                 <span class="spotlight-live-badge"><span class="live-dot-pulse"></span> LIVE NOW</span>
               </div>
               <div class="spotlight-tournament">International Cricket HD / IPL</div>
@@ -873,7 +883,7 @@
             <!-- 3. Sky Sports F1 HD -->
             <div class="sports-spotlight-card featured-network-spotlight" data-sport="Formula 1" data-channel="Sky Sports F1 HD UK" data-title="Sky Sports F1 HD">
               <div class="spotlight-card-top">
-                <span class="spotlight-sport-tag">🏎️ Formula 1</span>
+                <span class="spotlight-sport-tag">Formula 1</span>
                 <span class="spotlight-live-badge"><span class="live-dot-pulse"></span> LIVE NOW</span>
               </div>
               <div class="spotlight-tournament">Formula 1 World Championship</div>
@@ -888,7 +898,7 @@
             <!-- 4. TNT Sports 1 HD -->
             <div class="sports-spotlight-card featured-network-spotlight" data-sport="Football" data-channel="TNT Sports 1 FHD UK" data-title="TNT Sports 1 HD">
               <div class="spotlight-card-top">
-                <span class="spotlight-sport-tag">⚽ Football</span>
+                <span class="spotlight-sport-tag">Football</span>
                 <span class="spotlight-live-badge"><span class="live-dot-pulse"></span> LIVE NOW</span>
               </div>
               <div class="spotlight-tournament">UEFA Champions League / Serie A</div>
@@ -903,7 +913,7 @@
             <!-- 5. Sky Sports Cricket HD -->
             <div class="sports-spotlight-card featured-network-spotlight" data-sport="Cricket" data-channel="Sky Sports Cricket FHD UK" data-title="Sky Sports Cricket HD">
               <div class="spotlight-card-top">
-                <span class="spotlight-sport-tag">🏏 Cricket</span>
+                <span class="spotlight-sport-tag">Cricket</span>
                 <span class="spotlight-live-badge"><span class="live-dot-pulse"></span> LIVE NOW</span>
               </div>
               <div class="spotlight-tournament">The Ashes / Test Series / ICC</div>
@@ -918,7 +928,7 @@
             <!-- 6. ESPN Live HD -->
             <div class="sports-spotlight-card featured-network-spotlight" data-sport="NBA" data-channel="ESPN USA HD" data-title="ESPN Live HD">
               <div class="spotlight-card-top">
-                <span class="spotlight-sport-tag">🏀 NBA & NFL</span>
+                <span class="spotlight-sport-tag">NBA &amp; NFL</span>
                 <span class="spotlight-live-badge"><span class="live-dot-pulse"></span> LIVE NOW</span>
               </div>
               <div class="spotlight-tournament">NBA Primetime / NFL GameDay</div>
@@ -2885,39 +2895,39 @@
             <!-- Quick Match Search Pills -->
             <div class="sports-quick-tags" id="sportsQuickTags">
               <span class="quick-tag-label">Popular:</span>
-              <button class="sports-tag-chip" data-search="Real Madrid">🇪🇸 Real Madrid</button>
-              <button class="sports-tag-chip" data-search="Arsenal">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Arsenal</button>
-              <button class="sports-tag-chip" data-search="Manchester City">⚽ Man City</button>
-              <button class="sports-tag-chip" data-search="Barcelona">🇪🇸 Barcelona</button>
-              <button class="sports-tag-chip" data-search="Cricket">🏏 Cricket</button>
-              <button class="sports-tag-chip" data-search="Lakers">🏀 Lakers</button>
-              <button class="sports-tag-chip" data-search="UFC">🥊 UFC</button>
-              <button class="sports-tag-chip" data-search="Formula 1">🏎️ F1</button>
-              <button class="sports-tag-chip" data-search="Sky Sports">📺 Sky Sports</button>
-              <button class="sports-tag-chip" data-search="Willow">🏏 Willow HD</button>
+              <button class="sports-tag-chip" data-search="Real Madrid">Real Madrid</button>
+              <button class="sports-tag-chip" data-search="Arsenal">Arsenal</button>
+              <button class="sports-tag-chip" data-search="Manchester City">Man City</button>
+              <button class="sports-tag-chip" data-search="Barcelona">Barcelona</button>
+              <button class="sports-tag-chip" data-search="Cricket">Cricket</button>
+              <button class="sports-tag-chip" data-search="Lakers">Lakers</button>
+              <button class="sports-tag-chip" data-search="UFC">UFC</button>
+              <button class="sports-tag-chip" data-search="Formula 1">F1</button>
+              <button class="sports-tag-chip" data-search="Sky Sports">Sky Sports</button>
+              <button class="sports-tag-chip" data-search="Willow">Willow HD</button>
             </div>
           </div>
 
           <!-- Sport Category Chips -->
           <div class="sports-categories-bar" id="sportsCategoryFilters">
-            <button class="sports-cat-btn active" data-cat="all">⚡ All Sports</button>
-            <button class="sports-cat-btn" data-cat="Soccer">⚽ Football</button>
-            <button class="sports-cat-btn" data-cat="NBA">🏀 Basketball</button>
-            <button class="sports-cat-btn" data-cat="NFL">🏈 American Football</button>
-            <button class="sports-cat-btn" data-cat="Motorsport">🏎️ F1 & Motorsport</button>
-            <button class="sports-cat-btn" data-cat="combat">🥊 UFC & Boxing</button>
-            <button class="sports-cat-btn" data-cat="Cricket">🏏 Cricket</button>
-            <button class="sports-cat-btn" data-cat="Tennis">🎾 Tennis</button>
-            <button class="sports-cat-btn" data-cat="Golf">⛳ Golf</button>
-            <button class="sports-cat-btn" data-cat="channels">📺 24/7 TV Channels</button>
+            <button class="sports-cat-btn active" data-cat="all">All Sports</button>
+            <button class="sports-cat-btn" data-cat="Soccer">Football</button>
+            <button class="sports-cat-btn" data-cat="NBA">Basketball</button>
+            <button class="sports-cat-btn" data-cat="NFL">American Football</button>
+            <button class="sports-cat-btn" data-cat="Motorsport">F1 &amp; Motorsport</button>
+            <button class="sports-cat-btn" data-cat="combat">UFC &amp; Boxing</button>
+            <button class="sports-cat-btn" data-cat="Cricket">Cricket</button>
+            <button class="sports-cat-btn" data-cat="Tennis">Tennis</button>
+            <button class="sports-cat-btn" data-cat="Golf">Golf</button>
+            <button class="sports-cat-btn" data-cat="channels">24/7 TV Channels</button>
           </div>
 
           <!-- Status Filters -->
           <div class="sports-status-bar">
             <div class="sports-status-tabs" id="sportsStatusTabs">
               <button class="sports-tab active" data-status="all">All Fixtures</button>
-              <button class="sports-tab" data-status="live">🔴 Live Now</button>
-              <button class="sports-tab" data-status="upcoming">⏳ Upcoming / Today</button>
+              <button class="sports-tab" data-status="live">Live Now</button>
+              <button class="sports-tab" data-status="upcoming">Upcoming / Today</button>
             </div>
             <button class="btn btn-secondary btn-sm" id="sportsRefreshBtn">
               <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;">
@@ -2971,29 +2981,29 @@
           <button class="filter-chip active" data-filter="all">All</button>
           <button class="filter-chip" data-filter="movie">Movies</button>
           <button class="filter-chip" data-filter="series">TV Shows</button>
-          <button class="filter-chip filter-chip-dubbed" data-filter="dubbed">🎧 Dubbed Series</button>
+          <button class="filter-chip filter-chip-dubbed" data-filter="dubbed">Dubbed Series</button>
         </div>
       </div>
       <!-- Multi-Language Quick Filter Rail -->
       <div class="grid-language-bar" id="gridLanguageBar">
-        <button class="lang-filter-chip active" data-lang="all">🌐 All Languages</button>
-        <button class="lang-filter-chip" data-lang="dubbed">🎧 Dual Audio / Dubbed</button>
-        <button class="lang-filter-chip" data-lang="hindi">🇮🇳 Hindi</button>
-        <button class="lang-filter-chip" data-lang="japanese">🇯🇵 Anime</button>
-        <button class="lang-filter-chip" data-lang="korean">🇰🇷 Korean</button>
-        <button class="lang-filter-chip" data-lang="english">🇺🇸 English</button>
-        <button class="lang-filter-chip" data-lang="spanish">🇪🇸 Spanish</button>
-        <button class="lang-filter-chip" data-lang="french">🇫🇷 French</button>
-        <button class="lang-filter-chip" data-lang="tamil_telugu">🇮🇳 Tamil & Telugu</button>
-        <button class="lang-filter-chip" data-lang="bengali">🇧🇩 Bengali</button>
-        <button class="lang-filter-chip" data-lang="german">🇩🇪 German</button>
-        <button class="lang-filter-chip" data-lang="italian">🇮🇹 Italian</button>
-        <button class="lang-filter-chip" data-lang="arabic">🇸🇦 Arabic</button>
-        <button class="lang-filter-chip" data-lang="turkish">🇹🇷 Turkish</button>
-        <button class="lang-filter-chip" data-lang="chinese">🇨🇳 Chinese</button>
-        <button class="lang-filter-chip" data-lang="russian">🇷🇺 Russian</button>
-        <button class="lang-filter-chip" data-lang="tagalog">🇵🇭 Tagalog</button>
-        <button class="lang-filter-chip" data-lang="portuguese">🇵🇹 Portuguese</button>
+        <button class="lang-filter-chip active" data-lang="all">All Languages</button>
+        <button class="lang-filter-chip" data-lang="dubbed">Dual Audio / Dubbed</button>
+        <button class="lang-filter-chip" data-lang="hindi">Hindi</button>
+        <button class="lang-filter-chip" data-lang="japanese">Anime</button>
+        <button class="lang-filter-chip" data-lang="korean">Korean</button>
+        <button class="lang-filter-chip" data-lang="english">English</button>
+        <button class="lang-filter-chip" data-lang="spanish">Spanish</button>
+        <button class="lang-filter-chip" data-lang="french">French</button>
+        <button class="lang-filter-chip" data-lang="tamil_telugu">Tamil &amp; Telugu</button>
+        <button class="lang-filter-chip" data-lang="bengali">Bengali</button>
+        <button class="lang-filter-chip" data-lang="german">German</button>
+        <button class="lang-filter-chip" data-lang="italian">Italian</button>
+        <button class="lang-filter-chip" data-lang="arabic">Arabic</button>
+        <button class="lang-filter-chip" data-lang="turkish">Turkish</button>
+        <button class="lang-filter-chip" data-lang="chinese">Chinese</button>
+        <button class="lang-filter-chip" data-lang="russian">Russian</button>
+        <button class="lang-filter-chip" data-lang="tagalog">Tagalog</button>
+        <button class="lang-filter-chip" data-lang="portuguese">Portuguese</button>
       </div>
       <!-- Grid View Google AdSense Banner (Movies, Series, Trending, Search) -->
       <div id="userGridTopAdBanner" class="user-ad-banner" aria-label="Sponsored Advertisement">
@@ -3025,7 +3035,7 @@
           <div class="modal-info">
             <div class="modal-badges">
               <span class="badge badge-red" id="modalMediaType">MOVIE</span>
-              <span class="badge badge-gold" id="modalRating">⭐ 8.5</span>
+              <span class="badge badge-gold" id="modalRating">IMDb 8.5</span>
               <span class="badge badge-outline" id="modalYear">2024</span>
               <span class="badge badge-outline" id="modalDuration">128 min</span>
             </div>
@@ -3094,7 +3104,7 @@
           <!-- High-Converting Streaming Partner / VPN Banner (Hidden by default to prevent ads) -->
           <div class="sponsor-banner-card hidden" id="detailsSponsorBanner">
             <div class="sponsor-card-inner">
-              <div class="sponsor-icon-badge">🛡️</div>
+              <div class="sponsor-icon-badge"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
               <div class="sponsor-text">
                 <div class="sponsor-title-row">
                   <span class="sponsor-title" id="sponsorBannerTitle">Stream in 4K Buffer-Free with High-Speed
@@ -3161,7 +3171,7 @@
           <div class="player-adshield-pill" id="playerAdShieldPill"
             title="AdShield Active: Rogue popups and redirects are blocked">
             <span class="adshield-dot"></span>
-            <span>🛡️ AdShield</span>
+            <span>AdShield</span>
           </div>
 
           <!-- Share Button -->
@@ -3194,10 +3204,10 @@
         <aside class="watch-servers-column" id="watchServersColumn">
           <div class="watch-column-header">
             <div class="watch-column-title-wrap">
-              <span class="watch-col-icon">🖥️</span>
+              <span class="watch-col-icon"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
               <div>
                 <h3 class="watch-col-title">Stream Servers</h3>
-                <span class="watch-col-sub" id="serversStatusBadge">🟢 7 Active Mirrors</span>
+                <span class="watch-col-sub" id="serversStatusBadge">7 Active Mirrors</span>
               </div>
             </div>
           </div>
@@ -3216,13 +3226,13 @@
           <!-- Left Sidebar Footer Actions -->
           <div class="watch-servers-sidebar-footer">
             <button class="watch-sidebar-btn how-to-download-btn" id="howToDownloadBtn" title="How to download movies and series">
-              <span>❓ How To Download</span>
+              <span>How To Download</span>
             </button>
             <button class="watch-sidebar-btn watch-download-side-btn" id="watchDownloadBtnSide" title="4K/HD Download Links">
-              <span>📥 Download (4K/HD)</span>
+              <span>Download (4K/HD)</span>
             </button>
             <div class="watch-sidebar-tip">
-              <span>💡 Buffering or ads? Click another server above to switch stream mirrors.</span>
+              <span>Tip: Buffering or ads? Click another server above to switch stream mirrors.</span>
             </div>
           </div>
         </aside>
@@ -3232,16 +3242,16 @@
           
           <!-- Mobile Segmented Tabs for Handhelds / Smaller Screens (<= 980px) -->
           <div class="watch-mobile-tabs" id="watchMobileTabs">
-            <button type="button" class="watch-mobile-tab active" data-tab="player" id="mobileTabPlayer">🎬 Player</button>
-            <button type="button" class="watch-mobile-tab" data-tab="servers" id="mobileTabServers">🖥️ Servers</button>
-            <button type="button" class="watch-mobile-tab" data-tab="episodes" id="mobileTabEpisodes">📺 Episodes</button>
-            <button type="button" class="watch-mobile-tab" data-tab="info" id="mobileTabInfo">ℹ️ Info</button>
+            <button type="button" class="watch-mobile-tab active" data-tab="player" id="mobileTabPlayer">Player</button>
+            <button type="button" class="watch-mobile-tab" data-tab="servers" id="mobileTabServers">Servers</button>
+            <button type="button" class="watch-mobile-tab" data-tab="episodes" id="mobileTabEpisodes">Episodes</button>
+            <button type="button" class="watch-mobile-tab" data-tab="info" id="mobileTabInfo">Info</button>
           </div>
 
           <!-- Player Quick Action Bar (Directly Above Video Screen) -->
           <div class="watch-player-quick-bar" id="watchPlayerQuickBar">
             <div class="watch-quick-info">
-              <span class="stream-server-active-pill" id="currentStreamIndicator">⚡ Fast Cloud Mirror</span>
+              <span class="stream-server-active-pill" id="currentStreamIndicator">Fast Cloud Mirror</span>
             </div>
             <div class="watch-actions-group">
               <!-- Audio Dubs Switcher -->
@@ -3490,7 +3500,7 @@
                    data-full-width-responsive="true"></ins>
             </div>
             <div class="watch-fallback-helper" id="watchFallbackHelper">
-              <span>💡 Playback issue or server busy? Click another server on the left (<b>Server 1</b>, <b>Server
+              <span>Playback issue or server busy? Click another server on the left (<b>Server 1</b>, <b>Server
                   2</b>, etc.) to switch mirrors.</span>
             </div>
             <div class="watch-footer-actions">
@@ -3519,7 +3529,7 @@
         <aside class="watch-episodes-column" id="watchEpisodesColumn">
           <div class="watch-column-header">
             <div class="watch-column-title-wrap">
-              <span class="watch-col-icon" id="watchRightColIcon">📺</span>
+              <span class="watch-col-icon" id="watchRightColIcon"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span>
               <div>
                 <h3 class="watch-col-title" id="watchRightColTitle">Seasons & Episodes</h3>
                 <span class="watch-col-sub" id="watchRightColSub">Select an episode to stream</span>
@@ -3565,7 +3575,7 @@
           <div class="modal-header"
             style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
             <h3 class="modal-title" style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;">
-              <span>📥 4K & 8K Ultra HD Download Center</span>
+              <span>4K &amp; 8K Ultra HD Download Center</span>
             </h3>
             <button class="modal-close-btn" id="closeDownloadGuideBtn">✕</button>
           </div>
@@ -3595,7 +3605,7 @@
               style="margin-top:4px;padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
               <div
                 style="font-size:12.5px;font-weight:700;color:#fff;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
-                <span>⚡ High-Speed Download Accelerator</span>
+                <span>High-Speed Download Accelerator</span>
                 <span class="badge" style="background:rgba(34,197,94,0.2);color:#22c55e;font-size:10px;">IDM & VLC
                   Compatible</span>
               </div>
@@ -3615,11 +3625,11 @@
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="download-action-btn btn-copy" id="copyDirectStreamUrlBtn">
-                  📋 Copy 4K Stream Link
+                  Copy 4K Stream Link
                 </button>
                 <a href="#" target="_blank" class="download-action-btn" id="directBrowserDownloadBtn"
                   style="background:#22c55e;">
-                  🚀 Instant Direct Download
+                  Instant Direct Download
                 </a>
               </div>
             </div>
@@ -3627,9 +3637,54 @@
 
           <div class="modal-footer"
             style="padding:12px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:11.5px;color:var(--text-muted);">🛡️ 100% Virus-Free • High-Speed CDN Direct
+            <span style="font-size:11.5px;color:var(--text-muted);">100% Virus-Free • High-Speed CDN Direct
               Links</span>
             <button class="btn btn-secondary btn-sm" id="gotItDownloadGuideBtn">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Account Sign-In & Subscription Modal -->
+      <div class="modal-backdrop hidden" id="accountModal">
+        <div class="account-modal-card">
+          <button class="modal-close-btn" id="accountCloseBtn" type="button" aria-label="Close account modal">&times;</button>
+          <h3 style="font-size:20px;font-weight:800;color:#fff;margin:0 0 6px;">Movie Hub Account</h3>
+          <p style="font-size:13px;color:#94a3b8;margin:0 0 18px;">Sign in with your Google Account to manage your profile and sync your 1-month VIP Pass subscription across devices.</p>
+
+          <!-- Signed Out Panel -->
+          <div id="accountSignedOutView" class="google-signin-box">
+            <div style="font-size:14px;font-weight:700;color:#f8fafc;">Continue with Google</div>
+            <p style="font-size:12.5px;color:#94a3b8;margin:6px 0 0;">One-tap sign in to link your account and 1-month VIP privileges.</p>
+            <div id="googleSignInBtnWrap" class="google-btn-host"></div>
+            <div id="googleAuthNotice" class="vip-status-message hidden" style="margin-top:10px;text-align:left;"></div>
+          </div>
+
+          <!-- Signed In Profile Panel -->
+          <div id="accountSignedInView" class="hidden">
+            <div class="account-profile-banner">
+              <div class="account-profile-avatar-lg" id="accountAvatarWrap">U</div>
+              <div style="min-width:0;flex:1;">
+                <div id="accountDisplayName" style="font-size:16px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">User</div>
+                <div id="accountDisplayEmail" style="font-size:12.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                <div style="font-size:11px;color:#10b981;font-weight:700;margin-top:4px;">Verified Google Account</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="accountSignOutBtn">Sign Out</button>
+            </div>
+          </div>
+
+          <!-- 1-Month VIP Subscription Status Card -->
+          <div id="accountSubCard" class="account-sub-card is-free">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:13.5px;font-weight:800;color:#fff;" id="accountPlanTitle">Free Tier</span>
+              <span class="badge badge-outline" id="accountPlanBadge">Standard Access</span>
+            </div>
+            <p style="font-size:12.5px;color:#cbd5e1;margin:6px 0 0;" id="accountPlanDesc">Activate a VIP passcode below to unlock a 1-month (30-day) ad-free 4K VIP subscription.</p>
+            <div class="account-sub-bar hidden" id="accountSubBarWrap">
+              <div class="account-sub-bar-fill" id="accountSubBarFill" style="width:100%;"></div>
+            </div>
+            <div style="margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" id="openVipFromAccountBtn">Activate / Manage 1-Month VIP Pass</button>
+            </div>
           </div>
         </div>
       </div>
@@ -3645,59 +3700,56 @@
                 <path d="M2 4l3 12h14l3-12-6 7-4-11-4 11-6-7zm3 16h14v2H5v-2z" />
               </svg>
             </div>
-            <h2>moviehub.stream VIP Pass — All Facilities Unlocked</h2>
-            <p class="vip-subtitle">All VIP privileges are 100% active on your device! Ultra-fast dedicated 4K streaming, 300% studio sound booster, AdShield protection, and 24/7 live sports broadcasts.</p>
+            <h2>moviehub.stream 1-Month VIP Pass</h2>
+            <p class="vip-subtitle" id="vipModalSubtitle">Activate a VIP passcode for a 1-month (30-day) subscription unlocking Ultra-fast 4K streaming, 300% Studio Sound Booster, ad-free cinema, and priority Live Sports. Sign in with Google to sync your 30-day pass across devices.</p>
           </div>
 
           <!-- VIP Perks Grid -->
           <div class="vip-perks-grid">
             <div class="vip-perk-item">
-              <div class="vip-perk-icon">⚡</div>
+              <div class="vip-perk-icon"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
               <div class="vip-perk-text">
-                <h4>Ultra 4K Direct Speed <span class="vip-unlocked-badge">✓ ACTIVE</span></h4>
+                <h4>Ultra 4K Direct Speed <span class="vip-unlocked-badge">30-DAY VIP</span></h4>
                 <p>Dedicated high-bandwidth stream CDN with zero buffering or wait times.</p>
               </div>
             </div>
             <div class="vip-perk-item">
-              <div class="vip-perk-icon">🛡️</div>
+              <div class="vip-perk-icon"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
               <div class="vip-perk-text">
-                <h4>100% AdShield Protection <span class="vip-unlocked-badge">✓ ACTIVE</span></h4>
-                <p>Clean streaming with third-party popups, video redirects, and rogue ads blocked.</p>
+                <h4>Ad-Free &amp; AdShield <span class="vip-unlocked-badge">30-DAY VIP</span></h4>
+                <p>Clean streaming with banners removed and third-party popups &amp; redirects blocked.</p>
               </div>
             </div>
             <div class="vip-perk-item">
-              <div class="vip-perk-icon">🔊</div>
+              <div class="vip-perk-icon"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div>
               <div class="vip-perk-text">
-                <h4>Studio Sound & 300% Boost <span class="vip-unlocked-badge">✓ ACTIVE</span></h4>
+                <h4>Studio Sound &amp; 300% Boost <span class="vip-unlocked-badge">30-DAY VIP</span></h4>
                 <p>Dialogue clarity voice lift EQ and up to 3x studio audio booster permanently enabled.</p>
               </div>
             </div>
             <div class="vip-perk-item">
-              <div class="vip-perk-icon">🚀</div>
+              <div class="vip-perk-icon"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></div>
               <div class="vip-perk-text">
-                <h4>24/7 Live Sports Broadcasts <span class="vip-unlocked-badge">✓ ACTIVE</span></h4>
-                <p>Full HD live cricket, football, F1, NBA, and worldwide sports TV networks.</p>
+                <h4>24/7 Live Sports &amp; Account Sync <span class="vip-unlocked-badge">30-DAY VIP</span></h4>
+                <p>Full HD cricket, football, F1, NBA, and cloud-synced VIP status on your Google account.</p>
               </div>
             </div>
           </div>
 
           <!-- Ways to Support / Pay -->
           <div class="vip-ways-to-pay">
-            <h4 class="vip-section-title">Support & Unlock VIP Pass</h4>
+            <h4 class="vip-section-title">Support &amp; Get a 1-Month VIP Pass</h4>
             <div class="vip-pay-buttons">
               <a href="https://buymeacoffee.com" target="_blank" rel="noopener noreferrer" class="vip-pay-btn bmac-btn"
                 id="vipBmacLink">
-                <span class="pay-btn-icon">☕</span>
                 <span>Buy Me a Coffee ($5)</span>
               </a>
               <a href="https://ko-fi.com" target="_blank" rel="noopener noreferrer" class="vip-pay-btn kofi-btn"
                 id="vipKofiLink">
-                <span class="pay-btn-icon">❤️</span>
                 <span>Support on Ko-fi</span>
               </a>
               <a href="https://paypal.me" target="_blank" rel="noopener noreferrer" class="vip-pay-btn paypal-btn"
                 id="vipPaypalLink">
-                <span class="pay-btn-icon">🅿️</span>
                 <span>Tip via PayPal</span>
               </a>
             </div>
@@ -3705,7 +3757,7 @@
             <!-- Crypto Tipping Section -->
             <div class="vip-crypto-section">
               <div class="vip-crypto-header">
-                <span>🪙 Instant Crypto Tip (USDT / BTC / ETH / SOL)</span>
+                <span>Instant Crypto Tip (USDT / BTC / ETH / SOL)</span>
               </div>
               <div class="crypto-addresses-list" id="cryptoAddressesList">
                 <div class="crypto-addr-row">
@@ -3728,13 +3780,13 @@
 
             <!-- Enter VIP Passcode / License Key -->
             <div class="vip-license-section">
-              <h4 class="vip-section-title">Already Have a Supporter Passcode?</h4>
-              <p class="vip-license-desc">Enter your supporter passcode to unlock VIP status instantly on this device:
+              <h4 class="vip-section-title">Activate Your 1-Month VIP Passcode</h4>
+              <p class="vip-license-desc">Enter your supporter passcode to unlock a 30-day VIP subscription (automatically linked to your Google Account if signed in):
               </p>
               <div class="vip-code-input-row">
                 <input type="text" id="vipPasscodeInput" class="vip-code-input"
                   placeholder="Enter VIP Passcode (e.g. FSFERDOWS)" />
-                <button class="btn btn-primary" id="activateVipBtn">Activate VIP</button>
+                <button class="btn btn-primary" id="activateVipBtn">Activate 1-Month VIP</button>
               </div>
               <div class="vip-status-message hidden" id="vipStatusMsg"></div>
             </div>
@@ -3776,75 +3828,101 @@
              data-full-width-responsive="true"></ins>
       </div>
 
-      <!-- Comprehensive Organic SEO & AEO Content Hub / FAQ Section -->
+      <!-- Comprehensive Organic SEO & AEO Content Hub / Interactive FAQ Section -->
       <section class="seo-content-hub" id="seoContentHub" aria-labelledby="seoHubHeading">
         <div class="seo-hub-container">
           <div class="seo-hub-header">
             <span class="seo-hub-pill">STREAMING KNOWLEDGE BASE</span>
-            <h2 id="seoHubHeading" class="seo-hub-title">Frequently Asked Questions & Streaming Guide</h2>
-            <p class="seo-hub-subtitle">Everything you need to know about watching worldwide movies, TV series, and live sports in 4K Ultra HD on moviehub.stream.</p>
+            <h2 id="seoHubHeading" class="seo-hub-title">Frequently Asked Questions &amp; Streaming Guide</h2>
+            <p class="seo-hub-subtitle">Everything you need to know about streaming worldwide movies, Bangladeshi cinema &amp; web series, live sports, Google Accounts, and 1-month VIP access on moviehub.stream.</p>
           </div>
 
           <div class="seo-faq-grid">
-            <article class="seo-faq-card">
-              <h3 class="seo-faq-q">🍿 What is NetMirror & Movie Hub (moviehub.stream)?</h3>
-              <p class="seo-faq-a"><strong>Movie Hub</strong> (powered by <strong>NetMirror Plus</strong>) is the world's premier free cinema streaming web platform. It lets visitors stream thousands of trending new movies, TV series, Hollywood blockbusters, Movie BD Bengali cinema, Bollywood hits, South Indian films, Anime, K-Dramas, and 24/7 live sports in 4K Ultra HD with zero third-party redirects or intrusive malware.</p>
-            </article>
+            <details class="seo-faq-card" open>
+              <summary class="seo-faq-q">
+                <span class="seo-faq-q-left"><span class="seo-faq-num">01</span><span>What is NetMirror &amp; Movie Hub (moviehub.stream)?</span></span>
+                <span class="seo-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              </summary>
+              <p class="seo-faq-a"><strong>Movie Hub</strong> (powered by <strong>NetMirror Plus</strong>) is a high-speed cinema streaming platform featuring thousands of movies, series, Hollywood &amp; Bollywood hits, Bangladeshi cinema, Anime, K-Dramas, and 24/7 live sports in 4K Ultra HD with zero third-party popups or redirects.</p>
+            </details>
 
-            <article class="seo-faq-card">
-              <h3 class="seo-faq-q">🇧🇩 Can I watch Movie BD (Bangla Movies & Natok) on Movie Hub?</h3>
-              <p class="seo-faq-a">Yes! Movie Hub has a dedicated catalog for <strong>Movie BD</strong> fans, featuring popular Bengali cinema, Hoichoi web series, Chorki dramas, BDIX-compatible fast streaming mirrors, and Kolkata & Dhallywood blockbusters with crystal-clear audio and subtitles.</p>
-            </article>
+            <details class="seo-faq-card" open>
+              <summary class="seo-faq-q">
+                <span class="seo-faq-q-left"><span class="seo-faq-num">02</span><span>Can I watch Bangladeshi movies, Chorki &amp; Movie BD web series?</span></span>
+                <span class="seo-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              </summary>
+              <p class="seo-faq-a">Yes. Movie Hub includes dedicated <strong>Bangladeshi Movies (Movie BD)</strong> and <strong>Bangladeshi Web Series</strong> collections spanning 2,450+ titles — including <em>Toofan</em>, <em>Hawa</em>, <em>Surongo</em>, <em>Priyotoma</em>, <em>Mohanagar</em>, <em>Karagar</em>, <em>Taqdeer</em>, <em>Kaiser</em>, Chorki originals, and Hoichoi Bengali series.</p>
+            </details>
 
-            <article class="seo-faq-card">
-              <h3 class="seo-faq-q">🔥 Why is Movie Hub rated the best new movies site in 2026?</h3>
-              <p class="seo-faq-a">Movie Hub is recognized as the best <strong>new movies site</strong> because every title features automated 4K/1080p resolution matching, up to 5 redundant CDN servers, multi-language audio dubs, and an in-browser 300% sound booster with dialogue clarity EQ — completely free with zero subscription paywalls.</p>
-            </article>
+            <details class="seo-faq-card">
+              <summary class="seo-faq-q">
+                <span class="seo-faq-q-left"><span class="seo-faq-num">03</span><span>How do Google Account login and the 1-Month VIP Pass work?</span></span>
+                <span class="seo-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              </summary>
+              <p class="seo-faq-a">Click <strong>Sign In</strong> in the navigation bar to link your Google Account. When you activate a VIP Pass code, your <strong>1-month (30-day) VIP subscription</strong> unlocks ad-free 4K playback, 300% Studio Sound Booster, and account-synced privileges across your devices for 30 days.</p>
+            </details>
 
-            <article class="seo-faq-card">
-              <h3 class="seo-faq-q">💳 Is Movie Hub (NetMirror) completely free to watch?</h3>
-              <p class="seo-faq-a">Yes. Movie Hub is 100% free with instant browser streaming. You do not need to register, create an account, or enter payment information. Simply select any movie, TV episode, or sports match and hit Play.</p>
-            </article>
+            <details class="seo-faq-card">
+              <summary class="seo-faq-q">
+                <span class="seo-faq-q-left"><span class="seo-faq-num">04</span><span>Which streaming networks and OTT originals can I browse?</span></span>
+                <span class="seo-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              </summary>
+              <p class="seo-faq-a">Browse curated catalogs across Netflix Originals, Amazon Prime Video, JioHotstar, Disney+ &amp; Marvel Studios, Apple TV+, Hulu, ZEE5, Viu, Hoichoi, and Chorki BD Originals from a unified dark interface.</p>
+            </details>
 
-            <article class="seo-faq-card">
-              <h3 class="seo-faq-q">🎬 Which streaming networks and OTT originals can I watch?</h3>
-              <p class="seo-faq-a">Movie Hub indexes content across all major premium networks, including Netflix Originals, Amazon Prime Video Exclusives, Disney+ and Marvel Studios, Apple TV+, Hulu, HBO Max, ZEE5, and Viu.</p>
-            </article>
+            <details class="seo-faq-card">
+              <summary class="seo-faq-q">
+                <span class="seo-faq-q-left"><span class="seo-faq-num">05</span><span>How can I watch 24/7 Live Sports (Cricket, Football, F1, NBA)?</span></span>
+                <span class="seo-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              </summary>
+              <p class="seo-faq-a">Open <strong>Live Sports</strong> in the navigation bar for real-time schedules and multi-server HD feeds covering IPL, ICC Cricket, BPL, Premier League, UEFA Champions League, Formula 1, NBA, and UFC broadcasts.</p>
+            </details>
 
-            <article class="seo-faq-card">
-              <h3 class="seo-faq-q">🏏 How can I watch 24/7 Live Sports (Cricket, Football, NBA)?</h3>
-              <p class="seo-faq-a">Click on the "Live Sports" link in the top navigation bar. You will find real-time live scores, match schedules, and direct high-definition sports streams for international cricket (IPL, ICC World Cup, BPL), premier football leagues (English Premier League, UEFA Champions League, La Liga), and NBA games.</p>
-            </article>
+            <details class="seo-faq-card">
+              <summary class="seo-faq-q">
+                <span class="seo-faq-q-left"><span class="seo-faq-num">06</span><span>Why is Movie Hub rated fast and resilient across devices?</span></span>
+                <span class="seo-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              </summary>
+              <p class="seo-faq-a">Every title includes automated resolution matching up to 4K UHD, redundant cloud mirrors for instant server switching, multi-language audio tracks, and an integrated AdShield engine to prevent intrusive third-party redirects.</p>
+            </details>
 
-            <article class="seo-faq-card">
-              <h3 class="seo-faq-q">🔊 How does the 300% Studio Sound Booster work?</h3>
-              <p class="seo-faq-a">Movie Hub includes an advanced built-in Web Audio API sound processor. Clicking the Sound Booster button amplifies volume up to 300% (3x gain) while engaging our multi-band dialogue EQ and dynamic limiter to prevent audio clipping on laptop speakers and mobile devices.</p>
-            </article>
+            <details class="seo-faq-card">
+              <summary class="seo-faq-q">
+                <span class="seo-faq-q-left"><span class="seo-faq-num">07</span><span>How does the 300% Studio Sound Booster &amp; Dialogue EQ work?</span></span>
+                <span class="seo-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              </summary>
+              <p class="seo-faq-a">Using the Web Audio API, Studio Sound Booster amplifies volume up to 300% with selectable EQ curves (Cinema Theater, Vocal Clarity, Action Bass, Late Night) and dynamic limiting to keep dialogue crisp on laptop and mobile speakers.</p>
+            </details>
 
-            <article class="seo-faq-card">
-              <h3 class="seo-faq-q">📱 Can I install Movie Hub (NetMirror) on my Phone or PC?</h3>
-              <p class="seo-faq-a">Yes! Movie Hub is a Progressive Web App (PWA) installable on iOS (Safari Share → Add to Home Screen), Android (Chrome install prompt), macOS, Windows, and Linux. We also offer a dedicated Chrome/Brave browser extension for 1-click toolbar access.</p>
-            </article>
+            <details class="seo-faq-card">
+              <summary class="seo-faq-q">
+                <span class="seo-faq-q-left"><span class="seo-faq-num">08</span><span>Can I install Movie Hub on iPhone, Android, Windows, or Mac?</span></span>
+                <span class="seo-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              </summary>
+              <p class="seo-faq-a">Yes. Click <strong>Install App</strong> in the top bar for native macOS (.DMG/.PKG), Windows (.zip), Android (.apk), Linux packages, iOS Safari Home Screen installation, and our Chromium browser extension.</p>
+            </details>
           </div>
 
-          <!-- Semantic Search Topics & Categories Directory for Crawlers -->
-          <div class="seo-keywords-directory" style="margin-top: 32px; padding: 24px; background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px;">
-            <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: #94a3b8; margin-bottom: 14px; font-weight: 700;">Trending Search Hubs & High-Speed Categories</h3>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-              <a href="/?cat=trending" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🔥 NetMirror Trending</a>
-              <a href="/?cat=movies" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🎬 Movie Hub 4K</a>
-              <a href="/?search=bangla" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🇧🇩 Movie BD Cinema</a>
-              <a href="/?cat=trending" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">⚡ New Movies Site 2026</a>
-              <a href="/?cat=series" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">📺 Free Web Series</a>
-              <a href="/?platform=netflix" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🔴 Netflix Originals</a>
-              <a href="/?platform=prime" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🔵 Prime Video Exclusives</a>
-              <a href="/?platform=jiohotstar" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🌀 JioHotstar Shows &amp; Specials</a>
-              <a href="/?platform=disney" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">✨ Disney+ Marvel 4K</a>
-              <a href="/?platform=bangladeshi" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">📺 Chorki &amp; BD Web Series</a>
-              <a href="/?nav=sports" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🏏 Live Cricket & Football</a>
-              <a href="/?cat=anime" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🌸 Anime English Dubbed</a>
-              <a href="/?cat=kdrama" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">💖 Korean K-Dramas</a>
-              <a href="/?cat=toprated" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">⭐ IMDb Top 250</a>
+          <!-- Semantic Search Topics & Categories Directory -->
+          <div class="seo-keywords-directory">
+            <div class="seo-dir-header">
+              <h3 class="seo-dir-title">Quick Discovery Directory</h3>
+              <span style="font-size:12px;color:#64748b;">11 Networks • 16+ Languages • 2,450+ BD Titles</span>
+            </div>
+            <div class="seo-dir-pills">
+              <a href="/?cat=trending" class="lang-filter-chip">NetMirror Trending</a>
+              <a href="/?cat=movies" class="lang-filter-chip">Movie Hub 4K</a>
+              <a href="/?platform=bangladeshi" class="lang-filter-chip">Bangladeshi Movies (Movie BD)</a>
+              <a href="/?platform=bd_series" class="lang-filter-chip">Bangladeshi Web Series</a>
+              <a href="/?platform=bangladeshi" class="lang-filter-chip">Chorki Originals</a>
+              <a href="/?platform=netflix" class="lang-filter-chip">Netflix Originals</a>
+              <a href="/?platform=prime" class="lang-filter-chip">Prime Video Exclusives</a>
+              <a href="/?platform=jiohotstar" class="lang-filter-chip">JioHotstar Shows &amp; Specials</a>
+              <a href="/?platform=disney" class="lang-filter-chip">Disney+ Marvel 4K</a>
+              <a href="/?nav=sports" class="lang-filter-chip">Live Cricket &amp; Football</a>
+              <a href="/?cat=anime" class="lang-filter-chip">Anime English Dubbed</a>
+              <a href="/?cat=kdrama" class="lang-filter-chip">Korean K-Dramas</a>
+              <a href="/?cat=toprated" class="lang-filter-chip">IMDb Top 250</a>
             </div>
           </div>
         </div>
@@ -3863,9 +3941,9 @@
               movies,
               TV series, anime across 16+ languages with active ad-shielding protection.</p>
             <div class="footer-badges">
-              <span class="footer-badge">⚡ 4K UHD / HD</span>
-              <span class="footer-badge">🛡️ AdShield Active</span>
-              <span class="footer-badge">🌍 16 Languages</span>
+              <span class="footer-badge">4K UHD / HD</span>
+              <span class="footer-badge">AdShield Active</span>
+              <span class="footer-badge">16 Languages</span>
             </div>
           </div>
 
@@ -3873,12 +3951,12 @@
           <div class="footer-col">
             <h4 class="footer-heading">Explore & Watch</h4>
             <div class="footer-links-vertical">
-              <a href="#" data-nav="home">🏠 Home Cinema</a>
-              <a href="#" data-nav="movies">🎬 Movies Catalog</a>
-              <a href="#" data-nav="series">📺 TV Shows & Dramas</a>
-              <a href="#" data-nav="trending">🔥 Trending Now</a>
-              <a href="#" data-nav="sports">⚽ Live Sports Broadcasts</a>
-              <a href="#" id="footerVipLink" class="footer-vip-highlight">👑 VIP Pass & Support</a>
+              <a href="#" data-nav="home">Home Cinema</a>
+              <a href="#" data-nav="movies">Movies Catalog</a>
+              <a href="#" data-nav="series">TV Shows & Dramas</a>
+              <a href="#" data-nav="trending">Trending Now</a>
+              <a href="#" data-nav="sports">Live Sports Broadcasts</a>
+              <a href="#" id="footerVipLink" class="footer-vip-highlight">1-Month VIP Pass &amp; Support</a>
             </div>
           </div>
 
@@ -3886,11 +3964,11 @@
           <div class="footer-col">
             <h4 class="footer-heading">Legal & Policies</h4>
             <div class="footer-links-vertical">
-              <a href="/privacy.html">🔒 Privacy Policy</a>
-              <a href="/terms.html">📋 Terms of Service</a>
-              <a href="/dmca.html">⚖️ DMCA Disclaimer</a>
-              <a href="/ads.txt" target="_blank">📄 Authorized ads.txt</a>
-              <a href="mailto:fsferdows04@gmail.com">✉️ Contact Support</a>
+              <a href="/privacy.html">Privacy Policy</a>
+              <a href="/terms.html">Terms of Service</a>
+              <a href="/dmca.html">DMCA Disclaimer</a>
+              <a href="/ads.txt" target="_blank">Authorized ads.txt</a>
+              <a href="mailto:fsferdows04@gmail.com">Contact Support</a>
             </div>
           </div>
 
@@ -4013,11 +4091,12 @@
             <h3>Quick Links</h3>
           </div>
           <div class="mobile-platforms-grid" style="margin-bottom: 18px;">
-            <button class="mobile-plat-btn" data-nav="trending" style="--c:#e50914">🔥 Trending</button>
-            <button class="mobile-plat-btn" data-nav="sports" style="--c:#38bdf8">⚽ Live Sports</button>
-            <button class="mobile-plat-btn" data-nav="mylist" style="--c:#8b5cf6">⭐ My List</button>
-            <button class="mobile-plat-btn" data-nav="history" style="--c:#10b981">🕒 History</button>
-            <button class="mobile-plat-btn" id="mobileVipPassBtn" style="--c:#eab308">👑 VIP Pass</button>
+            <button class="mobile-plat-btn" id="mobileAccountBtn" style="--c:#38bdf8">Google Account</button>
+            <button class="mobile-plat-btn" data-nav="trending" style="--c:#e50914">Trending</button>
+            <button class="mobile-plat-btn" data-nav="sports" style="--c:#38bdf8">Live Sports</button>
+            <button class="mobile-plat-btn" data-nav="mylist" style="--c:#8b5cf6">My List</button>
+            <button class="mobile-plat-btn" data-nav="history" style="--c:#10b981">History</button>
+            <button class="mobile-plat-btn" id="mobileVipPassBtn" style="--c:#eab308">VIP Pass (30d)</button>
           </div>
 
           <div class="sheet-title-row" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; margin-bottom: 10px;">
@@ -4034,7 +4113,7 @@
             <button class="mobile-plat-btn" data-ott="viu" style="--c:#f59e0b">Viu</button>
             <button class="mobile-plat-btn" data-ott="vivamax" style="--c:#f97316">Vivamax</button>
             <button class="mobile-plat-btn" data-ott="hoichoi" style="--c:#ef4444">Hoichoi</button>
-            <button class="mobile-plat-btn" data-ott="bangladeshi" style="--c:#10b981">🇧🇩 BD / Chorki</button>
+            <button class="mobile-plat-btn" data-ott="bangladeshi" style="--c:#10b981">BD / Chorki</button>
             <button class="mobile-plat-btn" data-ott="marvel" style="--c:#ed1d24">Marvel</button>
             <button class="mobile-plat-btn" data-ott="dc" style="--c:#0476f2">DC</button>
             <button class="mobile-plat-btn" data-ott="anime" style="--c:#ec4899">Anime</button>
@@ -4048,22 +4127,22 @@
             <h3>Browse By Language</h3>
           </div>
           <div class="mobile-platforms-grid mobile-languages-grid">
-            <button class="mobile-plat-btn" data-lang="hindi" style="--c:#eab308">🇮🇳 Hindi</button>
-            <button class="mobile-plat-btn" data-lang="japanese" style="--c:#ec4899">🇯🇵 Anime</button>
-            <button class="mobile-plat-btn" data-lang="korean" style="--c:#f43f5e">🇰🇷 Korean</button>
-            <button class="mobile-plat-btn" data-lang="english" style="--c:#06b6d4">🇺🇸 English</button>
-            <button class="mobile-plat-btn" data-lang="spanish" style="--c:#f59e0b">🇪🇸 Spanish</button>
-            <button class="mobile-plat-btn" data-lang="french" style="--c:#3b82f6">🇫🇷 French</button>
-            <button class="mobile-plat-btn" data-lang="tamil_telugu" style="--c:#f97316">🇮🇳 South</button>
-            <button class="mobile-plat-btn" data-lang="bengali" style="--c:#10b981">🇧🇩 Bengali</button>
-            <button class="mobile-plat-btn" data-lang="german" style="--c:#6366f1">🇩🇪 German</button>
-            <button class="mobile-plat-btn" data-lang="italian" style="--c:#14b8a6">🇮🇹 Italian</button>
-            <button class="mobile-plat-btn" data-lang="arabic" style="--c:#84cc16">🇸🇦 Arabic</button>
-            <button class="mobile-plat-btn" data-lang="turkish" style="--c:#e11d48">🇹🇷 Turkish</button>
-            <button class="mobile-plat-btn" data-lang="chinese" style="--c:#d97706">🇨🇳 Chinese</button>
-            <button class="mobile-plat-btn" data-lang="russian" style="--c:#8b5cf6">🇷🇺 Russian</button>
-            <button class="mobile-plat-btn" data-lang="tagalog" style="--c:#ea580c">🇵🇭 Tagalog</button>
-            <button class="mobile-plat-btn" data-lang="portuguese" style="--c:#059669">🇵🇹 Portuguese</button>
+            <button class="mobile-plat-btn" data-lang="hindi" style="--c:#eab308">Hindi</button>
+            <button class="mobile-plat-btn" data-lang="japanese" style="--c:#ec4899">Anime</button>
+            <button class="mobile-plat-btn" data-lang="korean" style="--c:#f43f5e">Korean</button>
+            <button class="mobile-plat-btn" data-lang="english" style="--c:#06b6d4">English</button>
+            <button class="mobile-plat-btn" data-lang="spanish" style="--c:#f59e0b">Spanish</button>
+            <button class="mobile-plat-btn" data-lang="french" style="--c:#3b82f6">French</button>
+            <button class="mobile-plat-btn" data-lang="tamil_telugu" style="--c:#f97316">South</button>
+            <button class="mobile-plat-btn" data-lang="bengali" style="--c:#10b981">Bengali</button>
+            <button class="mobile-plat-btn" data-lang="german" style="--c:#6366f1">German</button>
+            <button class="mobile-plat-btn" data-lang="italian" style="--c:#14b8a6">Italian</button>
+            <button class="mobile-plat-btn" data-lang="arabic" style="--c:#84cc16">Arabic</button>
+            <button class="mobile-plat-btn" data-lang="turkish" style="--c:#e11d48">Turkish</button>
+            <button class="mobile-plat-btn" data-lang="chinese" style="--c:#d97706">Chinese</button>
+            <button class="mobile-plat-btn" data-lang="russian" style="--c:#8b5cf6">Russian</button>
+            <button class="mobile-plat-btn" data-lang="tagalog" style="--c:#ea580c">Tagalog</button>
+            <button class="mobile-plat-btn" data-lang="portuguese" style="--c:#059669">Portuguese</button>
           </div>
         </div>
       </div>
@@ -4072,7 +4151,7 @@
   <div class="modal-backdrop hidden" id="soundBoosterModal" style="z-index: 10005;">
     <div class="modal-card" style="max-width: 480px;">
       <div class="modal-header">
-        <h3 class="modal-title">🔊 Studio Sound Booster & EQ</h3>
+        <h3 class="modal-title">Studio Sound Booster &amp; EQ</h3>
         <button class="modal-close-btn" id="closeSoundBoosterBtn">✕</button>
       </div>
       <div class="modal-body">
@@ -4107,7 +4186,7 @@
             <button type="button" class="btn btn-secondary modal-boost-chip" data-boost="2.0"
               style="padding: 8px 4px; font-size: 12px; font-weight: 600;">200%</button>
             <button type="button" class="btn btn-secondary modal-boost-chip" data-boost="3.0"
-              style="padding: 8px 4px; font-size: 12px; font-weight: 600;">300% 🔥</button>
+              style="padding: 8px 4px; font-size: 12px; font-weight: 600;">300% Max</button>
           </div>
         </div>
 
@@ -4118,33 +4197,33 @@
           <div id="modalPresetsList" style="display: flex; flex-direction: column; gap: 6px;">
             <button type="button" class="menu-item preset-item active" data-preset="cinema"
               style="padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); cursor: pointer;">
-              <span>🎬 Cinema Theater</span>
+              <span>Cinema Theater</span>
               <span style="font-size: 11px; color: var(--text-muted);">Dolby Atmos simulated curve (150%)</span>
             </button>
             <button type="button" class="menu-item preset-item" data-preset="balanced"
               style="padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); cursor: pointer;">
-              <span>⚖️ Studio Balanced</span>
+              <span>Studio Balanced</span>
               <span style="font-size: 11px; color: var(--text-muted);">Neutral clean acoustics (100%)</span>
             </button>
             <button type="button" class="menu-item preset-item" data-preset="vocal"
               style="padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); cursor: pointer;">
-              <span>🗣️ Vocal & Dialogue Clarity</span>
+              <span>Vocal &amp; Dialogue Clarity</span>
               <span style="font-size: 11px; color: var(--text-muted);">Boosts whispered speech (160%)</span>
             </button>
             <button type="button" class="menu-item preset-item" data-preset="bass"
               style="padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); cursor: pointer;">
-              <span>💣 Action Bass Blast</span>
+              <span>Action Bass Blast</span>
               <span style="font-size: 11px; color: var(--text-muted);">Sub-bass +8dB for explosions (150%)</span>
             </button>
             <button type="button" class="menu-item preset-item" data-preset="night"
               style="padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); cursor: pointer;">
-              <span>🌙 Late Night Mode</span>
+              <span>Late Night Mode</span>
               <span style="font-size: 11px; color: var(--text-muted);">Dynamic compression, quiet explosions
                 (130%)</span>
             </button>
             <button type="button" class="menu-item preset-item" data-preset="loud"
               style="padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); cursor: pointer;">
-              <span>🔥 Maximum Loudness</span>
+              <span>Maximum Loudness</span>
               <span style="font-size: 11px; color: var(--text-muted);">Full 300% loudness amplifier</span>
             </button>
           </div>
@@ -4162,7 +4241,7 @@
   <div class="modal-backdrop hidden" id="audioDubsModal" style="z-index: 10005;">
     <div class="modal-card" style="max-width: 440px;">
       <div class="modal-header">
-        <h3 class="modal-title">🎧 Select Audio Track / Dub</h3>
+        <h3 class="modal-title">Select Audio Track / Dub</h3>
         <button class="modal-close-btn" id="closeAudioDubsBtn">✕</button>
       </div>
       <div class="modal-body">
@@ -4182,11 +4261,10 @@
   <div class="modal-card install-modal-card" style="max-width: 560px;">
     <div class="modal-header">
       <div style="display: flex; align-items: center; gap: 10px;">
-        <span style="font-size: 24px;">📲</span>
         <div>
-          <h3 class="modal-title" style="margin: 0; font-size: 16px;">Download & Install moviehub.stream App</h3>
+          <h3 class="modal-title" style="margin: 0; font-size: 16px;">Download &amp; Install moviehub.stream App</h3>
           <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-secondary);">Native Software for iPhone,
-            Android, Windows PC, Mac & Linux</p>
+            Android, Windows PC, Mac &amp; Linux</p>
         </div>
       </div>
       <button class="modal-close-btn" id="closeInstallModalBtn">✕</button>
@@ -4195,24 +4273,24 @@
       <!-- Native Prompt Banner -->
       <div id="nativeInstallPromptBanner" class="native-install-banner">
         <div class="native-install-info">
-          <span class="native-install-badge">DIRECT DOWNLOAD & INSTALL</span>
+          <span class="native-install-badge">DIRECT DOWNLOAD &amp; INSTALL</span>
           <p style="margin: 4px 0 0; font-size: 13px; font-weight: 600;">Download native software for Mac, Windows,
-            Android, Linux & iPhone</p>
+            Android, Linux &amp; iPhone</p>
         </div>
         <button type="button" class="btn btn-primary" id="nativeInstallTriggerBtn"
           style="padding: 10px 20px; font-weight: 700; background: linear-gradient(135deg, #e50914, #b91c1c); box-shadow: 0 0 16px rgba(229,9,20,0.5);">
-          ⬇️ Download Mac DMG
+          Download Mac DMG
         </button>
       </div>
 
       <!-- OS Selector Tabs -->
       <div class="install-os-tabs">
-        <button type="button" class="install-os-tab" data-tab="ios">🍏 iPhone / iPad</button>
-        <button type="button" class="install-os-tab" data-tab="android">🤖 Android</button>
-        <button type="button" class="install-os-tab" data-tab="windows">💻 Windows</button>
-        <button type="button" class="install-os-tab active" data-tab="mac">🍏 Mac</button>
-        <button type="button" class="install-os-tab" data-tab="linux">🐧 Linux</button>
-        <button type="button" class="install-os-tab" data-tab="extension">🧩 Chrome Extension</button>
+        <button type="button" class="install-os-tab" data-tab="ios">iPhone / iPad</button>
+        <button type="button" class="install-os-tab" data-tab="android">Android</button>
+        <button type="button" class="install-os-tab" data-tab="windows">Windows</button>
+        <button type="button" class="install-os-tab active" data-tab="mac">Mac</button>
+        <button type="button" class="install-os-tab" data-tab="linux">Linux</button>
+        <button type="button" class="install-os-tab" data-tab="extension">Chrome Extension</button>
       </div>
 
       <!-- Tab Contents -->
@@ -4220,13 +4298,13 @@
         <div class="install-step-card">
           <div class="step-badge">Step 1</div>
           <div class="step-text">Open this website in <strong>Safari</strong> on your iPhone or iPad, then tap the
-            <strong>Share</strong> button <span class="ios-share-icon">⎋</span> (bottom bar).
+            <strong>Share</strong> button <span class="ios-share-icon">Share</span> (bottom bar).
           </div>
         </div>
         <div class="install-step-card">
           <div class="step-badge">Step 2</div>
           <div class="step-text">Scroll down the share sheet and tap <strong>"Add to Home Screen"</strong> <span
-              class="ios-add-icon">➕</span>.</div>
+              class="ios-add-icon">+</span>.</div>
         </div>
         <div class="install-step-card">
           <div class="step-badge">Step 3</div>
@@ -4240,12 +4318,12 @@
         <div class="download-cta-box"
           style="background: linear-gradient(135deg, rgba(34,197,94,0.18), rgba(30,41,59,0.85)); border: 1px solid rgba(34,197,94,0.45); border-radius: 10px; padding: 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <div style="flex: 1; min-width: 180px;">
-            <strong style="color: #fff; font-size: 14px; display: block;">🤖 moviehub.stream for Android</strong>
-            <span style="font-size: 12px; color: #94a3b8;">Standalone APK • Phones, Tablets & Android TV</span>
+            <strong style="color: #fff; font-size: 14px; display: block;">moviehub.stream for Android</strong>
+            <span style="font-size: 12px; color: #94a3b8;">Standalone APK • Phones, Tablets &amp; Android TV</span>
           </div>
           <a href="/downloads/moviehub.stream-Plus.apk" download="moviehub.stream-Plus.apk" class="btn btn-primary"
             style="padding: 9px 18px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 0 14px rgba(34,197,94,0.4);">
-            <span>⬇️ Download Android APK</span>
+            <span>Download Android APK</span>
           </a>
         </div>
 
@@ -4266,12 +4344,12 @@
         <div class="download-cta-box"
           style="background: linear-gradient(135deg, rgba(0,120,215,0.18), rgba(30,41,59,0.85)); border: 1px solid rgba(0,120,215,0.45); border-radius: 10px; padding: 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <div style="flex: 1; min-width: 180px;">
-            <strong style="color: #fff; font-size: 14px; display: block;">💻 moviehub.stream for Windows</strong>
+            <strong style="color: #fff; font-size: 14px; display: block;">moviehub.stream for Windows</strong>
             <span style="font-size: 12px; color: #94a3b8;">Standalone Software (Windows 11 / 10 / 8)</span>
           </div>
           <a href="/downloads/moviehub.stream-Plus-Windows.zip" download="moviehub.stream-Plus-Windows.zip" class="btn btn-primary"
             style="padding: 9px 18px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0078d7, #005a9e); box-shadow: 0 0 14px rgba(0,120,215,0.4);">
-            <span>⬇️ Download for Windows (.zip)</span>
+            <span>Download for Windows (.zip)</span>
           </a>
         </div>
 
@@ -4293,21 +4371,21 @@
         <div class="download-cta-box"
           style="background: linear-gradient(135deg, rgba(229,9,20,0.18), rgba(30,41,59,0.85)); border: 1px solid rgba(229,9,20,0.45); border-radius: 10px; padding: 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <div style="flex: 1; min-width: 180px;">
-            <strong style="color: #fff; font-size: 14px; display: block;">🍏 moviehub.stream for Mac</strong>
-            <span style="font-size: 12px; color: #94a3b8;">Native macOS Software (Apple Silicon & Intel)</span>
+            <strong style="color: #fff; font-size: 14px; display: block;">moviehub.stream for Mac</strong>
+            <span style="font-size: 12px; color: #94a3b8;">Native macOS Software (Apple Silicon &amp; Intel)</span>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <a href="/downloads/moviehub.stream-Plus-Mac.dmg" download="moviehub.stream-Plus-Mac.dmg" class="btn btn-primary"
               style="padding: 9px 16px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #e50914, #b91c1c); box-shadow: 0 0 14px rgba(229,9,20,0.4);">
-              <span>⬇️ Download .DMG</span>
+              <span>Download .DMG</span>
             </a>
             <a href="/downloads/moviehub.stream-Plus-Mac.pkg" download="moviehub.stream-Plus-Mac.pkg" class="btn btn-secondary"
               style="padding: 9px 14px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.4);">
-              <span>⬇️ .PKG Installer</span>
+              <span>.PKG Installer</span>
             </a>
             <a href="/downloads/moviehub.stream-Plus-Mac.zip" download="moviehub.stream-Plus-Mac.zip" class="btn btn-secondary"
               style="padding: 9px 12px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
-              <span>⬇️ .ZIP</span>
+              <span>.ZIP</span>
             </a>
           </div>
         </div>
@@ -4337,12 +4415,12 @@
         <div class="download-cta-box"
           style="background: linear-gradient(135deg, rgba(234,179,8,0.18), rgba(30,41,59,0.85)); border: 1px solid rgba(234,179,8,0.45); border-radius: 10px; padding: 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <div style="flex: 1; min-width: 180px;">
-            <strong style="color: #fff; font-size: 14px; display: block;">🐧 moviehub.stream for Linux</strong>
-            <span style="font-size: 12px; color: #94a3b8;">Ubuntu, Debian, Fedora & Arch Package</span>
+            <strong style="color: #fff; font-size: 14px; display: block;">moviehub.stream for Linux</strong>
+            <span style="font-size: 12px; color: #94a3b8;">Ubuntu, Debian, Fedora &amp; Arch Package</span>
           </div>
           <a href="/downloads/moviehub.stream-Plus-Linux.tar.gz" download="moviehub.stream-Plus-Linux.tar.gz" class="btn btn-primary"
             style="padding: 9px 18px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #ca8a04, #a16207); box-shadow: 0 0 14px rgba(234,179,8,0.4);">
-            <span>⬇️ Download Linux Package</span>
+            <span>Download Linux Package</span>
           </a>
         </div>
 
@@ -4358,18 +4436,18 @@
         <div
           style="background: rgba(229,9,20,0.1); border: 1px solid rgba(229,9,20,0.3); border-radius: 10px; padding: 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <div>
-            <strong style="color: #fff; font-size: 14px; display: block;">🧩 Chrome / Brave / Edge Extension</strong>
+            <strong style="color: #fff; font-size: 14px; display: block;">Chrome / Brave / Edge Extension</strong>
             <span style="font-size: 12px; color: var(--text-secondary);">Direct toolbar streaming for Chrome, Brave,
-              Edge & Opera</span>
+              Edge &amp; Opera</span>
           </div>
           <div style="display: flex; gap: 8px;">
             <a href="/downloads/moviebox-extension.zip" download="moviebox-extension.zip" class="btn btn-primary"
               style="padding: 8px 16px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
-              <span>⬇️ Download ZIP</span>
+              <span>Download ZIP</span>
             </a>
             <a href="/downloads/extension.crx" download="extension.crx" class="btn btn-secondary"
               style="padding: 8px 14px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
-              <span>⬇️ Download CRX</span>
+              <span>Download CRX</span>
             </a>
           </div>
         </div>
@@ -4393,14 +4471,14 @@
     </div>
     <div class="modal-footer"
       style="padding: 12px 20px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center;">
-      <span style="font-size: 12px; color: var(--text-muted);">✨ Free software • Zero configuration</span>
+      <span style="font-size: 12px; color: var(--text-muted);">Free software • Zero configuration</span>
       <button type="button" class="btn btn-secondary" id="closeInstallModalBottomBtn"
         style="padding: 6px 18px;">Close</button>
     </div>
   </div>
 </div>
 
-<script src="/app.js?v=20261214_v39"></script>
+<script src="/app.js?v=20261214_v40"></script>
 <!-- Progressive Web App (PWA) Service Worker Registration & Localhost Cache Bypass -->
 <script>
   if ('serviceWorker' in navigator) {
@@ -4420,7 +4498,7 @@
       }
     } else {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261214_v39')
+        navigator.serviceWorker.register('/sw.js?v=20261214_v40')
           .then((reg) => {
             reg.update();
             console.log('moviehub.stream PWA ServiceWorker active:', reg.scope);

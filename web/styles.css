@@ -7225,19 +7225,27 @@ kbd {
 
   .home-category-bar {
     position: sticky !important;
-    top: calc(56px + env(safe-area-inset-top, 0px)) !important;
-    margin: 8px 0 18px !important;
-    padding: 8px 0 !important;
+    top: calc(55px + env(safe-area-inset-top, 0px)) !important;
+    margin: 8px -14px 18px !important;
+    padding: 8px 14px !important;
     background: #070d1c !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    border-top: none !important;
     transition: none !important;
-    transform: translate3d(0, 0, 0) !important;
-    contain: layout style paint !important;
+    transform: none !important;
+    contain: layout style !important;
   }
 
   .rail-section {
     contain: layout style;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+
+  #platformsSection,
+  #languagesSection {
+    content-visibility: visible;
   }
 
   /* Universal Prevention of iOS Safari Auto-Zoom on form inputs */
@@ -7257,12 +7265,12 @@ kbd {
     padding-top: env(safe-area-inset-top, 0px) !important;
     padding-left: calc(12px + env(safe-area-inset-left, 0px)) !important;
     padding-right: calc(12px + env(safe-area-inset-right, 0px)) !important;
-    background: rgba(4, 7, 20, 0.98) !important;
+    background: #040714 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-    transform: translate3d(0, 0, 0) !important;
-    z-index: 1100 !important;
+    transform: none !important;
+    z-index: 1200 !important;
   }
 
   .nav-container {
@@ -7582,13 +7590,14 @@ kbd {
     border-radius: 14px !important;
   }
 
-  /* Streaming Networks & OTT Rails on Mobile */
   .platforms-rail-section,
   .language-rail-section {
     padding: 14px 12px !important;
     margin-top: 6px !important;
     margin-bottom: 24px !important;
     border-radius: 14px !important;
+    background: #0b1120 !important;
+    box-shadow: none !important;
   }
 
   .rail-header {
@@ -7633,10 +7642,12 @@ kbd {
     gap: 10px !important;
     padding: 6px 14px 16px !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    scroll-snap-type: x mandatory !important;
+    scroll-behavior: auto !important;
+    scroll-snap-type: none !important;
     scrollbar-width: none !important;
-    overscroll-behavior-x: contain !important;
+    touch-action: pan-x pan-y !important;
   }
 
   .rail-carousel::-webkit-scrollbar {
@@ -7647,13 +7658,15 @@ kbd {
   .language-brand-cards {
     display: flex !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    scroll-snap-type: x mandatory !important;
-    overscroll-behavior-x: contain !important;
+    scroll-behavior: auto !important;
+    scroll-snap-type: none !important;
     gap: 10px !important;
     padding: 4px 14px 12px !important;
     margin: 0 -14px !important;
     scrollbar-width: none !important;
+    touch-action: pan-x pan-y !important;
   }
 
   .ott-brand-cards::-webkit-scrollbar,
@@ -7665,8 +7678,9 @@ kbd {
     flex: 0 0 118px !important;
     height: 84px !important;
     padding: 20px 6px 8px !important;
-    scroll-snap-align: start !important;
+    scroll-snap-align: none !important;
     border-radius: 10px !important;
+    transition: none !important;
   }
 
   .ott-badge,
@@ -7689,8 +7703,9 @@ kbd {
     flex: 0 0 120px !important;
     height: 92px !important;
     padding: 22px 6px 8px !important;
-    scroll-snap-align: start !important;
+    scroll-snap-align: none !important;
     border-radius: 10px !important;
+    transition: none !important;
   }
 
   .lang-flag {
@@ -7747,8 +7762,24 @@ kbd {
     width: var(--movie-card-w) !important;
     min-width: var(--movie-card-w) !important;
     max-width: var(--movie-card-w) !important;
-    scroll-snap-align: start !important;
+    scroll-snap-align: none !important;
     border-radius: 10px !important;
+    transition: none !important;
+  }
+
+  .poster-inner {
+    box-shadow: none !important;
+  }
+
+  .poster-img {
+    transition: none !important;
+  }
+
+  .card-tag-badge,
+  .card-badge-top-right,
+  .card-rating-badge,
+  .card-rating-circle {
+    box-shadow: none !important;
   }
 
   .card-title {
@@ -8732,11 +8763,11 @@ kbd {
     display: flex !important;
     height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
     padding: 4px 6px env(safe-area-inset-bottom, 0px) !important;
-    background: rgba(8, 12, 22, 0.98) !important;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
+    background: #080c16 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.8) !important;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.65) !important;
     z-index: 1000 !important;
   }
 
@@ -9164,13 +9195,30 @@ kbd {
 
   .home-category-bar {
     background: #070d1c !important;
-    transform: translate3d(0, 0, 0) !important;
-    contain: layout style paint !important;
+    transform: none !important;
+    contain: layout style !important;
+  }
+
+  .rail-carousel,
+  .ott-brand-cards,
+  .language-brand-cards,
+  .home-category-scroll,
+  .universe-chips {
+    scroll-snap-type: none !important;
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .movie-card,
+  .skeleton-card,
+  .ott-card,
+  .lang-card {
+    scroll-snap-align: none !important;
+    transition: none !important;
   }
 
   .mobile-bottom-nav {
-    background: #090e18 !important;
-    transform: translate3d(0, 0, 0) !important;
+    background: #080c16 !important;
   }
 
   .cat-pill:hover {

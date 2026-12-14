@@ -6097,8 +6097,11 @@ const DEFAULT_SHOWCASE_CATALOG = {
     card.className = 'movie-card';
 
     const displayTitle = cleanDisplayTitle(item?.title || item?.name || 'Unknown Title');
-    const poster = item?.poster_url
-      || (item?.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : fallbackPoster(displayTitle));
+    let poster = item?.poster_url
+      || (item?.poster_path ? `https://image.tmdb.org/t/p/${window.innerWidth <= 768 ? 'w342' : 'w500'}${item.poster_path}` : fallbackPoster(displayTitle));
+    if (window.innerWidth <= 768 && typeof poster === 'string' && poster.includes('image.tmdb.org/t/p/w500/')) {
+      poster = poster.replace('image.tmdb.org/t/p/w500/', 'image.tmdb.org/t/p/w342/');
+    }
 
     // Top-Right Badge: Small rounded pill showing language or season tag (e.g. English, Hindi, Kannada, S1)
     let tag = item?.tag || '';
@@ -6145,7 +6148,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     card.innerHTML = `
       <div class="poster-wrap aspect-[2/3] relative rounded-xl">
         <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
-          <img class="poster-img" src="${poster}" alt="${displayTitle}" loading="lazy" onerror="this.src='${fallbackPoster(displayTitle)}'" />
+          <img class="poster-img" src="${poster}" alt="${displayTitle}" loading="lazy" decoding="async" onerror="this.src='${fallbackPoster(displayTitle)}'" />
           
           <!-- Top-Right Badge: Small rounded pill inside top-right corner of poster -->
           <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${tag}</span>
@@ -7163,7 +7166,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       const rawScore = Number(item.imdb_rating || item.rating || item.vote_average || 0);
       const scoreText = rawScore > 0 ? rawScore.toFixed(1) : '8.1';
       card.innerHTML = `
-        <img class="watch-rec-poster" src="${poster}" alt="${title}" loading="lazy" onerror="this.src='${fallbackPoster(title)}'" />
+        <img class="watch-rec-poster" src="${poster}" alt="${title}" loading="lazy" decoding="async" onerror="this.src='${fallbackPoster(title)}'" />
         <span class="watch-rec-title" title="${title}">${title}</span>
         <div class="watch-rec-meta">
           <span>${item.year || (item.media_type === 'series' ? 'Series' : 'Movie')}</span>
@@ -8502,7 +8505,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       const title = cleanDisplayTitle(item.title);
       const poster = item.poster_url || fallbackPoster(title);
       div.innerHTML = `
-        <img class="suggestion-poster" src="${poster}" alt="" onerror="this.src='${fallbackPoster(title)}'"/>
+        <img class="suggestion-poster" src="${poster}" alt="" decoding="async" onerror="this.src='${fallbackPoster(title)}'"/>
         <div style="flex:1;min-width:0;">
           <div class="suggestion-title">${title}</div>
           <div class="suggestion-meta">${item.year || ''} • ${item.media_type === 'series' ? 'Series' : 'Movie'}</div>
@@ -10058,6 +10061,12 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
     // Universal Category & Carousel Horizontal Sliding System
     function initCarouselSliding() {
+      const isTouchDevice = (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches)
+        || (window.innerWidth <= 900 && 'ontouchstart' in window);
+
+      // On phones/tablets, native CSS overflow-x touch momentum handles all carousels with zero JS scroll listeners
+      if (isTouchDevice) return;
+
       // 1. Sliding Navigation Buttons (Left / Right)
       document.querySelectorAll('.rail-nav-btn').forEach((btn) => {
         btn.addEventListener('click', (e) => {
@@ -10080,12 +10089,21 @@ const DEFAULT_SHOWCASE_CATALOG = {
         '.rail-carousel, .ott-brand-cards, .language-brand-cards, .home-category-scroll, .universe-chips'
       );
 
-      sliderContainers.forEach((container) => {
-        let isDown = false;
-        let startX = 0;
-        let scrollStart = 0;
-        let hasMoved = false;
+      let activeContainer = null;
+      let isDown = false;
+      let startX = 0;
+      let scrollStart = 0;
+      let hasMoved = false;
 
+      window.addEventListener('mouseup', () => {
+        if (isDown && activeContainer) {
+          isDown = false;
+          activeContainer.classList.remove('is-dragging');
+          activeContainer = null;
+        }
+      });
+
+      sliderContainers.forEach((container) => {
         // Dynamic Arrow State Sync
         const updateArrowStates = () => {
           const wrapper = container.closest('.rail-carousel-wrapper');
@@ -10107,28 +10125,23 @@ const DEFAULT_SHOWCASE_CATALOG = {
         // Mouse Drag to Slide
         container.addEventListener('mousedown', (e) => {
           if (e.button !== 0) return;
+          activeContainer = container;
           isDown = true;
           hasMoved = false;
           startX = e.pageX - container.offsetLeft;
           scrollStart = container.scrollLeft;
         });
 
-        window.addEventListener('mouseup', () => {
-          if (isDown) {
-            isDown = false;
-            container.classList.remove('is-dragging');
-          }
-        });
-
         container.addEventListener('mouseleave', () => {
-          if (isDown) {
+          if (isDown && activeContainer === container) {
             isDown = false;
             container.classList.remove('is-dragging');
+            activeContainer = null;
           }
         });
 
         container.addEventListener('mousemove', (e) => {
-          if (!isDown) return;
+          if (!isDown || activeContainer !== container) return;
           const x = e.pageX - container.offsetLeft;
           const walk = (x - startX) * 1.5;
           if (Math.abs(walk) > 6) {
@@ -10185,8 +10198,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        const isMobile = window.innerWidth <= 768;
         if (typeof btn.scrollIntoView === 'function') {
-          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          btn.scrollIntoView({ behavior: isMobile ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
         }
         const targetId = btn.dataset.target;
         if (state.currentNav !== 'home') {
@@ -10200,11 +10214,11 @@ const DEFAULT_SHOWCASE_CATALOG = {
         } else {
           const targetEl = document.getElementById(targetId);
           if (targetEl) {
-            const yOffset = window.innerWidth <= 768 ? -96 : -124; // offset for sticky navbar + category bar
+            const yOffset = isMobile ? -108 : -124; // offset for sticky navbar + category bar
             const y = targetEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
             window.scrollTo({ top: y, behavior: 'smooth' });
             const header = targetEl.querySelector('.rail-header');
-            if (header) {
+            if (header && !isMobile) {
               header.classList.add('rail-highlight-pulse');
               setTimeout(() => header.classList.remove('rail-highlight-pulse'), 1300);
             }

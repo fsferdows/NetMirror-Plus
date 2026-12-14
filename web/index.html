@@ -65,7 +65,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261214_v54" />
+  <link rel="stylesheet" href="/styles.css?v=20261214_v55" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <!-- Structured Data: Schema.org JSON-LD (WebSite, Organization, WebApplication, ItemList, FAQPage) -->
@@ -211,7 +211,7 @@
       min-height: 100vh;
     }
   </style>
-  <script src="/monetization-config.js?v=20261214_v54"></script>
+  <script src="/monetization-config.js?v=20261214_v55"></script>
   <!-- Google AdSense (ca-pub-4512671475286537) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537"
     crossorigin="anonymous"></script>
@@ -3088,7 +3088,7 @@
               <span class="watch-col-icon"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
               <div>
                 <h3 class="watch-col-title">Stream Servers</h3>
-                <span class="watch-col-sub" id="serversStatusBadge">7 Active Mirrors</span>
+                <span class="watch-col-sub" id="serversStatusBadge">Checking availability...</span>
               </div>
             </div>
           </div>
@@ -3135,6 +3135,17 @@
               <span class="stream-server-active-pill" id="currentStreamIndicator">Fast Cloud Mirror</span>
             </div>
             <div class="watch-actions-group">
+              <!-- Quick Switch to Next Available Server -->
+              <button class="player-action-pill-btn hidden" id="watchNextServerBtn" title="Switch to Next Working Server">
+                <svg class="btn-icon" viewBox="0 0 24 24">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span id="watchNextServerLabel">Next Server</span>
+              </button>
+
               <!-- Audio Dubs Switcher -->
               <button class="player-action-pill-btn" id="watchAudioDubsBtn" title="Switch Audio Track / Dub">
                 <svg class="btn-icon" viewBox="0 0 24 24">
@@ -3170,6 +3181,18 @@
             <div class="player-spinner" id="playerSpinner">
               <div class="spinner-ring"></div>
               <span class="spinner-text" id="spinnerText">Loading stream...</span>
+            </div>
+
+            <!-- Honest Empty State when 0 servers have this movie/series -->
+            <div class="no-servers-notice hidden" id="noServersNotice">
+              <div class="no-servers-card">
+                <h3 id="noServersTitle">Not Available on Any Server Yet</h3>
+                <p id="noServersDesc">We checked all streaming servers for this title, and none currently have a playable video available.</p>
+                <div class="no-servers-actions">
+                  <button type="button" class="btn btn-primary" id="recheckServersBtn">Recheck Servers</button>
+                  <button type="button" class="btn btn-glass" id="closeNoServersBtn">Browse Other Titles</button>
+                </div>
+              </div>
             </div>
 
             <!-- Native HTML5 Video Element -->
@@ -4489,7 +4512,7 @@
   </div>
 </div>
 
-<script src="/app.js?v=20261214_v54"></script>
+<script src="/app.js?v=20261214_v55"></script>
 <!-- Progressive Web App (PWA) Service Worker Registration & Localhost Cache Bypass -->
 <script>
   if ('serviceWorker' in navigator) {
@@ -4509,7 +4532,7 @@
       }
     } else {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261214_v54')
+        navigator.serviceWorker.register('/sw.js?v=20261214_v55')
           .then((reg) => {
             reg.update();
             console.log('moviehub.stream PWA ServiceWorker active:', reg.scope);

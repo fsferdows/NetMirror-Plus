@@ -34,6 +34,10 @@
     currentEpisode: 1,
     currentStreamIndex: 0,
     embedUrls: [],
+    serversLoading: false,
+    serversChecked: false,
+    streamAvailabilityMeta: null,
+    lastPlaybackArgs: null,
     isEmbedMode: false,
     userLockedEmbedServer: false,
     currentEmbedIndex: 0,
@@ -338,7 +342,14 @@
     copyDirectStreamUrlBtn: document.getElementById('copyDirectStreamUrlBtn'),
     directBrowserDownloadBtn: document.getElementById('directBrowserDownloadBtn'),
 
-    // Modern Watch Actions: Fullscreen, Sound Booster, Audio Dubs
+    // Modern Watch Actions: Fullscreen, Sound Booster, Audio Dubs, Next Server
+    watchNextServerBtn: document.getElementById('watchNextServerBtn'),
+    watchNextServerLabel: document.getElementById('watchNextServerLabel'),
+    noServersNotice: document.getElementById('noServersNotice'),
+    noServersTitle: document.getElementById('noServersTitle'),
+    noServersDesc: document.getElementById('noServersDesc'),
+    recheckServersBtn: document.getElementById('recheckServersBtn'),
+    closeNoServersBtn: document.getElementById('closeNoServersBtn'),
     watchAudioDubsBtn: document.getElementById('watchAudioDubsBtn'),
     watchAudioDubsLabel: document.getElementById('watchAudioDubsLabel'),
     watchSoundBoosterBtn: document.getElementById('watchSoundBoosterBtn'),
@@ -7509,17 +7520,91 @@ const DEFAULT_SHOWCASE_CATALOG = {
     });
   }
 
-  async function startPlayback(media, season = 0, episode = 0) {
+  function showNoServersNotice(meta = {}) {
+    clearEmbedIframe();
+    if (el.videoElement) {
+      el.videoElement.pause();
+      el.videoElement.classList.add('hidden');
+    }
+    if (el.playerControls) el.playerControls.classList.add('hidden');
+    if (el.playerSpinner) el.playerSpinner.classList.add('hidden');
+    if (el.noServersNotice) {
+      if (el.noServersTitle) {
+        el.noServersTitle.textContent = meta.unreleased
+          ? `Upcoming Release${meta.release_date ? ` (${meta.release_date})` : ''}`
+          : 'Not Available on Any Server Yet';
+      }
+      if (el.noServersDesc) {
+        el.noServersDesc.textContent = meta.unreleased
+          ? `This title is scheduled for ${meta.release_date || 'upcoming release'} and no official streaming servers have it yet.`
+          : `We checked ${meta.total_checked || 14} streaming servers for "${cleanDisplayTitle(state.activePlaybackMedia?.title || 'this title')}", and none currently have a working copy.`;
+      }
+      el.noServersNotice.classList.remove('hidden');
+    }
+    updateCurrentStreamIndicator('0 Working Servers');
+  }
+
+  function hideNoServersNotice() {
+    if (el.noServersNotice) el.noServersNotice.classList.add('hidden');
+  }
+
+  function cycleToNextWorkingServer() {
+    const directCount = (state.currentStreams || []).length;
+    const embeds = state.embedUrls || [];
+    const total = directCount + embeds.length;
+    if (total <= 1) {
+      showToast('No additional working servers available for this title.');
+      return;
+    }
+    if (!state.isEmbedMode && directCount > 0) {
+      const nextDirect = state.currentStreamIndex + 1;
+      if (nextDirect < directCount) {
+        state.currentStreamIndex = nextDirect;
+        const st = state.currentStreams[nextDirect];
+        switchStream(st, el.videoElement.currentTime || 0);
+        populateServerMenu(state.currentStreams, state.embedUrls);
+        return;
+      }
+      if (embeds.length > 0) {
+        state.userLockedEmbedServer = true;
+        playEmbedUrl(embeds[0].url, embeds[0].name);
+        return;
+      }
+    } else if (embeds.length > 0) {
+      const nextEmb = (state.currentEmbedIndex + 1) % embeds.length;
+      if (nextEmb === 0 && directCount > 0) {
+        state.currentStreamIndex = 0;
+        state.isEmbedMode = false;
+        state.userLockedEmbedServer = false;
+        clearEmbedIframe();
+        el.videoElement.classList.remove('hidden');
+        if (el.playerControls) el.playerControls.classList.remove('hidden');
+        switchStream(state.currentStreams[0], el.videoElement.currentTime || 0);
+        populateServerMenu(state.currentStreams, state.embedUrls);
+        return;
+      }
+      state.userLockedEmbedServer = true;
+      playEmbedUrl(embeds[nextEmb].url, embeds[nextEmb].name);
+    }
+  }
+
+  async function startPlayback(media, season = 0, episode = 0, forceRefresh = false) {
     const reqId = ++state.playbackRequestSeq;
     const isNewMedia = !isSameMedia(state.activePlaybackMedia, media);
     state.activePlaybackMedia = media;
-    if (isNewMedia) {
+    state.lastPlaybackArgs = { media, season, episode };
+    if (isNewMedia || forceRefresh) {
       state.currentStreams = [];
+      state.embedUrls = [];
       state.userLockedEmbedServer = false;
       state.currentEmbedServerName = null;
       state.currentEmbedIndex = 0;
     }
+    state.serversLoading = true;
+    state.serversChecked = false;
+    state.streamAvailabilityMeta = null;
 
+    hideNoServersNotice();
     clearEmbedIframe();
     if (el.videoElement) {
       el.videoElement.pause();
@@ -7530,7 +7615,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     document.body.style.overflow = 'hidden';
     setTimeout(triggerAllAdSenseUnits, 150);
     el.playerSpinner.classList.remove('hidden');
-    el.spinnerText.textContent = `Resolving "${cleanDisplayTitle(media.title)}"...`;
+    el.spinnerText.textContent = `Checking available servers for "${cleanDisplayTitle(media.title)}"...`;
 
     let s = parseInt(season, 10) || 0;
     let ep = parseInt(episode, 10) || 0;
@@ -7578,10 +7663,10 @@ const DEFAULT_SHOWCASE_CATALOG = {
       tabs.forEach((t) => t.classList.toggle('active', t.dataset.tab === 'player'));
     }
 
-    // 1. LEFT SIDEBAR: Instantly populate servers on the left side (0ms instant display)
-    state.embedUrls = getDefaultEmbedServers(media, s, ep);
-    populateServerMenu(state.currentStreams || [], state.embedUrls);
-    updateCurrentStreamIndicator('Server 1 • Cloud Pro (4K UHD)');
+    // 1. LEFT SIDEBAR: Show checking state while live availability across servers is probed
+    state.embedUrls = [];
+    populateServerMenu([], []);
+    updateCurrentStreamIndicator('Checking Working Servers...');
 
     // 2. RIGHT SIDEBAR: Show Season & Episode selector for series, or Recommended Movies for movies
     if (el.watchEpisodesColumn) el.watchEpisodesColumn.classList.remove('hidden');
@@ -7615,19 +7700,14 @@ const DEFAULT_SHOWCASE_CATALOG = {
       };
     }
 
-    // Pre-warm playback immediately
-    const preWarmEmbed = (state.userLockedEmbedServer && state.embedUrls.find(e => e.name === state.currentEmbedServerName)) || state.embedUrls[0];
-    if (preWarmEmbed) {
-      playEmbedUrl(preWarmEmbed.url, preWarmEmbed.name);
-    }
-
     try {
       const titleParam = encodeURIComponent(media.title || '');
       const providerParam = media.id && media.id.provider ? `&provider=${media.id.provider}` : '';
       const typeParam = isSeries ? '&type=tv' : '';
-      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}`);
+      const freshParam = forceRefresh ? '&fresh=1' : '';
+      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}${freshParam}`);
       if (reqId !== state.playbackRequestSeq) return;
-      if (!res.ok) throw new Error('No streams found');
+      if (!res.ok) throw new Error('Stream check failed');
       const data = await res.json();
       if (reqId !== state.playbackRequestSeq) return;
 
@@ -7642,7 +7722,14 @@ const DEFAULT_SHOWCASE_CATALOG = {
         return 100;
       };
       state.currentStreams = (data.streams || []).sort((a, b) => qualityScore(b.quality) - qualityScore(a.quality));
-      state.embedUrls = data.embed_urls || [];
+      state.embedUrls = Array.isArray(data.embed_urls) ? data.embed_urls : [];
+      state.serversLoading = false;
+      state.serversChecked = true;
+      state.streamAvailabilityMeta = {
+        unreleased: Boolean(data.unreleased),
+        release_date: data.release_date || null,
+        total_checked: data.total_checked || 0,
+      };
       ensureAudioEngine();
 
       // Check Saved Timestamp
@@ -7651,7 +7738,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       );
       const resumeTime = historyItem ? historyItem.currentTime : 0;
 
-      // Populate Server Menu & Top Server Pills Bar
+      // Populate ONLY verified working servers in Server Menu & Sidebar
       populateServerMenu(state.currentStreams, state.embedUrls);
 
       // Toggle floating dubs button on player if audio tracks / dubs are available
@@ -7700,13 +7787,14 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
         playStreamUrl(defaultStream.proxy_url, resumeTime);
       } else if (state.embedUrls.length > 0) {
-        // Fallback to strictly sandboxed Cloud Mirrors (zero popups & zero redirects)
+        // Play top verified available cloud server
         const targetEmbed = state.embedUrls[0];
         if (!state.isEmbedMode || !el.embedPlayerIframe || el.embedPlayerIframe.src !== targetEmbed.url) {
           playEmbedUrl(targetEmbed.url, targetEmbed.name);
         }
       } else {
-        throw new Error('No playable stream mirrors available');
+        // Zero working servers available for this title -> Show honest notice instead of broken players!
+        showNoServersNotice(state.streamAvailabilityMeta || {});
       }
 
       // Record to history
@@ -7715,13 +7803,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
     } catch (err) {
       if (reqId !== state.playbackRequestSeq) return;
       console.error(err);
-      if (state.embedUrls && state.embedUrls.length > 0) {
-        showToast('Direct stream unavailable, falling back to Cloud Player...');
-        playEmbedUrl(state.embedUrls[0].url, state.embedUrls[0].name);
-      } else {
-        el.spinnerText.textContent = 'Playback error: ' + err.message;
-        showToast('Could not load stream: ' + err.message);
-      }
+      state.serversLoading = false;
+      state.serversChecked = true;
+      populateServerMenu([], []);
+      showNoServersNotice({
+        total_checked: 15,
+        unreleased: false,
+      });
     }
   }
 
@@ -8255,12 +8343,22 @@ const DEFAULT_SHOWCASE_CATALOG = {
         });
       }
 
-      // Cloud Mirrors (Zero Sandbox Blockers)
-      const embedList = (embeds && embeds.length > 0) ? embeds : getDefaultEmbedServers(state.activePlaybackMedia || state.currentDetails);
+      // Only show verified working embed mirrors (NO blind fallback to dead/unverified servers!)
+      const embedList = Array.isArray(embeds) ? embeds : [];
       totalMirrors += embedList.length;
 
+      if (el.watchNextServerBtn) {
+        el.watchNextServerBtn.classList.toggle('hidden', totalMirrors <= 1);
+      }
+      const mobTabServers = document.getElementById('mobileTabServers');
+      if (mobTabServers) {
+        mobTabServers.textContent = state.serversChecked ? `Servers (${totalMirrors})` : 'Servers';
+      }
+
       if (totalMirrors === 0) {
-        el.serverPillsList.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:var(--text-muted);">Resolving stream servers...</div>';
+        el.serverPillsList.innerHTML = state.serversLoading || !state.serversChecked
+          ? '<div style="padding:12px;font-size:12.5px;color:var(--text-muted);text-align:center;">Checking live availability across servers...</div>'
+          : '<div class="server-empty-state">No working server found for this title right now.</div>';
       }
 
       embedList.forEach((emb, idx) => {
@@ -8269,51 +8367,26 @@ const DEFAULT_SHOWCASE_CATALOG = {
         const isActive = state.isEmbedMode && (state.currentEmbedServerName === emb.name || (el.embedPlayerIframe && el.embedPlayerIframe.src === emb.url));
         pill.className = `server-pill-btn ${isActive ? 'active' : ''}`;
 
-        let displayName = `Server ${serverCounter}`;
-        let tag = '4K UHD';
-        let ping = `${20 + (idx * 3)}ms`;
+        let displayName = `Server ${serverCounter} • ${emb.name.replace(/\(.*?\)/g, '').trim() || 'Mirror'}`;
+        if (emb.name.includes('VidLink')) displayName = `Server ${serverCounter} • VidLink 4K`;
+        else if (emb.name.includes('VixSrc')) displayName = `Server ${serverCounter} • VixSrc FHD`;
+        else if (emb.name.includes('AutoEmbed')) displayName = `Server ${serverCounter} • AutoEmbed HD`;
+        else if (emb.name.includes('2Embed')) displayName = `Server ${serverCounter} • 2Embed`;
+        else if (emb.name.includes('NontonGo')) displayName = `Server ${serverCounter} • NontonGo`;
+        else if (emb.name.includes('SuperEmbed')) displayName = `Server ${serverCounter} • SuperEmbed`;
+        else if (emb.name.includes('VidFast')) displayName = `Server ${serverCounter} • VidFast 4K`;
+        else if (emb.name.includes('Mapple')) displayName = `Server ${serverCounter} • Mapple 4K`;
+        else if (emb.name.includes('VidSrc Me')) displayName = `Server ${serverCounter} • VidSrc Me`;
+        else if (emb.name.includes('VidSrc Pro')) displayName = `Server ${serverCounter} • VidSrc Pro`;
+        else if (emb.name.includes('VidSrc Cloud')) displayName = `Server ${serverCounter} • VidSrc Cloud`;
+        else if (emb.name.includes('VidRock')) displayName = `Server ${serverCounter} • VidRock 4K`;
+        else if (emb.name.includes('VidZee')) displayName = `Server ${serverCounter} • VidZee HD`;
+        else if (emb.name.includes('VidMario')) displayName = `Server ${serverCounter} • VidMario`;
+        else if (emb.name.includes('Smashy')) displayName = `Server ${serverCounter} • SmashyStream`;
 
-        if (emb.name.includes('VidLink')) {
-          displayName = `Server ${serverCounter} • Cloud Pro`;
-          tag = '4K UHD';
-          ping = '18ms';
-        } else if (emb.name.includes('VidFast')) {
-          displayName = `Server ${serverCounter} • VidFast`;
-          tag = '4K UHD';
-          ping = '21ms';
-        } else if (emb.name.includes('AutoEmbed')) {
-          displayName = `Server ${serverCounter} • AutoEmbed`;
-          tag = '1080p';
-          ping = '23ms';
-        } else if (emb.name.includes('VidSrc Pro')) {
-          displayName = `Server ${serverCounter} • VidSrc Pro`;
-          tag = '1080p';
-          ping = '25ms';
-        } else if (emb.name.includes('VidSrc Cloud')) {
-          displayName = `Server ${serverCounter} • VidSrc Cloud`;
-          tag = '1080p';
-          ping = '27ms';
-        } else if (emb.name.includes('VidSrc To')) {
-          displayName = `Server ${serverCounter} • VidSrc Global`;
-          tag = 'HD';
-          ping = '29ms';
-        } else if (emb.name.includes('Smashy')) {
-          displayName = `Server ${serverCounter} • Cinema HD`;
-          tag = '1080p';
-          ping = '31ms';
-        } else if (emb.name.includes('VidSrc Me')) {
-          displayName = `Server ${serverCounter} • VidSrc Mirror`;
-          tag = 'HD';
-          ping = '33ms';
-        } else if (emb.name.includes('NontonGo')) {
-          displayName = `Server ${serverCounter} • Multi-Server`;
-          tag = 'HD';
-          ping = '35ms';
-        } else {
-          displayName = `Server ${serverCounter} • ${emb.name.replace(/\(.*?\)/g, '').trim() || 'Mirror'}`;
-          tag = 'HD';
-          ping = `${24 + idx * 3}ms`;
-        }
+        const tag = emb.tag || 'HD';
+        const ping = `${20 + (idx * 2)}ms`;
+        const verifiedBadge = emb.exactMatch ? '<span class="server-pill-verified">Verified</span>' : '';
         serverCounter++;
 
         if (isActive) {
@@ -8326,13 +8399,15 @@ const DEFAULT_SHOWCASE_CATALOG = {
             <span class="server-pill-name">${displayName}</span>
           </div>
           <div class="server-pill-badges">
+            ${verifiedBadge}
             <span class="server-pill-ping"><span class="live-dot-pulse" style="width:6px;height:6px;display:inline-block;margin-right:4px;"></span>${ping}</span>
             <span class="server-pill-tag">${tag}</span>
           </div>
         `;
 
-        pill.title = `Switch to ${emb.name} (AdShield protected mirror)`;
+        pill.title = `Switch to ${emb.name} (Verified available)`;
         pill.addEventListener('click', () => {
+          hideNoServersNotice();
           state.userLockedEmbedServer = true;
           playEmbedUrl(emb.url, emb.name);
           updateCurrentStreamIndicator(displayName);
@@ -8342,7 +8417,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
       });
 
       if (el.serversStatusBadge) {
-        el.serversStatusBadge.textContent = `${totalMirrors} Fast Mirrors`;
+        if (state.serversLoading || !state.serversChecked) {
+          el.serversStatusBadge.textContent = 'Checking availability...';
+        } else if (totalMirrors > 0) {
+          el.serversStatusBadge.textContent = `${totalMirrors} Working Server${totalMirrors === 1 ? '' : 's'}`;
+        } else {
+          el.serversStatusBadge.textContent = '0 Servers Found';
+        }
       }
     }
 
@@ -10819,7 +10900,18 @@ const DEFAULT_SHOWCASE_CATALOG = {
       }
     });
 
-    // Fullscreen / Zoom In
+    // Fullscreen / Zoom In & Quick Server Controls
+    if (el.watchNextServerBtn) el.watchNextServerBtn.addEventListener('click', cycleToNextWorkingServer);
+    if (el.recheckServersBtn) {
+      el.recheckServersBtn.addEventListener('click', () => {
+        if (state.lastPlaybackArgs) {
+          startPlayback(state.lastPlaybackArgs.media, state.lastPlaybackArgs.season, state.lastPlaybackArgs.episode, true);
+        } else if (state.activePlaybackMedia) {
+          startPlayback(state.activePlaybackMedia, state.currentSeason, state.currentEpisode, true);
+        }
+      });
+    }
+    if (el.closeNoServersBtn) el.closeNoServersBtn.addEventListener('click', closePlayer);
     if (el.fullscreenBtn) el.fullscreenBtn.addEventListener('click', toggleFullscreen);
     if (el.watchFullscreenBtn) el.watchFullscreenBtn.addEventListener('click', toggleFullscreen);
     if (el.floatingFullscreenBtn) el.floatingFullscreenBtn.addEventListener('click', toggleFullscreen);

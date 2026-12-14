@@ -520,116 +520,391 @@ function buildSeasonsFromVideos(videos) {
     }));
 }
 
+let vixsrcCatalogCache = { movies: null, tv: null, ts: 0 };
+const VIXSRC_CATALOG_TTL = 6 * 3600000; // 6 hours
+
+async function getVixSrcCatalogSets() {
+  if (
+    vixsrcCatalogCache.movies &&
+    vixsrcCatalogCache.tv &&
+    Date.now() - vixsrcCatalogCache.ts < VIXSRC_CATALOG_TTL
+  ) {
+    return vixsrcCatalogCache;
+  }
+  try {
+    const [mRes, tvRes] = await Promise.all([
+      fetch("https://vixsrc.to/api/list/movie", {
+        headers: { "User-Agent": USER_AGENT },
+        signal: AbortSignal.timeout(4000),
+      }),
+      fetch("https://vixsrc.to/api/list/tv", {
+        headers: { "User-Agent": USER_AGENT },
+        signal: AbortSignal.timeout(4000),
+      }),
+    ]);
+    const movies = mRes.ok ? new Set((await mRes.json()).map((x) => String(x?.tmdb_id || "")).filter(Boolean)) : (vixsrcCatalogCache.movies || new Set());
+    const tv = tvRes.ok ? new Set((await tvRes.json()).map((x) => String(x?.tmdb_id || "")).filter(Boolean)) : (vixsrcCatalogCache.tv || new Set());
+    vixsrcCatalogCache = { movies, tv, ts: Date.now() };
+  } catch {
+    // Keep prior cache or empty set on transient failure
+  }
+  return vixsrcCatalogCache;
+}
+
 function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }) {
   const s = season > 0 ? season : 1;
   const ep = episode > 0 ? episode : 1;
   const embedUrls = [];
-  const cleanTitleStr = encodeURIComponent(
-    (title || id || "").replace(/\[.*?\]|\(.*?\)|S\d+(-S\d+)?/gi, "").trim()
-  );
-
-  // 1. VidLink Cloud (4K Ultra HD) - Cleanest player, zero popups, subtitles, high-speed CDN, instant autoplay
   const vidTargetId = tmdbId || imdbId;
+  const cleanVidId = tmdbId || imdbId;
+
+  // 1. VidLink Cloud (4K Ultra HD)
   if (vidTargetId) {
     embedUrls.push({
+      key: "vidlink",
       name: "VidLink Cloud (4K)",
+      priority: 2,
+      quality: "4K",
       url: isSeries
         ? `https://vidlink.pro/tv/${vidTargetId}/${s}/${ep}?primaryColor=e50914&nextbutton=true&autoplay=true`
         : `https://vidlink.pro/movie/${vidTargetId}?primaryColor=e50914&autoplay=true`,
     });
   }
 
-  // 2. VidFast Pro (4K UHD)
-  if (vidTargetId) {
+  // 2. VixSrc Cloud (FHD) - Exact catalog verification supported
+  if (tmdbId) {
     embedUrls.push({
-      name: "VidFast Pro (4K)",
+      key: "vixsrc",
+      name: "VixSrc Cloud (FHD)",
+      priority: 1,
+      quality: "1080p",
       url: isSeries
-        ? `https://vidfast.pro/tv/${vidTargetId}/${s}/${ep}?autoPlay=true`
-        : `https://vidfast.pro/movie/${vidTargetId}?autoPlay=true`,
+        ? `https://vixsrc.to/tv/${tmdbId}/${s}/${ep}`
+        : `https://vixsrc.to/movie/${tmdbId}`,
     });
   }
 
-  // 3. AutoEmbed Cloud (HD)
-  const cleanVidId = tmdbId || imdbId;
+  // 3. AutoEmbed (Cloud HD) - Exact HTTP 200 vs 404 verification
   if (cleanVidId) {
     const idKind = String(cleanVidId).startsWith("tt") ? "imdb" : "tmdb";
     embedUrls.push({
+      key: "autoembed",
       name: "AutoEmbed (Cloud HD)",
+      priority: 1,
+      quality: "1080p",
       url: isSeries
         ? `https://autoembed.co/tv/${idKind}/${cleanVidId}-${s}-${ep}`
         : `https://autoembed.co/movie/${idKind}/${cleanVidId}`,
     });
   }
 
-  // 4. VidSrc Pro (.pm HD)
+  // 4. 2Embed (Multi-HD) - Verifies title & HD/CAM servers
   if (vidTargetId) {
     embedUrls.push({
-      name: "VidSrc Pro (HD)",
+      key: "twoembed",
+      name: "2Embed (Multi-HD)",
+      priority: 1,
+      quality: "HD",
       url: isSeries
-        ? `https://vidsrc.pm/embed/tv/${vidTargetId}/${s}/${ep}`
-        : `https://vidsrc.pm/embed/movie/${vidTargetId}`,
+        ? `https://www.2embed.cc/embedtv/${vidTargetId}&s=${s}&e=${ep}`
+        : `https://www.2embed.cc/embed/${vidTargetId}`,
     });
   }
 
-  // 5. VidSrc Cloud (.su HD)
+  // 5. NontonGo (Multi-Server) - Verifies watch source tokens & Asian/Bangla titles
   if (vidTargetId) {
     embedUrls.push({
-      name: "VidSrc Cloud (HD)",
-      url: isSeries
-        ? `https://vidsrc.su/embed/tv/${vidTargetId}/${s}/${ep}`
-        : `https://vidsrc.su/embed/movie/${vidTargetId}`,
-    });
-  }
-
-  // 6. VidSrc To (Global CDN)
-  if (vidTargetId) {
-    embedUrls.push({
-      name: "VidSrc To (Global)",
-      url: isSeries
-        ? `https://vidsrc.to/embed/tv/${vidTargetId}/${s}/${ep}`
-        : `https://vidsrc.to/embed/movie/${vidTargetId}`,
-    });
-  }
-
-  // 7. SmashyStream (Cinema HD)
-  if (imdbId) {
-    embedUrls.push({
-      name: "SmashyStream (Cinema HD)",
-      url: isSeries
-        ? `https://embed.smashystream.com/playere.php?imdb=${imdbId}&season=${s}&episode=${ep}`
-        : `https://embed.smashystream.com/playere.php?imdb=${imdbId}`,
-    });
-  } else if (tmdbId) {
-    embedUrls.push({
-      name: "SmashyStream (Cinema HD)",
-      url: isSeries
-        ? `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}&season=${s}&episode=${ep}`
-        : `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}`,
-    });
-  }
-
-  // 8. VidSrc Me (Classic Mirror)
-  if (tmdbId || imdbId) {
-    const meParam = tmdbId ? `tmdb=${tmdbId}` : `imdb=${imdbId}`;
-    embedUrls.push({
-      name: "VidSrc Me (Mirror)",
-      url: isSeries
-        ? `https://vidsrc.me/embed/tv?${meParam}&season=${s}&episode=${ep}`
-        : `https://vidsrc.me/embed/movie?${meParam}`,
-    });
-  }
-
-  // 9. NontonGo (Multi-Server Backup)
-  if (vidTargetId) {
-    embedUrls.push({
+      key: "nontongo",
       name: "NontonGo (Multi-Server)",
+      priority: 1,
+      quality: "HD",
       url: isSeries
         ? `https://www.nontongo.win/embed/tv/${vidTargetId}/${s}/${ep}`
         : `https://www.nontongo.win/embed/movie/${vidTargetId}`,
     });
   }
 
+  // 6. VidFast Pro (4K UHD)
+  if (vidTargetId) {
+    embedUrls.push({
+      key: "vidfast",
+      name: "VidFast Pro (4K)",
+      priority: 2,
+      quality: "4K",
+      url: isSeries
+        ? `https://vidfast.pro/tv/${vidTargetId}/${s}/${ep}?autoPlay=true`
+        : `https://vidfast.pro/movie/${vidTargetId}?autoPlay=true`,
+    });
+  }
+
+  // 7. VidSrc Me (Mirror)
+  if (tmdbId || imdbId) {
+    const meParam = tmdbId ? `tmdb=${tmdbId}` : `imdb=${imdbId}`;
+    embedUrls.push({
+      key: "vidsrc_me",
+      name: "VidSrc Me (Mirror)",
+      priority: 2,
+      quality: "1080p",
+      url: isSeries
+        ? `https://vidsrc.me/embed/tv?${meParam}&season=${s}&episode=${ep}`
+        : `https://vidsrc.me/embed/movie?${meParam}`,
+    });
+  }
+
+  // 8. VidSrc Pro (.pm HD)
+  if (vidTargetId) {
+    embedUrls.push({
+      key: "vidsrc_pm",
+      name: "VidSrc Pro (HD)",
+      priority: 2,
+      quality: "1080p",
+      url: isSeries
+        ? `https://vidsrc.pm/embed/tv/${vidTargetId}/${s}/${ep}`
+        : `https://vidsrc.pm/embed/movie/${vidTargetId}`,
+    });
+  }
+
+  // 9. VidSrc Cloud (.su HD)
+  if (vidTargetId) {
+    embedUrls.push({
+      key: "vidsrc_su",
+      name: "VidSrc Cloud (HD)",
+      priority: 2,
+      quality: "1080p",
+      url: isSeries
+        ? `https://vidsrc.su/embed/tv/${vidTargetId}/${s}/${ep}`
+        : `https://vidsrc.su/embed/movie/${vidTargetId}`,
+    });
+  }
+
+  // 10. VidRock (4K Stream)
+  if (vidTargetId) {
+    embedUrls.push({
+      key: "vidrock",
+      name: "VidRock (4K Stream)",
+      priority: 2,
+      quality: "4K",
+      url: isSeries
+        ? `https://vidrock.net/tv/${vidTargetId}/${s}/${ep}`
+        : `https://vidrock.net/movie/${vidTargetId}`,
+    });
+  }
+
+  // 11. Mapple (4K VIP)
+  if (tmdbId) {
+    embedUrls.push({
+      key: "mapple",
+      name: "Mapple (4K VIP)",
+      priority: 2,
+      quality: "4K",
+      url: isSeries
+        ? `https://mapple.tv/watch/tv/${tmdbId}-${s}-${ep}`
+        : `https://mapple.tv/watch/movie/${tmdbId}`,
+    });
+  }
+
+  // 12. SmashyStream (Cinema HD)
+  if (imdbId || tmdbId) {
+    const pParam = imdbId ? `imdb=${imdbId}` : `tmdb=${tmdbId}`;
+    embedUrls.push({
+      key: "smashy",
+      name: "SmashyStream (Cinema HD)",
+      priority: 3,
+      quality: "1080p",
+      url: isSeries
+        ? `https://embed.smashystream.com/playere.php?${pParam}&season=${s}&episode=${ep}`
+        : `https://embed.smashystream.com/playere.php?${pParam}`,
+    });
+  }
+
+  // 13. VidMario (Cloud Mirror)
+  if (vidTargetId) {
+    embedUrls.push({
+      key: "vidmario",
+      name: "VidMario (Cloud Mirror)",
+      priority: 3,
+      quality: "HD",
+      url: isSeries
+        ? `https://player.vidmario.net/embed/tv/${vidTargetId}/${s}/${ep}`
+        : `https://player.vidmario.net/embed/movie/${vidTargetId}`,
+    });
+  }
+
+  // 14. Frembed (Global Multi-Sub)
+  if (vidTargetId) {
+    embedUrls.push({
+      key: "frembed",
+      name: "Frembed (Multi-Sub)",
+      priority: 3,
+      quality: "HD",
+      url: isSeries
+        ? `https://frembed.lol/api/serie.php?id=${vidTargetId}&sa=${s}&epi=${ep}`
+        : `https://frembed.lol/api/film.php?id=${vidTargetId}`,
+    });
+  }
+
   return embedUrls;
+}
+
+const HARD_ERROR_RE = /<title[^>]*>\s*(?:404|media not found|not found|error|page not found|just a moment|attention required|502|503)/i;
+const CF_BLOCK_RE = /just a moment\.\.\.|cf-browser-verification|cf-chl-bypass|checking your browser before accessing/i;
+const BODY_MISSING_RE = /media not found|video not found|movie not found|episode not found|this video is unavailable|file was deleted|does not exist/i;
+
+async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }) {
+  const started = Date.now();
+  try {
+    if (server.key === "vixsrc") {
+      if (!tmdbId) return null;
+      const cat = await getVixSrcCatalogSets();
+      const set = isSeries ? cat.tv : cat.movies;
+      if (!set || set.size === 0) return null;
+      if (!set.has(String(tmdbId))) return null;
+      const r = await fetch(server.url, {
+        method: "GET",
+        redirect: "follow",
+        headers: { "User-Agent": USER_AGENT },
+        signal: AbortSignal.timeout(3000),
+      });
+      if (!r.ok) return null;
+      return {
+        name: server.name,
+        url: server.url,
+        quality: "FHD",
+        verifiedExact: true,
+        badge: "Verified",
+        ping_ms: Math.max(12, Date.now() - started),
+      };
+    }
+
+    const res = await fetch(server.url, {
+      method: "GET",
+      redirect: "follow",
+      headers: {
+        "User-Agent": USER_AGENT,
+        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        Referer: "https://www.google.com/",
+      },
+      signal: AbortSignal.timeout(3000),
+    });
+    const pingMs = Math.max(12, Date.now() - started);
+    if (!res.ok) return null;
+
+    const text = await res.text();
+    if (!text || text.length < 700) return null;
+    if (CF_BLOCK_RE.test(text) || HARD_ERROR_RE.test(text)) return null;
+
+    const titleMatch = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const pageTitle = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim() : "";
+
+    if (server.key === "autoembed") {
+      if (/media not found|not found|404/i.test(pageTitle) || BODY_MISSING_RE.test(text.slice(0, 3000))) {
+        return null;
+      }
+      if (isUnreleased) return null;
+      return {
+        name: server.name,
+        url: server.url,
+        quality: "1080p",
+        verifiedExact: true,
+        badge: "Verified",
+        ping_ms: pingMs,
+      };
+    }
+
+    if (server.key === "twoembed") {
+      if (!pageTitle || /^2embed\.cc\s*-\s*player$/i.test(pageTitle)) return null;
+      const goCount = (text.match(/\bgo\(['"]/g) || []).length;
+      if (goCount === 0) return null;
+      const hasHd = /Servers\s+HD/i.test(text);
+      if (isUnreleased && !hasHd) return null;
+      return {
+        name: hasHd ? "2Embed (Multi-HD)" : "2Embed (CAM/Mirror)",
+        url: server.url,
+        quality: hasHd ? "HD" : "CAM",
+        verifiedExact: hasHd,
+        badge: hasHd ? "Verified" : "Live",
+        ping_ms: pingMs,
+      };
+    }
+
+    if (server.key === "nontongo") {
+      const hasWatch = /nontongo\.win\/watch\//i.test(text);
+      if (!hasWatch || !pageTitle) return null;
+      if (isUnreleased) return null;
+      return {
+        name: server.name,
+        url: server.url,
+        quality: "HD",
+        verifiedExact: true,
+        badge: "Verified",
+        ping_ms: pingMs,
+      };
+    }
+
+    if (server.key === "mapple") {
+      if (!/mapple/i.test(pageTitle) || isUnreleased) return null;
+      return {
+        name: server.name,
+        url: server.url,
+        quality: "4K",
+        verifiedExact: true,
+        badge: "Verified",
+        ping_ms: pingMs,
+      };
+    }
+
+    if (server.key === "vidlink") {
+      if (isUnreleased) return null;
+      const hasTmdbArt = text.includes("image.tmdb.org") || text.includes("vidlink.pro");
+      if (!hasTmdbArt || text.length < 12000) return null;
+      return {
+        name: server.name,
+        url: server.url,
+        quality: "4K",
+        verifiedExact: text.length > 25000,
+        badge: text.length > 25000 ? "Verified" : "Live",
+        ping_ms: pingMs,
+      };
+    }
+
+    // Standard SPA / Embed Hosts (VidFast, VidSrc, VidRock, SmashyStream, VidMario, Frembed)
+    // Skip unverified SPA shells completely if title is confirmed unreleased
+    if (isUnreleased) return null;
+    if (BODY_MISSING_RE.test(text.replace(/<script[\s\S]*?<\/script>/gi, "").slice(0, 4000))) {
+      return null;
+    }
+    return {
+      name: server.name,
+      url: server.url,
+      quality: server.quality || "HD",
+      verifiedExact: false,
+      badge: "Live",
+      ping_ms: pingMs,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function verifyAvailableEmbedServers(candidates, context) {
+  if (!Array.isArray(candidates) || candidates.length === 0) return [];
+  const results = await Promise.all(candidates.map((s) => probeSingleEmbedServer(s, context)));
+  const alive = results.filter(Boolean);
+  const hasRealContentMatch = alive.some((s) => s.verifiedExact || s.quality === "CAM");
+  if (!hasRealContentMatch && !context?.hasDirectStreams) {
+    return [];
+  }
+  alive.sort((a, b) => {
+    if (Boolean(a.verifiedExact) !== Boolean(b.verifiedExact)) {
+      return a.verifiedExact ? -1 : 1;
+    }
+    if ((a.quality === "CAM") !== (b.quality === "CAM")) {
+      return a.quality === "CAM" ? 1 : -1;
+    }
+    return (a.ping_ms || 999) - (b.ping_ms || 999);
+  });
+  return alive;
 }
 
 let sportsCache = null;
@@ -2079,16 +2354,25 @@ async function handleSearch(params) {
   }
 
   const resultsLists = await Promise.all(searchPromises);
-  const seen = new Set();
+  const seen = new Map();
   const items = [];
 
-  // Priority: Interleave & deduplicate matches
+  // Priority: Interleave, deduplicate & enrich matches with TMDB IDs/posters
   for (const list of resultsLists) {
     for (const item of list) {
       if (!item || !item.id || !item.title) continue;
       const canon = getCanonical(item.title);
-      if (!canon || seen.has(canon)) continue;
-      seen.add(canon);
+      if (!canon) continue;
+      const existing = seen.get(canon);
+      if (existing) {
+        if (!existing.tmdb_id && item.tmdb_id) existing.tmdb_id = item.tmdb_id;
+        if (!existing.poster_url && item.poster_url) existing.poster_url = item.poster_url;
+        if ((!existing.imdb_rating || existing.imdb_rating === "8.0") && item.imdb_rating) {
+          existing.imdb_rating = item.imdb_rating;
+        }
+        continue;
+      }
+      seen.set(canon, item);
       items.push(item);
     }
   }
@@ -2800,15 +3084,16 @@ async function handleStreams(id, params) {
   const reqEpisode = parseInt(params.episode || params.e || "0", 10) || 0;
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
-  const cacheKey = `streams:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
-  const cached = streamsCache.get(cacheKey);
+  const forceRefresh = params.refresh === "1";
+  const cacheKey = `streams:v2:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {
       statusCode: 200,
       headers: {
         "Content-Type": "application/json",
         "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400"
+        "Cache-Control": "public, max-age=1800, s-maxage=1800, stale-while-revalidate=86400"
       },
       body: JSON.stringify(cached.data),
     };
@@ -2817,6 +3102,8 @@ async function handleStreams(id, params) {
   let imdbId = id.startsWith("tt") ? id : null;
   let tmdbId = (provider === "tmdb" && /^\d+$/.test(String(id))) ? String(id) : null;
   let subjectId = /^\d{15,20}$/.test(id) ? id : null;
+  let releaseDateStr = "";
+  let tmdbStatusStr = "";
 
   if (tmdbId) {
     const tmdbKind = isSeries ? "tv" : "movie";
@@ -2827,6 +3114,8 @@ async function handleStreams(id, params) {
         if (!imdbId && tmdbRes.data.external_ids?.imdb_id) {
           imdbId = tmdbRes.data.external_ids.imdb_id;
         }
+        releaseDateStr = tmdbRes.data.release_date || tmdbRes.data.first_air_date || "";
+        tmdbStatusStr = String(tmdbRes.data.status || "");
       }
     } catch {}
     if (!subjectId && title) {
@@ -2862,6 +3151,7 @@ async function handleStreams(id, params) {
             }
             if (first.release_date) {
               yearHint = extractYear(first.release_date);
+              releaseDateStr = String(first.release_date || "");
             }
             break;
           }
@@ -2873,6 +3163,23 @@ async function handleStreams(id, params) {
     }
   }
 
+  // Always resolve exact numeric TMDB ID from IMDb ID when missing!
+  if (!tmdbId && imdbId) {
+    try {
+      const findRes = await fetchTmdbJson(`/find/${encodeURIComponent(imdbId)}?external_source=imdb_id`, 2500);
+      if (findRes.ok && findRes.data) {
+        const tvHit = (findRes.data.tv_results || [])[0];
+        const movHit = (findRes.data.movie_results || [])[0];
+        const chosen = isSeries ? (tvHit || movHit) : (movHit || tvHit);
+        if (chosen?.id) {
+          tmdbId = String(chosen.id);
+          if (chosen === tvHit) isSeries = true;
+          releaseDateStr = chosen.release_date || chosen.first_air_date || releaseDateStr;
+        }
+      }
+    } catch {}
+  }
+
   if (!subjectId && title) {
     const mbMatch = await findMatchingMovieboxSubjectId(title, isSeries).catch(() => null);
     if (mbMatch) {
@@ -2882,29 +3189,35 @@ async function handleStreams(id, params) {
     }
   }
 
-  if (!tmdbId && !imdbId && title) {
+  if (!tmdbId && title) {
     try {
       const cleanQ = title.replace(/\[.*?\]|\(.*?\)|\bSeason\s*\d+(?:\s*-\s*\d+)?|\bS\d+(?:-S?\d+)?\b/gi, "").trim();
       const searchEndpoint = isSeries ? `/search/tv?query=${encodeURIComponent(cleanQ)}` : `/search/movie?query=${encodeURIComponent(cleanQ)}`;
       const sRes = await fetchTmdbJson(searchEndpoint, 2500);
       if (sRes.ok && Array.isArray(sRes.data?.results) && sRes.data.results[0]?.id) {
-        tmdbId = String(sRes.data.results[0].id);
+        const hit = sRes.data.results[0];
+        if (doesTitleRoughlyMatch(hit.title || hit.name, cleanQ)) {
+          tmdbId = String(hit.id);
+          releaseDateStr = hit.release_date || hit.first_air_date || releaseDateStr;
+        }
       } else {
         const multiRes = await fetchTmdbJson(`/search/multi?query=${encodeURIComponent(cleanQ)}`, 2500);
         if (multiRes.ok && Array.isArray(multiRes.data?.results)) {
-          const match = multiRes.data.results.find(r => r.media_type === "movie" || r.media_type === "tv");
+          const match = multiRes.data.results.find(r => (r.media_type === "movie" || r.media_type === "tv") && doesTitleRoughlyMatch(r.title || r.name, cleanQ));
           if (match?.id) {
             tmdbId = String(match.id);
             if (match.media_type === "tv") isSeries = true;
+            releaseDateStr = match.release_date || match.first_air_date || releaseDateStr;
           }
         }
       }
     } catch {}
   }
 
-  // Fetch Cinemeta and Moviebox Direct streams concurrently in parallel
-  const [cmMeta, directStreams] = await Promise.all([
+  // Fetch Cinemeta, TMDB release status (if date unknown), and Moviebox Direct streams concurrently
+  const [cmMeta, tmdbReleaseMeta, directStreams] = await Promise.all([
     (imdbId && !tmdbId) ? resolveCinemetaMeta(imdbId, isSeries).catch(() => null) : Promise.resolve(null),
+    (tmdbId && !releaseDateStr) ? fetchTmdbJson(`/${isSeries ? "tv" : "movie"}/${encodeURIComponent(tmdbId)}`, 2200).catch(() => null) : Promise.resolve(null),
     subjectId ? fetchMovieboxDirectStreams(subjectId, reqSeason, reqEpisode).catch(() => []) : Promise.resolve([])
   ]);
 
@@ -2912,11 +3225,29 @@ async function handleStreams(id, params) {
     if (cmMeta.tmdbId && !tmdbId) tmdbId = cmMeta.tmdbId;
     if (!isSeries && cmMeta.isSeries) isSeries = true;
   }
+  if (tmdbReleaseMeta?.ok && tmdbReleaseMeta.data) {
+    releaseDateStr = tmdbReleaseMeta.data.release_date || tmdbReleaseMeta.data.first_air_date || releaseDateStr;
+    tmdbStatusStr = String(tmdbReleaseMeta.data.status || tmdbStatusStr || "");
+  }
+
+  let isUnreleased = false;
+  if (releaseDateStr && /^\d{4}-\d{2}-\d{2}/.test(releaseDateStr)) {
+    const relMs = Date.parse(releaseDateStr);
+    if (Number.isFinite(relMs) && relMs > Date.now() + 2 * 86400000 && tmdbStatusStr !== "Released" && directStreams.length === 0) {
+      isUnreleased = true;
+    }
+  }
 
   const season = reqSeason > 0 ? reqSeason : 1;
   const episode = reqEpisode > 0 ? reqEpisode : 1;
   const isSeriesMode = isSeries || reqSeason > 0 || reqEpisode > 0;
-  const embedUrls = buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries: isSeriesMode, season, episode });
+  const candidateEmbeds = buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries: isSeriesMode, season, episode });
+  const verifiedEmbedUrls = await verifyAvailableEmbedServers(candidateEmbeds, {
+    tmdbId,
+    isSeries: isSeriesMode,
+    isUnreleased,
+    hasDirectStreams: directStreams.length > 0,
+  });
 
   const defaultStreamUrl = directStreams.length > 0 ? directStreams[0].proxy_url || directStreams[0].direct_url : null;
   const primaryResourceId = directStreams.length > 0 ? directStreams[0].resource_id : null;
@@ -2926,7 +3257,14 @@ async function handleStreams(id, params) {
     streams: directStreams,
     default_stream_url: defaultStreamUrl,
     resource_id: primaryResourceId,
-    embed_urls: embedUrls,
+    embed_urls: verifiedEmbedUrls,
+    verified: true,
+    total_checked: candidateEmbeds.length,
+    available_count: directStreams.length + verifiedEmbedUrls.length,
+    unreleased: isUnreleased,
+    release_date: releaseDateStr || null,
+    tmdb_id: tmdbId || null,
+    imdb_id: imdbId || null,
   };
 
   streamsCache.set(cacheKey, { ts: Date.now(), data: responseData });
@@ -2936,7 +3274,7 @@ async function handleStreams(id, params) {
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400"
+      "Cache-Control": forceRefresh ? "no-store" : "public, max-age=1800, s-maxage=1800, stale-while-revalidate=86400"
     },
     body: JSON.stringify(responseData),
   };

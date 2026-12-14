@@ -97,13 +97,13 @@ const PLATFORMS = [
     bg_gradient: "linear-gradient(135deg, rgba(239,68,68,0.35) 0%, rgba(45,18,18,0.92) 100%)",
   },
   {
-    key: "ullu",
-    name: "ULLU",
-    subtitle: "Indian Web Series",
-    badge: "150+ Series",
-    count_label: "158 Series",
-    color: "#EC4899",
-    bg_gradient: "linear-gradient(135deg, rgba(236,72,153,0.35) 0%, rgba(45,15,35,0.94) 100%)",
+    key: "bangladeshi",
+    name: "Chorki & BD",
+    subtitle: "Bangladeshi Movies & Series",
+    badge: "2,450+ Titles",
+    count_label: "2,456 Titles",
+    color: "#10B981",
+    bg_gradient: "linear-gradient(135deg, rgba(16,185,129,0.35) 0%, rgba(10,36,28,0.94) 100%)",
   },
 ];
 
@@ -115,7 +115,7 @@ const LANGUAGES = [
   { key: "spanish", name: "Spanish (Español)", flag: "🇪🇸", badge: "ESPAÑOL", color: "#F59E0B", subtitle: "Spanish & Latin Cinema" },
   { key: "french", name: "French (Français)", flag: "🇫🇷", badge: "FRANÇAIS", color: "#3B82F6", subtitle: "French Cinema & Series" },
   { key: "tamil_telugu", name: "Tamil & Telugu", flag: "🇮🇳", badge: "SOUTH CINEMA", color: "#F97316", subtitle: "Tollywood & Kollywood" },
-  { key: "bengali", name: "Bengali (বাংলা)", flag: "🇧🇩", badge: "বাংলা", color: "#10B981", subtitle: "Tollywood & Bangla Hits" },
+  { key: "bengali", name: "Bengali (বাংলা)", flag: "🇧🇩", badge: "বাংলা & BD", color: "#10B981", subtitle: "Bangladeshi, Chorki & Hoichoi" },
   { key: "german", name: "German (Deutsch)", flag: "🇩🇪", badge: "DEUTSCH", color: "#6366F1", subtitle: "Dark, 1899 & Cinema" },
   { key: "italian", name: "Italian (Italiano)", flag: "🇮🇹", badge: "ITALIANO", color: "#14B8A6", subtitle: "Cinema Italiano" },
   { key: "arabic", name: "Arabic (العربية)", flag: "🇸🇦", badge: "العربية", color: "#84CC16", subtitle: "Arab Cinema & Dramas" },
@@ -160,9 +160,11 @@ const LANGUAGE_SEEDS = {
     "Devara: Part 1", "Kalki 2898 AD", "Vikram", "Ponniyin Selvan", "Master", "The Greatest of All Time"
   ],
   bengali: [
-    "Detective Byomkesh Bakshy!", "Pather Panchali", "Asur", "Feluda", "Gumnaami",
-    "Chander Pahar", "Sharey Showlo", "Ballabhpurer Roopkotha", "Mahananda", "Aparajito",
-    "Professor Shonku", "Taqdeer", "Karagar", "Kishore Kumar Junior", "Dracula Sir"
+    "Toofan", "Hawa", "Priyotoma", "Surongo", "Taandob", "Utshob", "Poran",
+    "Mirror Game", "Monpura", "Dhaka Attack", "Borbaad", "Kajolrekha",
+    "Mohanagar", "Karagar", "Taqdeer", "Kaiser", "Syndicate",
+    "Myself Allen Swapan", "Pett Kata Shaw", "Feu", "Guti", "Bachelor Point",
+    "Detective Byomkesh Bakshy!", "Pather Panchali", "Asur", "Feluda"
   ],
   german: [
     "Dark", "1899", "All Quiet on the Western Front", "Babylon Berlin", "The Lives of Others",
@@ -1245,6 +1247,35 @@ const ULLU_CURATED_SHOWS = [
   { id: { provider: "tmdb", value: "92862" }, tmdb_id: "92862", title: "Size Matters", media_type: "series", year: "2019", rating: "7.2", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/eH6hLEXTcm6is8FumeMtEAeqS6E.jpg" },
 ];
 
+const BANGLADESHI_CURATED_CATALOG = [
+  { id: { provider: "tmdb", value: "1216385" }, tmdb_id: "1216385", title: "Toofan", media_type: "movie", year: "2024", rating: "8.0", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/pgkrMs6XKEcJhVPHsA0bZRQJbDx.jpg" },
+  { id: { provider: "tmdb", value: "128073" }, tmdb_id: "128073", title: "Mohanagar", media_type: "series", year: "2021", rating: "8.1", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/bhmI8l62JIc0AuURN4ZL7i6t82K.jpg" },
+  { id: { provider: "tmdb", value: "925715" }, tmdb_id: "925715", title: "Hawa", media_type: "movie", year: "2022", rating: "7.1", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/19JrYJIicR7vqiDmjdsTRXUHMFK.jpg" },
+  { id: { provider: "tmdb", value: "207305" }, tmdb_id: "207305", title: "Karagar", media_type: "series", year: "2022", rating: "7.3", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/8tLoJ31NLwhlP5PjJItBCptRV4t.jpg" },
+  { id: { provider: "tmdb", value: "1055288" }, tmdb_id: "1055288", title: "Surongo", media_type: "movie", year: "2023", rating: "7.0", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/q5OshR7S6ZKWvPr5lqIh5hfUxo2.jpg" },
+  { id: { provider: "tmdb", value: "114809" }, tmdb_id: "114809", title: "Taqdeer", media_type: "series", year: "2020", rating: "7.9", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/nXgDr8WmsTRkzHvAKqYuLN991lS.jpg" },
+  { id: { provider: "tmdb", value: "1032048" }, tmdb_id: "1032048", title: "Priyotoma", media_type: "movie", year: "2023", rating: "6.2", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/bbVlVUS5KAO0XLKhSr5oNbbRXbG.jpg" },
+  { id: { provider: "tmdb", value: "204740" }, tmdb_id: "204740", title: "Kaiser", media_type: "series", year: "2022", rating: "8.2", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/drV0HP8Mf5DZnp4y15PEU34SEqi.jpg" },
+  { id: { provider: "tmdb", value: "1396122" }, tmdb_id: "1396122", title: "Taandob", media_type: "movie", year: "2025", rating: "7.8", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/iplMLlXU1BgmTz4xviILTOlECYL.jpg" },
+  { id: { provider: "tmdb", value: "205845" }, tmdb_id: "205845", title: "Syndicate", media_type: "series", year: "2022", rating: "7.5", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/si5X3UeJNiwQKkR5iV4pWpn5szy.jpg" },
+  { id: { provider: "tmdb", value: "1443184" }, tmdb_id: "1443184", title: "Utshob", media_type: "movie", year: "2025", rating: "8.7", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/oA3mmn4fqiNVbspRsON1gVEHOzG.jpg" },
+  { id: { provider: "tmdb", value: "219324" }, tmdb_id: "219324", title: "Myself Allen Swapan", media_type: "series", year: "2023", rating: "8.1", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/3ew3uTW9qlzHHafyXDWLHoXoqyX.jpg" },
+  { id: { provider: "tmdb", value: "865951" }, tmdb_id: "865951", title: "Poran", media_type: "movie", year: "2022", rating: "7.3", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/yaiVJIEoPmwxXz1LZyjNT5fCpgx.jpg" },
+  { id: { provider: "tmdb", value: "197610" }, tmdb_id: "197610", title: "Pett Kata Shaw", media_type: "series", year: "2022", rating: "7.4", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/dNQ2bAOiZLJdQoYEFz0wWhOKgZV.jpg" },
+  { id: { provider: "tmdb", value: "418325" }, tmdb_id: "418325", title: "Mirror Game (Aynabaji)", media_type: "movie", year: "2016", rating: "7.9", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/1Cz5Q7PH2JklNV7OzMkTenPGrEf.jpg" },
+  { id: { provider: "tmdb", value: "91777" }, tmdb_id: "91777", title: "Monpura", media_type: "movie", year: "2009", rating: "7.8", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/b4brqc4JBjXYy8thlKAoP5jFVH0.jpg" },
+  { id: { provider: "tmdb", value: "158036" }, tmdb_id: "158036", title: "Bachelor Point", media_type: "series", year: "2018", rating: "8.4", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/1GoiEwNggkR0vxVS1WnQXLaiqTk.jpg" },
+  { id: { provider: "tmdb", value: "217103" }, tmdb_id: "217103", title: "Guti", media_type: "series", year: "2023", rating: "7.0", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/d8XvnfOJg7Az34N4jeCvy9KD3om.jpg" },
+  { id: { provider: "tmdb", value: "282310" }, tmdb_id: "282310", title: "Feu", media_type: "series", year: "2025", rating: "7.8", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/xIEoQcBq7dTkGOGlCvy7yvHVzLC.jpg" },
+  { id: { provider: "tmdb", value: "1016346" }, tmdb_id: "1016346", title: "MR-9: Do or Die", media_type: "movie", year: "2023", rating: "6.3", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/yF2g3MDacpZTMywh97qghW6Y0H4.jpg" },
+  { id: { provider: "tmdb", value: "482239" }, tmdb_id: "482239", title: "Dhaka Attack", media_type: "movie", year: "2017", rating: "6.7", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/9XSCOyTZ3g0qo0LVCkcxxzT8JwT.jpg" },
+  { id: { provider: "tmdb", value: "1374290" }, tmdb_id: "1374290", title: "Borbaad", media_type: "movie", year: "2025", rating: "7.0", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/jpvptCCkoF85hZL3xd6olSAg8qc.jpg" },
+  { id: { provider: "tmdb", value: "1219527" }, tmdb_id: "1219527", title: "Kajolrekha", media_type: "movie", year: "2024", rating: "8.3", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/sFlQlnkq1KbbmU6NbRj1SdZdCfW.jpg" },
+  { id: { provider: "tmdb", value: "1542995" }, tmdb_id: "1542995", title: "Bonolota Express", media_type: "movie", year: "2026", rating: "8.5", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/h6nITbbSobZ0EwU6Dcw6LGZOZYA.jpg" },
+  { id: { provider: "tmdb", value: "241223" }, tmdb_id: "241223", title: "Mobaroknama", media_type: "series", year: "2023", rating: "9.0", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/6JA13pjGD5pI8tAnmmkSHhoFQX0.jpg" },
+  { id: { provider: "tmdb", value: "89324" }, tmdb_id: "89324", title: "Dhaka Metro", media_type: "series", year: "2019", rating: "8.0", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/zTyzzA34xcGR4NizNyrFVrYKb0U.jpg" }
+];
+
 async function fetchTmdbDiscoverPlatform({ platform, displayName, tag, queries, curated = [], page, params }) {
   const mediaType = (params.media_type || "all").toLowerCase();
   const responses = await Promise.all(
@@ -1262,8 +1293,10 @@ async function fetchTmdbDiscoverPlatform({ platform, displayName, tag, queries, 
   const seen = new Set();
   const items = [];
 
-  if (page === 1 && mediaType !== "movie" && params.sort_by !== "rating") {
+  if (page === 1 && params.sort_by !== "rating") {
     for (const entry of curated) {
+      if (mediaType === "movie" && entry.media_type !== "movie") continue;
+      if ((mediaType === "tv" || mediaType === "series") && entry.media_type !== "series") continue;
       const canon = getCanonical(entry.title);
       if (canon && !seen.has(canon)) {
         seen.add(canon);
@@ -1377,6 +1410,50 @@ async function handleUlluPlatform(page, params) {
   });
 }
 
+async function handleBangladeshiPlatform(page, params, forceType = null) {
+  const mediaType = (forceType || params.media_type || "all").toLowerCase();
+  const sortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=3"
+    : params.sort_by === "date"
+      ? "first_air_date.desc"
+      : "popularity.desc";
+  const movieSortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=5"
+    : params.sort_by === "date"
+      ? "primary_release_date.desc"
+      : "popularity.desc";
+
+  // TMDB Origin Country BD (2,300+ movies & 150+ series) + Chorki Company ID 157210 + Bengali language
+  const queries = [];
+  if (mediaType === "movie") {
+    queries.push({ type: "movie", path: `/discover/movie?with_origin_country=BD&sort_by=${movieSortMode}&page=${page}` });
+    queries.push({ type: "movie", path: `/discover/movie?with_companies=157210&sort_by=${movieSortMode}&page=${page}` });
+    queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&sort_by=${movieSortMode}&page=${page}` });
+  } else if (mediaType === "tv" || mediaType === "series") {
+    queries.push({ type: "series", path: `/discover/tv?with_origin_country=BD&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?with_companies=157210&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?with_original_language=bn&sort_by=${sortMode}&page=${page}` });
+  } else {
+    queries.push({ type: "movie", path: `/discover/movie?with_origin_country=BD&sort_by=${movieSortMode}&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?with_origin_country=BD&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "movie", path: `/discover/movie?with_companies=157210&sort_by=${movieSortMode}&page=${page}` });
+  }
+
+  return fetchTmdbDiscoverPlatform({
+    platform: "bangladeshi",
+    displayName: mediaType === "tv" || mediaType === "series"
+      ? "Bangladeshi Web Series & Chorki"
+      : mediaType === "movie"
+        ? "Bangladeshi Movies (Movie BD)"
+        : "Bangladeshi Movies & Web Series",
+    tag: "Bangla BD",
+    queries,
+    curated: BANGLADESHI_CURATED_CATALOG,
+    page,
+    params: forceType ? { ...params, media_type: forceType } : params,
+  });
+}
+
 async function handlePlatformContent(params) {
   const rawName = (params.name || "netflix").toLowerCase().replace(/[\s-]/g, "_");
   const page = Math.max(1, parseInt(params.page || "1", 10));
@@ -1384,6 +1461,12 @@ async function handlePlatformContent(params) {
 
   if (["jiohotstar", "jio_hotstar", "jiocinema", "jio", "hotstar"].includes(rawName)) {
     return handleJioHotstarPlatform(page, params);
+  }
+  if (["bangladeshi", "bangladesh", "bd", "moviebd", "movie_bd", "bangla", "bangla_movies", "bd_movies", "bdmovies", "chorki", "bongo", "bioscope", "dhallywood", "natok"].includes(rawName)) {
+    return handleBangladeshiPlatform(page, params);
+  }
+  if (["bd_series", "bdseries", "bangladeshi_series"].includes(rawName)) {
+    return handleBangladeshiPlatform(page, params, "series");
   }
   if (["ullu", "ullu_series", "ullu_webseries"].includes(rawName)) {
     return handleUlluPlatform(page, params);
@@ -1592,6 +1675,19 @@ async function handleLanguageContent(params) {
   else upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=netflix&items_per_page=30`;
 
   const fetchPromises = [];
+  if (langKey === "bengali") {
+    fetchPromises.push(
+      fetchTmdbJson(`/discover/movie?with_origin_country=BD&sort_by=popularity.desc&page=${page}`)
+        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "BD Movie")).filter(Boolean) : []))
+        .catch(() => []),
+      fetchTmdbJson(`/discover/tv?with_origin_country=BD&sort_by=popularity.desc&page=${page}`)
+        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "BD Series")).filter(Boolean) : []))
+        .catch(() => []),
+      fetchTmdbJson(`/discover/movie?with_original_language=bn&sort_by=popularity.desc&page=${page}`)
+        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "Bangla")).filter(Boolean) : []))
+        .catch(() => [])
+    );
+  }
   if (upstreamUrl) {
     fetchPromises.push(
       fetch(upstreamUrl, { headers: { "User-Agent": USER_AGENT } })
@@ -1891,6 +1987,11 @@ async function handleSearch(params) {
       fetch(`https://api2.imdb4.shop/suggest.php?q=${encodeURIComponent(term.toLowerCase())}&p=24`, { headers: { "User-Agent": USER_AGENT } })
         .then(r => r.json())
         .then(j => (j.results || []).map(mapItem).filter(Boolean))
+        .catch(() => [])
+    );
+    searchPromises.push(
+      fetchTmdbJson(`/search/multi?query=${encodeURIComponent(term)}&page=1`)
+        .then(r => (r.ok && r.data?.results ? r.data.results.filter(x => x && x.poster_path && (x.media_type === "movie" || x.media_type === "tv")).map(x => mapTmdbDiscoverItem(x, x.media_type === "tv" ? "series" : "movie", x.media_type === "tv" ? "TV Series" : "Movie")).filter(Boolean) : []))
         .catch(() => [])
     );
   }

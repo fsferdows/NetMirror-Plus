@@ -1717,13 +1717,14 @@ body {
 .ott-hoichoi:hover { border-color: #ef4444; box-shadow: 0 12px 28px rgba(239, 68, 68, 0.4); }
 .ott-hoichoi:hover::before { background: #ef4444; }
 
-.ott-ullu .ott-logo {
-  background: linear-gradient(135deg, #f472b6 0%, #ec4899 55%, #a855f7 100%);
+.ott-chorki .ott-logo {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #06b6d4 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  font-size: 16.5px;
 }
-.ott-ullu:hover { border-color: #ec4899; box-shadow: 0 12px 28px rgba(236, 72, 153, 0.45); }
-.ott-ullu:hover::before { background: linear-gradient(90deg, #ec4899, #a855f7); }
+.ott-chorki:hover { border-color: #10b981; box-shadow: 0 12px 28px rgba(16, 185, 129, 0.45); }
+.ott-chorki:hover::before { background: linear-gradient(90deg, #10b981, #ef4444); }
 
 /* Universe & Studio Chips Bar */
 .universe-chips-bar {

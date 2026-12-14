@@ -173,7 +173,8 @@
     primeRailSection: document.getElementById('primeRailSection'),
     jiohotstarRailSection: document.getElementById('jiohotstarRailSection'),
     disneyRailSection: document.getElementById('disneyRailSection'),
-    ulluRailSection: document.getElementById('ulluRailSection'),
+    bdMoviesRailSection: document.getElementById('bdMoviesRailSection'),
+    bdSeriesRailSection: document.getElementById('bdSeriesRailSection'),
     moviesRailSection: document.getElementById('moviesRailSection'),
     seriesRailSection: document.getElementById('seriesRailSection'),
     actionRailSection: document.getElementById('actionRailSection'),
@@ -194,7 +195,8 @@
     primeCarousel: document.getElementById('primeCarousel'),
     jiohotstarCarousel: document.getElementById('jiohotstarCarousel'),
     disneyCarousel: document.getElementById('disneyCarousel'),
-    ulluCarousel: document.getElementById('ulluCarousel'),
+    bdMoviesCarousel: document.getElementById('bdMoviesCarousel'),
+    bdSeriesCarousel: document.getElementById('bdSeriesCarousel'),
     moviesCarousel: document.getElementById('moviesCarousel'),
     seriesCarousel: document.getElementById('seriesCarousel'),
     actionCarousel: document.getElementById('actionCarousel'),
@@ -1847,17 +1849,31 @@ const DEFAULT_SHOWCASE_CATALOG = {
       "media_type": "tv"
     }
   ],
-  "ullu": [
-    { "id": { "provider": "tmdb", "value": "97072" }, "tmdb_id": "97072", "title": "Charmsukh", "year": "2019", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/6Kt9zIsrtqs1x1XyNFxOeEjlkKB.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "125364" }, "tmdb_id": "125364", "title": "Palang Tod", "year": "2020", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/3jAeJu40uKy0ondWdzQxu0A97MT.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "237560" }, "tmdb_id": "237560", "title": "Chachi No.1", "year": "2023", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/mZI0Zdfh2fCAoL9vbZhmTmh7Dob.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "102790" }, "tmdb_id": "102790", "title": "Riti Riwaj", "year": "2020", "rating": 6.0, "poster_url": "https://image.tmdb.org/t/p/w500/iPrnyIxy5Zyp1eHFbIMlAXFXLtN.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "99292" }, "tmdb_id": "99292", "title": "Kavita Bhabhi", "year": "2020", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/90klBhJAEFAtNskA5NUWsaK9BFt.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "129155" }, "tmdb_id": "129155", "title": "Dunali", "year": "2021", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/vpWxLTvREEaZaQccWZUoDRBDca2.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "85648" }, "tmdb_id": "85648", "title": "Wanna Have A Good Time", "year": "2019", "rating": 6.4, "poster_url": "https://image.tmdb.org/t/p/w500/moCd79aZINa4OnLX9xhI2txCWH9.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "99291" }, "tmdb_id": "99291", "title": "Tadap", "year": "2019", "rating": 6.0, "poster_url": "https://image.tmdb.org/t/p/w500/yjXVGfkmlj3Pg2lSmmnInFXu4df.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "216701" }, "tmdb_id": "216701", "title": "Shahad", "year": "2022", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/8mzpaMaRFLK150iS3yVGa9ovc42.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "92862" }, "tmdb_id": "92862", "title": "Size Matters", "year": "2019", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/eH6hLEXTcm6is8FumeMtEAeqS6E.jpg", "tag": "ULLU", "media_type": "tv" }
+  "bdmovies": [
+    { "id": { "provider": "tmdb", "value": "1216385" }, "tmdb_id": "1216385", "title": "Toofan", "year": "2024", "rating": 8.0, "poster_url": "https://image.tmdb.org/t/p/w500/pgkrMs6XKEcJhVPHsA0bZRQJbDx.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "925715" }, "tmdb_id": "925715", "title": "Hawa", "year": "2022", "rating": 7.1, "poster_url": "https://image.tmdb.org/t/p/w500/19JrYJIicR7vqiDmjdsTRXUHMFK.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1055288" }, "tmdb_id": "1055288", "title": "Surongo", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/q5OshR7S6ZKWvPr5lqIh5hfUxo2.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1032048" }, "tmdb_id": "1032048", "title": "Priyotoma", "year": "2023", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/bbVlVUS5KAO0XLKhSr5oNbbRXbG.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1396122" }, "tmdb_id": "1396122", "title": "Taandob", "year": "2025", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/iplMLlXU1BgmTz4xviILTOlECYL.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1443184" }, "tmdb_id": "1443184", "title": "Utshob", "year": "2025", "rating": 8.7, "poster_url": "https://image.tmdb.org/t/p/w500/oA3mmn4fqiNVbspRsON1gVEHOzG.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "865951" }, "tmdb_id": "865951", "title": "Poran", "year": "2022", "rating": 7.3, "poster_url": "https://image.tmdb.org/t/p/w500/yaiVJIEoPmwxXz1LZyjNT5fCpgx.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "418325" }, "tmdb_id": "418325", "title": "Mirror Game (Aynabaji)", "year": "2016", "rating": 7.9, "poster_url": "https://image.tmdb.org/t/p/w500/1Cz5Q7PH2JklNV7OzMkTenPGrEf.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "91777" }, "tmdb_id": "91777", "title": "Monpura", "year": "2009", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/b4brqc4JBjXYy8thlKAoP5jFVH0.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1016346" }, "tmdb_id": "1016346", "title": "MR-9: Do or Die", "year": "2023", "rating": 6.3, "poster_url": "https://image.tmdb.org/t/p/w500/yF2g3MDacpZTMywh97qghW6Y0H4.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "482239" }, "tmdb_id": "482239", "title": "Dhaka Attack", "year": "2017", "rating": 6.7, "poster_url": "https://image.tmdb.org/t/p/w500/9XSCOyTZ3g0qo0LVCkcxxzT8JwT.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1374290" }, "tmdb_id": "1374290", "title": "Borbaad", "year": "2025", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/jpvptCCkoF85hZL3xd6olSAg8qc.jpg", "tag": "BD Movie", "media_type": "movie" }
+  ],
+  "bdseries": [
+    { "id": { "provider": "tmdb", "value": "128073" }, "tmdb_id": "128073", "title": "Mohanagar", "year": "2021", "rating": 8.1, "poster_url": "https://image.tmdb.org/t/p/w500/bhmI8l62JIc0AuURN4ZL7i6t82K.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "207305" }, "tmdb_id": "207305", "title": "Karagar", "year": "2022", "rating": 7.3, "poster_url": "https://image.tmdb.org/t/p/w500/8tLoJ31NLwhlP5PjJItBCptRV4t.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "114809" }, "tmdb_id": "114809", "title": "Taqdeer", "year": "2020", "rating": 7.9, "poster_url": "https://image.tmdb.org/t/p/w500/nXgDr8WmsTRkzHvAKqYuLN991lS.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "204740" }, "tmdb_id": "204740", "title": "Kaiser", "year": "2022", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/drV0HP8Mf5DZnp4y15PEU34SEqi.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "205845" }, "tmdb_id": "205845", "title": "Syndicate", "year": "2022", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/si5X3UeJNiwQKkR5iV4pWpn5szy.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "219324" }, "tmdb_id": "219324", "title": "Myself Allen Swapan", "year": "2023", "rating": 8.1, "poster_url": "https://image.tmdb.org/t/p/w500/3ew3uTW9qlzHHafyXDWLHoXoqyX.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "197610" }, "tmdb_id": "197610", "title": "Pett Kata Shaw", "year": "2022", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/dNQ2bAOiZLJdQoYEFz0wWhOKgZV.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "282310" }, "tmdb_id": "282310", "title": "Feu", "year": "2025", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/xIEoQcBq7dTkGOGlCvy7yvHVzLC.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "217103" }, "tmdb_id": "217103", "title": "Guti", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/d8XvnfOJg7Az34N4jeCvy9KD3om.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "158036" }, "tmdb_id": "158036", "title": "Bachelor Point", "year": "2018", "rating": 8.4, "poster_url": "https://image.tmdb.org/t/p/w500/1GoiEwNggkR0vxVS1WnQXLaiqTk.jpg", "tag": "BD Series", "media_type": "tv" }
   ],
   "disney": [
     {
@@ -4438,17 +4454,31 @@ const DEFAULT_SHOWCASE_CATALOG = {
       "media_type": "tv"
     }
   ],
-  "ullu": [
-    { "id": { "provider": "tmdb", "value": "97072" }, "tmdb_id": "97072", "title": "Charmsukh", "year": "2019", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/6Kt9zIsrtqs1x1XyNFxOeEjlkKB.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "125364" }, "tmdb_id": "125364", "title": "Palang Tod", "year": "2020", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/3jAeJu40uKy0ondWdzQxu0A97MT.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "237560" }, "tmdb_id": "237560", "title": "Chachi No.1", "year": "2023", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/mZI0Zdfh2fCAoL9vbZhmTmh7Dob.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "102790" }, "tmdb_id": "102790", "title": "Riti Riwaj", "year": "2020", "rating": 6.0, "poster_url": "https://image.tmdb.org/t/p/w500/iPrnyIxy5Zyp1eHFbIMlAXFXLtN.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "99292" }, "tmdb_id": "99292", "title": "Kavita Bhabhi", "year": "2020", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/90klBhJAEFAtNskA5NUWsaK9BFt.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "129155" }, "tmdb_id": "129155", "title": "Dunali", "year": "2021", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/vpWxLTvREEaZaQccWZUoDRBDca2.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "85648" }, "tmdb_id": "85648", "title": "Wanna Have A Good Time", "year": "2019", "rating": 6.4, "poster_url": "https://image.tmdb.org/t/p/w500/moCd79aZINa4OnLX9xhI2txCWH9.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "99291" }, "tmdb_id": "99291", "title": "Tadap", "year": "2019", "rating": 6.0, "poster_url": "https://image.tmdb.org/t/p/w500/yjXVGfkmlj3Pg2lSmmnInFXu4df.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "216701" }, "tmdb_id": "216701", "title": "Shahad", "year": "2022", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/8mzpaMaRFLK150iS3yVGa9ovc42.jpg", "tag": "ULLU", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "92862" }, "tmdb_id": "92862", "title": "Size Matters", "year": "2019", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/eH6hLEXTcm6is8FumeMtEAeqS6E.jpg", "tag": "ULLU", "media_type": "tv" }
+  "bdmovies": [
+    { "id": { "provider": "tmdb", "value": "1216385" }, "tmdb_id": "1216385", "title": "Toofan", "year": "2024", "rating": 8.0, "poster_url": "https://image.tmdb.org/t/p/w500/pgkrMs6XKEcJhVPHsA0bZRQJbDx.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "925715" }, "tmdb_id": "925715", "title": "Hawa", "year": "2022", "rating": 7.1, "poster_url": "https://image.tmdb.org/t/p/w500/19JrYJIicR7vqiDmjdsTRXUHMFK.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1055288" }, "tmdb_id": "1055288", "title": "Surongo", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/q5OshR7S6ZKWvPr5lqIh5hfUxo2.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1032048" }, "tmdb_id": "1032048", "title": "Priyotoma", "year": "2023", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/bbVlVUS5KAO0XLKhSr5oNbbRXbG.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1396122" }, "tmdb_id": "1396122", "title": "Taandob", "year": "2025", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/iplMLlXU1BgmTz4xviILTOlECYL.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1443184" }, "tmdb_id": "1443184", "title": "Utshob", "year": "2025", "rating": 8.7, "poster_url": "https://image.tmdb.org/t/p/w500/oA3mmn4fqiNVbspRsON1gVEHOzG.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "865951" }, "tmdb_id": "865951", "title": "Poran", "year": "2022", "rating": 7.3, "poster_url": "https://image.tmdb.org/t/p/w500/yaiVJIEoPmwxXz1LZyjNT5fCpgx.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "418325" }, "tmdb_id": "418325", "title": "Mirror Game (Aynabaji)", "year": "2016", "rating": 7.9, "poster_url": "https://image.tmdb.org/t/p/w500/1Cz5Q7PH2JklNV7OzMkTenPGrEf.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "91777" }, "tmdb_id": "91777", "title": "Monpura", "year": "2009", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/b4brqc4JBjXYy8thlKAoP5jFVH0.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1016346" }, "tmdb_id": "1016346", "title": "MR-9: Do or Die", "year": "2023", "rating": 6.3, "poster_url": "https://image.tmdb.org/t/p/w500/yF2g3MDacpZTMywh97qghW6Y0H4.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "482239" }, "tmdb_id": "482239", "title": "Dhaka Attack", "year": "2017", "rating": 6.7, "poster_url": "https://image.tmdb.org/t/p/w500/9XSCOyTZ3g0qo0LVCkcxxzT8JwT.jpg", "tag": "BD Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1374290" }, "tmdb_id": "1374290", "title": "Borbaad", "year": "2025", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/jpvptCCkoF85hZL3xd6olSAg8qc.jpg", "tag": "BD Movie", "media_type": "movie" }
+  ],
+  "bdseries": [
+    { "id": { "provider": "tmdb", "value": "128073" }, "tmdb_id": "128073", "title": "Mohanagar", "year": "2021", "rating": 8.1, "poster_url": "https://image.tmdb.org/t/p/w500/bhmI8l62JIc0AuURN4ZL7i6t82K.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "207305" }, "tmdb_id": "207305", "title": "Karagar", "year": "2022", "rating": 7.3, "poster_url": "https://image.tmdb.org/t/p/w500/8tLoJ31NLwhlP5PjJItBCptRV4t.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "114809" }, "tmdb_id": "114809", "title": "Taqdeer", "year": "2020", "rating": 7.9, "poster_url": "https://image.tmdb.org/t/p/w500/nXgDr8WmsTRkzHvAKqYuLN991lS.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "204740" }, "tmdb_id": "204740", "title": "Kaiser", "year": "2022", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/drV0HP8Mf5DZnp4y15PEU34SEqi.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "205845" }, "tmdb_id": "205845", "title": "Syndicate", "year": "2022", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/si5X3UeJNiwQKkR5iV4pWpn5szy.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "219324" }, "tmdb_id": "219324", "title": "Myself Allen Swapan", "year": "2023", "rating": 8.1, "poster_url": "https://image.tmdb.org/t/p/w500/3ew3uTW9qlzHHafyXDWLHoXoqyX.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "197610" }, "tmdb_id": "197610", "title": "Pett Kata Shaw", "year": "2022", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/dNQ2bAOiZLJdQoYEFz0wWhOKgZV.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "282310" }, "tmdb_id": "282310", "title": "Feu", "year": "2025", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/xIEoQcBq7dTkGOGlCvy7yvHVzLC.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "217103" }, "tmdb_id": "217103", "title": "Guti", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/d8XvnfOJg7Az34N4jeCvy9KD3om.jpg", "tag": "BD Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "158036" }, "tmdb_id": "158036", "title": "Bachelor Point", "year": "2018", "rating": 8.4, "poster_url": "https://image.tmdb.org/t/p/w500/1GoiEwNggkR0vxVS1WnQXLaiqTk.jpg", "tag": "BD Series", "media_type": "tv" }
   ],
   "disney": [
     {
@@ -4927,12 +4957,20 @@ const DEFAULT_SHOWCASE_CATALOG = {
       defaultTag: 'Disney+'
     },
     {
-      key: 'ullu',
-      carouselEl: () => el.ulluCarousel,
-      sectionEl: () => el.ulluRailSection,
-      title: 'ULLU Web Series',
-      endpoint: '/discover/tv?with_networks=2902&sort_by=popularity.desc',
-      defaultTag: 'ULLU'
+      key: 'bdmovies',
+      carouselEl: () => el.bdMoviesCarousel,
+      sectionEl: () => el.bdMoviesRailSection,
+      title: 'Bangladeshi Movies (Movie BD)',
+      endpoint: '/discover/movie?with_origin_country=BD&sort_by=popularity.desc',
+      defaultTag: 'BD Movie'
+    },
+    {
+      key: 'bdseries',
+      carouselEl: () => el.bdSeriesCarousel,
+      sectionEl: () => el.bdSeriesRailSection,
+      title: 'Bangladeshi Web Series',
+      endpoint: '/discover/tv?with_origin_country=BD&sort_by=popularity.desc',
+      defaultTag: 'BD Series'
     },
     {
       key: 'movies',
@@ -5186,7 +5224,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       }
 
       let mapped = results.map(item => mapTmdbItem(item, cat.defaultTag)).filter(Boolean);
-      if (cat.key === 'jiohotstar' || cat.key === 'ullu') {
+      if (cat.key === 'jiohotstar' || cat.key === 'bdmovies' || cat.key === 'bdseries') {
         const flagship = getFallbackCatalogForCategory(cat.key);
         const seenIds = new Set(flagship.map(x => String(x.tmdb_id || getMediaIdValue(x))));
         mapped = [...flagship, ...mapped.filter(x => !seenIds.has(String(x.tmdb_id || getMediaIdValue(x))))];
@@ -7766,6 +7804,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
     viu: { name: 'Viu Asian Dramas', badge: 'VIU', color: '#f59e0b', desc: 'The leading platform for Asian entertainment: Korean dramas, Japanese anime, Hong Kong action, and Thai romance.' },
     vivamax: { name: 'Vivamax Filipino', badge: 'VIVAMAX', color: '#f97316', desc: 'Philippines premier streaming platform featuring Filipino cinema, exclusive romance, drama, and thrillers.' },
     hoichoi: { name: 'Hoichoi Bengali', badge: 'HOICHOI', color: '#ef4444', desc: 'The premier platform for Bengali digital entertainment: original thriller series, detective hits, and films.' },
+    bangladeshi: { name: 'Bangladeshi Movies & Web Series', badge: '🇧🇩 CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Dhallywood blockbusters, Chorki originals, and Bangla web series (Toofan, Hawa, Surongo, Mohanagar, Karagar, Taqdeer).' },
+    bd_series: { name: 'Bangladeshi Web Series & Chorki', badge: '🇧🇩 BD SERIES', color: '#10b981', desc: 'Stream acclaimed Bangladeshi web series & Chorki/Hoichoi BD originals including Mohanagar, Karagar, Taqdeer, Kaiser, Syndicate, and Bachelor Point.' },
+    chorki: { name: 'Bangladeshi Movies & Web Series', badge: '🇧🇩 CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Chorki originals, Dhallywood hits, and Bangla web series streaming in HD.' },
     ullu: { name: 'ULLU Web Series', badge: 'ULLU', color: '#ec4899', desc: 'Browse 150+ ULLU original Indian web series, dramas, and anthology seasons streaming in HD.' },
     marvel: { name: 'Marvel Cinematic Universe', badge: 'MARVEL', color: '#ed1d24', desc: 'All MCU superhero films, Disney+ Phase 4-5 series, and Marvel multiverse releases.' },
     dc: { name: 'DC Studios Universe', badge: 'DC STUDIOS', color: '#0476f2', desc: 'DC universe superheroes: Batman, Superman, Justice League, and animated blockbusters.' },
@@ -7786,7 +7827,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     tamil_telugu: { name: 'South Indian Cinema (Tamil & Telugu)', badge: 'SOUTH CINEMA', color: '#f97316', desc: 'Blockbusters from Tollywood & Kollywood: RRR, Baahubali, Pushpa, KGF, Kantara, and Kalki 2898 AD.' },
     tamil: { name: 'Tamil Cinema (Kollywood)', badge: 'TAMIL CINEMA', color: '#f97316', desc: 'Top Tamil blockbusters and movies: Leo, Jailer, Vikram, Master, and Ponniyin Selvan.' },
     telugu: { name: 'Telugu Cinema (Tollywood)', badge: 'TELUGU CINEMA', color: '#f97316', desc: 'Top Telugu blockbusters: RRR, Baahubali, Pushpa, Salaar, Devara, and Kalki 2898 AD.' },
-    bengali: { name: 'Bengali Cinema (বাংলা)', badge: 'বাংলা / TOLLYWOOD', color: '#10b981', desc: 'Iconic Bengali cinema, Hoichoi originals, detective thrillers (Byomkesh, Feluda), and drama.' },
+    bengali: { name: 'Bangladeshi & Bengali Cinema (বাংলা)', badge: '🇧🇩 বাংলা / CHORKI / BD', color: '#10b981', desc: 'Complete catalog of Bangladeshi movies (Toofan, Hawa, Surongo, Priyotoma), Chorki web series (Mohanagar, Karagar, Taqdeer), Hoichoi & Tollywood hits.' },
     german: { name: 'German Cinema (Deutsch)', badge: 'DEUTSCH / CINEMA', color: '#6366f1', desc: 'Acclaimed German sci-fi and drama: Dark, 1899, All Quiet on the Western Front, and Babylon Berlin.' },
     italian: { name: 'Italian Cinema (Italiano)', badge: 'ITALIANO / CINEMA', color: '#14b8a6', desc: 'Cinematic classics and gritty series: Cinema Paradiso, Life is Beautiful, Suburra, and Gomorrah.' },
     arabic: { name: 'Arabic Cinema & Dramas (العربية)', badge: 'العربية / CINEMA', color: '#84cc16', desc: 'Middle Eastern and North African hits: AlRawabi School for Girls, Fauda, Capernaum, and historical epics.' },
@@ -9327,6 +9368,10 @@ const DEFAULT_SHOWCASE_CATALOG = {
     // Rail View All Buttons
     document.querySelectorAll('.rail-view-all-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (btn.dataset.ott) {
+          openPlatformView(btn.dataset.ott, btn.dataset.title || '', '#10b981');
+          return;
+        }
         if (btn.dataset.category) {
           const cat = btn.dataset.category;
           const catTitle = btn.dataset.title || `${cat.toUpperCase()} Titles`;

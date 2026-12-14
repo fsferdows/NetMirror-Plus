@@ -66,7 +66,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261214_v38" />
+  <link rel="stylesheet" href="/styles.css?v=20261214_v39" />
 
   <!-- Structured Data: Schema.org JSON-LD (WebSite, Organization, WebApplication, FAQPage, ItemList) -->
   <script type="application/ld+json">
@@ -314,7 +314,7 @@
       min-height: 100vh;
     }
   </style>
-  <script src="/monetization-config.js?v=20261214_v38"></script>
+  <script src="/monetization-config.js?v=20261214_v39"></script>
   <!-- Google AdSense (ca-pub-4512671475286537) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537"
     crossorigin="anonymous"></script>
@@ -363,8 +363,8 @@
                   style="background:#f97316"></span> Vivamax Filipino</button>
               <button class="dropdown-item" data-ott="hoichoi"><span class="dropdown-dot"
                   style="background:#ef4444"></span> Hoichoi Bengali</button>
-              <button class="dropdown-item" data-ott="ullu"><span class="dropdown-dot"
-                  style="background:#ec4899"></span> ULLU Web Series</button>
+              <button class="dropdown-item" data-ott="bangladeshi"><span class="dropdown-dot"
+                  style="background:#10b981"></span> Chorki &amp; Bangladeshi</button>
               <div class="dropdown-divider"></div>
               <button class="dropdown-item" data-ott="marvel"><span class="dropdown-dot"
                   style="background:#ed1d24"></span> Marvel Universe</button>
@@ -623,10 +623,10 @@
               <span class="ott-logo">hoichoi</span>
               <span class="ott-sub">Bengali Originals</span>
             </div>
-            <div class="ott-card ott-ullu" data-ott="ullu" data-title="ULLU Web Series" data-color="#ec4899">
-              <div class="ott-badge">150+</div>
-              <span class="ott-logo">ULLU</span>
-              <span class="ott-sub">Indian Web Series</span>
+            <div class="ott-card ott-chorki" data-ott="bangladeshi" data-title="Bangladeshi Movies & Web Series" data-color="#10b981">
+              <div class="ott-badge">2,450+</div>
+              <span class="ott-logo">Chorki · BD</span>
+              <span class="ott-sub">BD Movies &amp; Series</span>
             </div>
           </div>
           <button class="rail-nav-btn rail-next" data-target="ottBrandCards" aria-label="Slide Right">›</button>
@@ -718,11 +718,11 @@
             <span class="lang-desc">RRR, Pushpa, Kalki</span>
             <span class="lang-badge">Blockbusters</span>
           </div>
-          <div class="lang-card" data-lang="bengali" data-title="Bengali Cinema (বাংলা)" data-color="#10b981">
+          <div class="lang-card" data-lang="bengali" data-title="Bangladeshi &amp; Bengali Cinema (বাংলা)" data-color="#10b981">
             <span class="lang-flag">🇧🇩</span>
             <span class="lang-name">Bengali / বাংলা</span>
-            <span class="lang-desc">Hoichoi & Tollywood</span>
-            <span class="lang-badge">Exclusive</span>
+            <span class="lang-desc">Chorki, BD &amp; Hoichoi</span>
+            <span class="lang-badge">2,450+</span>
           </div>
           <div class="lang-card" data-lang="german" data-title="German Cinema (Deutsch)" data-color="#6366f1">
             <span class="lang-flag">🇩🇪</span>
@@ -811,7 +811,8 @@
           <button type="button" class="cat-pill" data-target="primeRailSection">🔵 Prime</button>
           <button type="button" class="cat-pill" data-target="jiohotstarRailSection">🌀 JioHotstar</button>
           <button type="button" class="cat-pill" data-target="disneyRailSection">🔷 Disney+</button>
-          <button type="button" class="cat-pill" data-target="ulluRailSection">💜 ULLU</button>
+          <button type="button" class="cat-pill" data-target="bdMoviesRailSection">🇧🇩 BD Movies</button>
+          <button type="button" class="cat-pill" data-target="bdSeriesRailSection">📺 BD Series</button>
           <button type="button" class="cat-pill" data-target="moviesRailSection">🎬 Movies</button>
           <button type="button" class="cat-pill" data-target="seriesRailSection">📺 TV Series</button>
           <button type="button" class="cat-pill" data-target="actionRailSection">💥 Action</button>
@@ -1736,76 +1737,149 @@
         </div>
       </section>
 
-      <!-- ULLU Web Series Rail -->
-      <section class="rail-section" id="ulluRailSection">
+      <!-- Bangladeshi Movies Rail -->
+      <section class="rail-section" id="bdMoviesRailSection">
         <div class="rail-header">
           <div>
-            <h2 class="rail-title"><span class="rail-indicator"></span> ULLU Web Series</h2>
-            <p class="rail-subtitle">Popular ULLU Originals, Indian web series &amp; drama anthologies</p>
+            <h2 class="rail-title"><span class="rail-indicator" style="background:#10b981;box-shadow:0 0 10px #10b981;"></span> Bangladeshi Movies (Movie BD)</h2>
+            <p class="rail-subtitle">Dhallywood blockbusters, Chorki films &amp; complete Bangladesh cinema catalog</p>
           </div>
-          <button class="rail-view-all-btn platform-link-btn" data-category="ullu" data-ott="ullu" data-title="ULLU Web Series">View All</button>
+          <button class="rail-view-all-btn platform-link-btn" data-category="bdmovies" data-ott="bangladeshi" data-title="Bangladeshi Movies &amp; Web Series">View All</button>
         </div>
         <div class="rail-carousel-wrapper">
-          <button class="rail-nav-btn rail-prev" data-target="ulluCarousel">‹</button>
-          <div class="rail-carousel" id="ulluCarousel">
-            <div class="movie-card" data-id="97072" data-provider="tmdb">
+          <button class="rail-nav-btn rail-prev" data-target="bdMoviesCarousel">‹</button>
+          <div class="rail-carousel" id="bdMoviesCarousel">
+            <div class="movie-card" data-id="1216385" data-provider="tmdb">
               <div class="poster-wrap aspect-[2/3] relative rounded-xl">
                 <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
-                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/6Kt9zIsrtqs1x1XyNFxOeEjlkKB.jpg" alt="Charmsukh" loading="lazy" />
-                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">ULLU</span>
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/pgkrMs6XKEcJhVPHsA0bZRQJbDx.jpg" alt="Toofan" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">BD Movie</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 8.0">8.0</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Toofan">Toofan</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2024</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="925715" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/19JrYJIicR7vqiDmjdsTRXUHMFK.jpg" alt="Hawa" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">BD Movie</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 7.1">7.1</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Hawa">Hawa</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2022</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="1055288" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/q5OshR7S6ZKWvPr5lqIh5hfUxo2.jpg" alt="Surongo" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">BD Movie</span>
                   <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
                 </div>
                 <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 7.0">7.0</div>
               </div>
               <div class="card-info pt-5">
-                <div class="card-title text-sm font-semibold text-white truncate" title="Charmsukh">Charmsukh</div>
-                <div class="card-year text-xs text-slate-400 mt-0.5">2019</div>
+                <div class="card-title text-sm font-semibold text-white truncate" title="Surongo">Surongo</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2023</div>
               </div>
             </div>
-            <div class="movie-card" data-id="125364" data-provider="tmdb">
+            <div class="movie-card" data-id="1032048" data-provider="tmdb">
               <div class="poster-wrap aspect-[2/3] relative rounded-xl">
                 <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
-                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/3jAeJu40uKy0ondWdzQxu0A97MT.jpg" alt="Palang Tod" loading="lazy" />
-                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">ULLU</span>
-                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
-                </div>
-                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #f59e0b;" title="TMDB Rating: 6.5">6.5</div>
-              </div>
-              <div class="card-info pt-5">
-                <div class="card-title text-sm font-semibold text-white truncate" title="Palang Tod">Palang Tod</div>
-                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
-              </div>
-            </div>
-            <div class="movie-card" data-id="102790" data-provider="tmdb">
-              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
-                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
-                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/iPrnyIxy5Zyp1eHFbIMlAXFXLtN.jpg" alt="Riti Riwaj" loading="lazy" />
-                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">ULLU</span>
-                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
-                </div>
-                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #f59e0b;" title="TMDB Rating: 6.0">6.0</div>
-              </div>
-              <div class="card-info pt-5">
-                <div class="card-title text-sm font-semibold text-white truncate" title="Riti Riwaj">Riti Riwaj</div>
-                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
-              </div>
-            </div>
-            <div class="movie-card" data-id="99292" data-provider="tmdb">
-              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
-                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
-                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/90klBhJAEFAtNskA5NUWsaK9BFt.jpg" alt="Kavita Bhabhi" loading="lazy" />
-                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">ULLU</span>
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/bbVlVUS5KAO0XLKhSr5oNbbRXbG.jpg" alt="Priyotoma" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">BD Movie</span>
                   <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
                 </div>
                 <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #f59e0b;" title="TMDB Rating: 6.2">6.2</div>
               </div>
               <div class="card-info pt-5">
-                <div class="card-title text-sm font-semibold text-white truncate" title="Kavita Bhabhi">Kavita Bhabhi</div>
-                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
+                <div class="card-title text-sm font-semibold text-white truncate" title="Priyotoma">Priyotoma</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2023</div>
               </div>
             </div>
           </div>
-          <button class="rail-nav-btn rail-next" data-target="ulluCarousel">›</button>
+          <button class="rail-nav-btn rail-next" data-target="bdMoviesCarousel">›</button>
+        </div>
+      </section>
+
+      <!-- Bangladeshi Web Series Rail -->
+      <section class="rail-section" id="bdSeriesRailSection">
+        <div class="rail-header">
+          <div>
+            <h2 class="rail-title"><span class="rail-indicator" style="background:#10b981;box-shadow:0 0 10px #10b981;"></span> Bangladeshi Web Series</h2>
+            <p class="rail-subtitle">Chorki originals, Hoichoi BD thrillers, Bongo &amp; acclaimed Bangla series</p>
+          </div>
+          <button class="rail-view-all-btn platform-link-btn" data-category="bdseries" data-ott="bd_series" data-title="Bangladeshi Web Series &amp; Chorki">View All</button>
+        </div>
+        <div class="rail-carousel-wrapper">
+          <button class="rail-nav-btn rail-prev" data-target="bdSeriesCarousel">‹</button>
+          <div class="rail-carousel" id="bdSeriesCarousel">
+            <div class="movie-card" data-id="128073" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/bhmI8l62JIc0AuURN4ZL7i6t82K.jpg" alt="Mohanagar" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">BD Series</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 8.1">8.1</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Mohanagar">Mohanagar</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2021</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="207305" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/8tLoJ31NLwhlP5PjJItBCptRV4t.jpg" alt="Karagar" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">BD Series</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 7.3">7.3</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Karagar">Karagar</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2022</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="114809" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/nXgDr8WmsTRkzHvAKqYuLN991lS.jpg" alt="Taqdeer" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">BD Series</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 7.9">7.9</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Taqdeer">Taqdeer</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="204740" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/drV0HP8Mf5DZnp4y15PEU34SEqi.jpg" alt="Kaiser" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">BD Series</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 8.2">8.2</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Kaiser">Kaiser</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2022</div>
+              </div>
+            </div>
+          </div>
+          <button class="rail-nav-btn rail-next" data-target="bdSeriesCarousel">›</button>
         </div>
       </section>
 
@@ -3766,7 +3840,7 @@
               <a href="/?platform=prime" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🔵 Prime Video Exclusives</a>
               <a href="/?platform=jiohotstar" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🌀 JioHotstar Shows &amp; Specials</a>
               <a href="/?platform=disney" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">✨ Disney+ Marvel 4K</a>
-              <a href="/?platform=ullu" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">💜 ULLU Web Series</a>
+              <a href="/?platform=bangladeshi" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">📺 Chorki &amp; BD Web Series</a>
               <a href="/?nav=sports" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🏏 Live Cricket & Football</a>
               <a href="/?cat=anime" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🌸 Anime English Dubbed</a>
               <a href="/?cat=kdrama" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">💖 Korean K-Dramas</a>
@@ -3960,7 +4034,7 @@
             <button class="mobile-plat-btn" data-ott="viu" style="--c:#f59e0b">Viu</button>
             <button class="mobile-plat-btn" data-ott="vivamax" style="--c:#f97316">Vivamax</button>
             <button class="mobile-plat-btn" data-ott="hoichoi" style="--c:#ef4444">Hoichoi</button>
-            <button class="mobile-plat-btn" data-ott="ullu" style="--c:#ec4899">ULLU</button>
+            <button class="mobile-plat-btn" data-ott="bangladeshi" style="--c:#10b981">🇧🇩 BD / Chorki</button>
             <button class="mobile-plat-btn" data-ott="marvel" style="--c:#ed1d24">Marvel</button>
             <button class="mobile-plat-btn" data-ott="dc" style="--c:#0476f2">DC</button>
             <button class="mobile-plat-btn" data-ott="anime" style="--c:#ec4899">Anime</button>
@@ -4326,7 +4400,7 @@
   </div>
 </div>
 
-<script src="/app.js?v=20261214_v38"></script>
+<script src="/app.js?v=20261214_v39"></script>
 <!-- Progressive Web App (PWA) Service Worker Registration & Localhost Cache Bypass -->
 <script>
   if ('serviceWorker' in navigator) {
@@ -4346,7 +4420,7 @@
       }
     } else {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261214_v38')
+        navigator.serviceWorker.register('/sw.js?v=20261214_v39')
           .then((reg) => {
             reg.update();
             console.log('moviehub.stream PWA ServiceWorker active:', reg.scope);

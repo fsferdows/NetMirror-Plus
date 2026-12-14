@@ -1,37 +1,20 @@
 # ==============================================================================
-# moviehub.stream (NetMirror Plus) – Robots.txt
-# Universally Optimized for Google, Bing, and AI Search Engines
-# (Google Gemini, ChatGPT, Perplexity, Claude, Apple Intelligence, Meta AI)
+# moviehub.stream (Movie Hub / NetMirror) – Robots.txt
+# Canonical Host: https://moviehub.stream/
 # ==============================================================================
 
 User-agent: *
 Allow: /
-Allow: /index.html
-Allow: /styles.css*
-Allow: /app.js*
-Allow: /monetization-config.js
-Allow: /manifest.json
-Allow: /ads.txt
-Allow: /favicon.ico
-Allow: /favicon.svg
-Allow: /apple-touch-icon.png
-Allow: /og-image.png
-Allow: /llms.txt
-Allow: /llms-full.txt
-Allow: /sitemap.xml
-Allow: /privacy.html
-Allow: /terms.html
-Allow: /dmca.html
-
-# Internal stream proxies protection (crawl-budget optimization)
 Disallow: /api/proxy
 Disallow: /api/stream
 Disallow: /api/m3u8
 Disallow: /api/ts
+Disallow: /api/auth/
+Disallow: /api/vip/
+Disallow: /api/payment/
+Disallow: /api/admin/
 
-# ------------------------------------------------------------------------------
-# Google Search & Google Gemini AI Crawlers
-# ------------------------------------------------------------------------------
+# Search & AI Citation Crawlers
 User-agent: Googlebot
 Allow: /
 
@@ -39,9 +22,6 @@ User-agent: Googlebot-Image
 Allow: /
 
 User-agent: Googlebot-Video
-Allow: /
-
-User-agent: Google-Extended
 Allow: /
 
 User-agent: Mediapartners-Google
@@ -53,80 +33,27 @@ Allow: /
 User-agent: Google-adstxt
 Allow: /ads.txt
 
-# ------------------------------------------------------------------------------
-# OpenAI (ChatGPT, SearchGPT, GPT-4o, OAI-SearchBot)
-# ------------------------------------------------------------------------------
-User-agent: GPTBot
-Allow: /
-
-User-agent: ChatGPT-User
+User-agent: bingbot
 Allow: /
 
 User-agent: OAI-SearchBot
 Allow: /
 
-# ------------------------------------------------------------------------------
-# Perplexity AI (PerplexityBot)
-# ------------------------------------------------------------------------------
+User-agent: ChatGPT-User
+Allow: /
+
 User-agent: PerplexityBot
 Allow: /
 
-# ------------------------------------------------------------------------------
-# Anthropic (Claude, ClaudeBot, Claude-Web)
-# ------------------------------------------------------------------------------
-User-agent: ClaudeBot
+User-agent: Claude-SearchBot
 Allow: /
 
-User-agent: anthropic-ai
-Allow: /
-
-User-agent: Claude-Web
-Allow: /
-
-# ------------------------------------------------------------------------------
-# Microsoft Bing & Copilot
-# ------------------------------------------------------------------------------
-User-agent: bingbot
-Allow: /
-
-User-agent: BingPreview
-Allow: /
-
-User-agent: msnbot
-Allow: /
-
-# ------------------------------------------------------------------------------
-# Apple Intelligence (Applebot & Applebot-Extended)
-# ------------------------------------------------------------------------------
 User-agent: Applebot
-Allow: /
-
-User-agent: Applebot-Extended
-Allow: /
-
-# ------------------------------------------------------------------------------
-# Meta AI & Common Crawl Foundation Training Bots
-# ------------------------------------------------------------------------------
-User-agent: Meta-ExternalAgent
-Allow: /
-
-User-agent: Meta-ExternalFetcher
-Allow: /
-
-User-agent: FacebookBot
-Allow: /
-
-User-agent: CCBot
-Allow: /
-
-User-agent: cohere-ai
 Allow: /
 
 User-agent: DuckDuckBot
 Allow: /
 
-# ------------------------------------------------------------------------------
-# Sitemaps & Knowledge Graph Ingestion
-# ------------------------------------------------------------------------------
+# Canonical XML Sitemaps (for Google Search Console & Bing Webmaster Tools)
 Sitemap: https://moviehub.stream/sitemap.xml
-Sitemap: https://www.moviehub.stream/sitemap.xml
+Sitemap: https://moviehub.stream/sitemap-index.xml

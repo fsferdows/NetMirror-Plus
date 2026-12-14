@@ -6327,15 +6327,22 @@ const DEFAULT_SHOWCASE_CATALOG = {
   }
 
   function revertSeoMeta() {
-    document.title = 'moviehub.stream – Watch Worldwide Movies, TV Series & Live Sports Online';
+    if (window.location.pathname && window.location.pathname !== '/' && window.location.pathname !== '/index.html') {
+      const canonicalTag = document.getElementById('canonicalTag');
+      if (canonicalTag) canonicalTag.setAttribute('href', `https://moviehub.stream${window.location.pathname}`);
+      const mediaSchemaEl = document.getElementById('dynamicMediaSchema');
+      if (mediaSchemaEl) mediaSchemaEl.remove();
+      return;
+    }
+    document.title = 'Movie Hub (NetMirror) – Movies, Series, Anime & Live Sports';
     const descMeta = document.querySelector('meta[name="description"]');
     if (descMeta) {
-      descMeta.setAttribute('content', 'Stream worldwide movies, TV series, and 24/7 live sports (Cricket, Football, NBA) in 4K Ultra HD with multi-language subtitles, audio dubs, and up to 300% studio sound booster.');
+      descMeta.setAttribute('content', 'Stream movies, web series, Bangladeshi cinema, anime, and live sports on Movie Hub (NetMirror). Multi-server HD & 4K playback across 16+ languages.');
     }
     const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', 'moviehub.stream – Watch Worldwide Movies, Series & Live Sports');
+    if (ogTitle) ogTitle.setAttribute('content', 'Movie Hub (NetMirror) – Watch Movies, Web Series, Anime & Live Sports');
     const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute('content', 'Stream worldwide movies, TV series, and 24/7 live sports (Cricket, Football, NBA) in Ultra HD with multi-language subtitles and up to 300% volume booster.');
+    if (ogDesc) ogDesc.setAttribute('content', 'Stream movies, web series, Bangladeshi cinema, anime, and live sports on Movie Hub (NetMirror) in HD & 4K.');
     const ogImg = document.querySelector('meta[property="og:image"]');
     if (ogImg) ogImg.setAttribute('content', 'https://moviehub.stream/og-image.png');
     const canonicalTag = document.getElementById('canonicalTag');
@@ -6456,10 +6463,48 @@ const DEFAULT_SHOWCASE_CATALOG = {
       startPlayback(mediaItem, season, episode);
     } else if (movieId) {
       openDetailsModal(movieId, deepProvider || 'moviebox', decodeURIComponent(title));
+    } else if (urlParams.get('nav') === 'sports') {
+      openSportsView();
+    } else if (urlParams.get('cat')) {
+      const catKey = urlParams.get('cat').toLowerCase();
+      const catNames = {
+        trending: 'Trending Now', movies: 'Popular Movies', series: 'TV Series',
+        anime: 'Anime Collection', kdrama: 'Korean K-Drama', action: 'Action Movies',
+        scifi: 'Sci-Fi & Fantasy', horror: 'Horror & Mystery', comedy: 'Comedy Classics',
+        toprated: 'Top Rated Movies',
+      };
+      loadCategoryGrid(catNames[catKey] || catKey.toUpperCase(), catKey);
     } else if (lang) {
       openLanguageView(lang);
     } else if (platform) {
       openPlatformView(platform);
+    } else {
+      const cleanPath = window.location.pathname.length > 1 ? window.location.pathname.replace(/\/+$/, '') : '/';
+      const PATH_ROUTES = {
+        '/movies': () => loadCategoryGrid('Popular Movies', 'movies'),
+        '/web-series': () => loadCategoryGrid('Trending Web Series & TV Shows', 'series'),
+        '/bangladeshi-movies': () => openPlatformView('bangladeshi', 'Bangladeshi Movies (Movie BD)', '#10b981'),
+        '/bangladeshi-web-series': () => openPlatformView('bd_series', 'Bangladeshi Web Series', '#10b981'),
+        '/anime': () => loadCategoryGrid('Anime (Subbed & Dubbed)', 'anime'),
+        '/kdrama': () => loadCategoryGrid('Korean K-Drama', 'kdrama'),
+        '/live-sports': () => openSportsView(),
+        '/trending': () => loadCategoryGrid('Trending Movies & Series', 'trending'),
+        '/top-rated': () => loadCategoryGrid('Top Rated Cinema', 'toprated'),
+        '/netflix': () => openPlatformView('netflix', 'Netflix Originals', '#e50914'),
+        '/prime-video': () => openPlatformView('primeVideo', 'Prime Video', '#00a8e1'),
+        '/jiohotstar': () => openPlatformView('jiohotstar', 'JioHotstar Shows & Specials', '#0ea5e9'),
+        '/disney-plus': () => openPlatformView('disney', 'Disney+', '#3b82f6'),
+        '/hindi-movies': () => openLanguageView('hindi', 'Hindi & Bollywood Movies', '#f59e0b'),
+        '/english-movies': () => openLanguageView('english', 'English & Hollywood Movies', '#06b6d4'),
+        '/tamil-telugu-movies': () => openLanguageView('tamil_telugu', 'Tamil & Telugu Cinema', '#f97316'),
+        '/action-movies': () => loadCategoryGrid('Action & Adventure Movies', 'action'),
+        '/sci-fi-movies': () => loadCategoryGrid('Sci-Fi & Fantasy Movies', 'scifi'),
+        '/horror-movies': () => loadCategoryGrid('Horror & Mystery Thrillers', 'horror'),
+        '/comedy-movies': () => loadCategoryGrid('Comedy & Feel-Good Movies', 'comedy'),
+      };
+      if (PATH_ROUTES[cleanPath]) {
+        PATH_ROUTES[cleanPath]();
+      }
     }
   }
 
@@ -8650,9 +8695,11 @@ const DEFAULT_SHOWCASE_CATALOG = {
       color: brandColor || '#3b82f6',
       desc: `Explore movies and series in ${titleHint || norm}.`,
     };
-    try {
-      history.replaceState(null, '', `#language=${encodeURIComponent(norm)}`);
-    } catch (_) {}
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+      try {
+        history.replaceState(null, '', `#language=${encodeURIComponent(norm)}`);
+      } catch (_) {}
+    }
     openPlatformView(norm, meta.name, meta.color);
   }
 
@@ -9398,9 +9445,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
       revertSeoMeta();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (target === 'sports') {
-      document.title = 'Live Sports 24/7 – Watch Cricket, Football & NBA Online Free | moviehub.stream';
+      document.title = 'Live Sports Streaming: Cricket, Football, F1 & NBA | Movie Hub';
       const canonicalTag = document.getElementById('canonicalTag');
-      if (canonicalTag) canonicalTag.setAttribute('href', `${window.location.origin}/?nav=sports`);
+      if (canonicalTag) canonicalTag.setAttribute('href', `${window.location.origin}/live-sports`);
       openSportsView();
     } else if (target === 'movies') {
       if (state.currentNav !== 'home') switchView('rails');

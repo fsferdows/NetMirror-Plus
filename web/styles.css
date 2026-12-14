@@ -9953,6 +9953,48 @@ kbd {
   margin: 0;
 }
 
+.seo-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.seo-guide-card {
+  background: linear-gradient(145deg, rgba(17, 25, 45, 0.72) 0%, rgba(10, 14, 26, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.seo-guide-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.seo-guide-link {
+  color: #f8fafc;
+  text-decoration: none;
+}
+
+.seo-guide-link:hover {
+  color: #f87171;
+}
+
+.seo-guide-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.seo-inline-link {
+  color: #cbd5e1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .seo-keywords-directory {
   margin-top: 32px;
   padding: 24px 26px;
@@ -10004,7 +10046,8 @@ kbd {
 }
 
 @media (max-width: 900px) {
-  .seo-faq-grid {
+  .seo-faq-grid,
+  .seo-guides-grid {
     grid-template-columns: 1fr;
   }
 }

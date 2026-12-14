@@ -9,12 +9,8 @@
  * are permanently blocked by NetMirror AdShield at all times.
  */
 window.NETMIRROR_MONETIZATION = {
-  // 1. HIGH-PAYING STREAMING VPN AFFILIATE (NordVPN, Surfshark, CyberGhost, etc.)
+  // 1. THIRD-PARTY AFFILIATE BANNERS DISABLED (Google AdSense Only Policy)
   showVpnBanners: false,
-  affiliateVpnUrl: "https://nordvpn.com/special-deal/?coupon=save70",
-  affiliateVpnBadge: "70% OFF + 3 MO FREE",
-  affiliateVpnTitle: "Buffer-Free 4K Streaming VPN",
-  affiliateVpnDesc: "Bypass ISP throttling, stream 4K movies with zero lag & unlock worldwide geo-restricted catalogs.",
 
   // 2. DONATION & SUPPORTER PLATFORMS (Ko-fi, Buy Me a Coffee, PayPal, Patreon)
   buyMeACoffeeUrl: "https://buymeacoffee.com",

@@ -539,7 +539,29 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 2. SmashyStream (Cinema HD) - High-speed clean cinema player
+  // 2. AutoEmbed Cloud (Ad-clean backup)
+  const cleanVidId = tmdbId || imdbId;
+  if (cleanVidId) {
+    const idKind = String(cleanVidId).startsWith("tt") ? "imdb" : "tmdb";
+    embedUrls.push({
+      name: "AutoEmbed (Cloud HD)",
+      url: isSeries
+        ? `https://autoembed.co/tv/${idKind}/${cleanVidId}-${s}-${ep}`
+        : `https://autoembed.co/movie/${idKind}/${cleanVidId}`,
+    });
+  }
+
+  // 3. VidSrc Cloud (HD)
+  if (vidTargetId) {
+    embedUrls.push({
+      name: "VidSrc Cloud (HD)",
+      url: isSeries
+        ? `https://vidsrc.su/embed/tv/${vidTargetId}/${s}/${ep}`
+        : `https://vidsrc.su/embed/movie/${vidTargetId}`,
+    });
+  }
+
+  // 4. SmashyStream (Cinema HD) - High-speed clean cinema player
   if (imdbId) {
     embedUrls.push({
       name: "SmashyStream (Cinema HD)",
@@ -553,45 +575,6 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
       url: isSeries
         ? `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}&season=${s}&episode=${ep}`
         : `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}`,
-    });
-  }
-
-  // 3. MultiEmbed (Cloud Fast)
-  if (tmdbId) {
-    embedUrls.push({
-      name: "MultiEmbed (Cloud Fast)",
-      url: isSeries
-        ? `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${s}&e=${ep}`
-        : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`,
-    });
-  } else if (imdbId) {
-    embedUrls.push({
-      name: "MultiEmbed (Cloud Fast)",
-      url: isSeries
-        ? `https://multiembed.mov/?video_id=${imdbId}&s=${s}&e=${ep}`
-        : `https://multiembed.mov/?video_id=${imdbId}`,
-    });
-  }
-
-  // 4. 2Embed (Ultra HD) - Multi-CDN backup mirror
-  const embed2Id = imdbId || tmdbId;
-  if (embed2Id) {
-    embedUrls.push({
-      name: "2Embed (Ultra HD)",
-      url: isSeries
-        ? `https://www.2embed.cc/embedtv/${embed2Id}&s=${s}&e=${ep}`
-        : `https://www.2embed.cc/embed/${embed2Id}`,
-    });
-  }
-
-  // 5. AutoEmbed (VIP Mirror)
-  if (imdbId || tmdbId) {
-    const autoId = imdbId || tmdbId;
-    embedUrls.push({
-      name: "AutoEmbed (VIP)",
-      url: isSeries
-        ? `https://player.autoembed.cc/embed/tv/${autoId}/${s}/${ep}`
-        : `https://player.autoembed.cc/embed/movie/${autoId}`,
     });
   }
 
@@ -2759,6 +2742,15 @@ async function handleStreams(id, params) {
     }
     if (!imdbId) {
       imdbId = await resolveImdbId(title, yearHint, isSeries);
+    }
+  }
+
+  if (!subjectId && title) {
+    const mbMatch = await findMatchingMovieboxSubjectId(title, isSeries).catch(() => null);
+    if (mbMatch) {
+      if (mbMatch.subjectId) subjectId = mbMatch.subjectId;
+      if (!imdbId && mbMatch.imdbId) imdbId = mbMatch.imdbId;
+      if (!tmdbId && mbMatch.tmdbId) tmdbId = mbMatch.tmdbId;
     }
   }
 

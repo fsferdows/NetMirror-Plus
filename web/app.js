@@ -544,19 +544,9 @@
   function initMonetization() {
     const config = window.NETMIRROR_MONETIZATION || {};
 
-    // 1. Populate VPN Affiliate Links
-    const vpnUrl = config.affiliateVpnUrl || 'https://nordvpn.com';
-    if (el.sponsorBannerCta) el.sponsorBannerCta.href = vpnUrl;
-    if (el.playerSponsorPill) el.playerSponsorPill.href = vpnUrl;
-    if (el.sponsorBannerTitle && config.affiliateVpnTitle) el.sponsorBannerTitle.textContent = config.affiliateVpnTitle;
-    if (el.sponsorBannerDesc && config.affiliateVpnDesc) el.sponsorBannerDesc.textContent = config.affiliateVpnDesc;
-    if (el.sponsorDiscountPill && config.affiliateVpnBadge) el.sponsorDiscountPill.textContent = config.affiliateVpnBadge;
-
-    // Respect showVpnBanners flag to ensure 100% ad-free mobile browsing
-    if (!config.showVpnBanners) {
-      if (el.detailsSponsorBanner) el.detailsSponsorBanner.classList.add('hidden');
-      if (el.playerSponsorPill) el.playerSponsorPill.classList.add('hidden');
-    }
+    // 1. Third-party affiliate/VPN banners are permanently disabled (Google AdSense Only Policy)
+    if (el.detailsSponsorBanner) el.detailsSponsorBanner.classList.add('hidden');
+    if (el.playerSponsorPill) el.playerSponsorPill.classList.add('hidden');
 
     // 2. Populate Donation Links
     if (el.vipBmacLink && config.buyMeACoffeeUrl) el.vipBmacLink.href = config.buyMeACoffeeUrl;
@@ -1433,87 +1423,100 @@
         document: { write: () => {}, writeln: () => {}, open: () => {}, close: () => {} },
       };
 
-      // 1. Intercept rogue popup and blank window attempts
+      const isGoogleAdDomain = (rawUrl) => {
+        try {
+          const parsed = new URL(String(rawUrl || ''), window.location.origin);
+          const h = parsed.hostname.toLowerCase();
+          return (
+            h === 'googlesyndication.com' ||
+            h.endsWith('.googlesyndication.com') ||
+            h === 'doubleclick.net' ||
+            h.endsWith('.doubleclick.net') ||
+            h === 'googleadservices.com' ||
+            h.endsWith('.googleadservices.com') ||
+            h.startsWith('adservice.google.')
+          );
+        } catch (_) {
+          return false;
+        }
+      };
+
+      const isSameOriginUrl = (rawUrl) => {
+        if (!rawUrl || typeof rawUrl !== 'string') return false;
+        if (rawUrl.startsWith('/') && !rawUrl.startsWith('//')) return true;
+        try {
+          const parsed = new URL(rawUrl, window.location.origin);
+          return parsed.hostname.toLowerCase() === window.location.hostname.toLowerCase();
+        } catch (_) {
+          return false;
+        }
+      };
+
+      // 1. Intercept rogue popup, popunder, and blank window attempts
       window.open = function (url, target, features) {
         if (!url || typeof url !== 'string' || url === 'about:blank' || url === '') {
           console.warn('[AdShield] Blocked blank popup window attempt');
           return dummyWindow;
         }
 
-        const lower = url.toLowerCase();
-        const isGoogleAd =
-          lower.includes('google.com') ||
-          lower.includes('googlesyndication.com') ||
-          lower.includes('doubleclick.net') ||
-          lower.includes('googleadservices.com') ||
-          lower.includes('adservice.google.');
+        const isGoogleAd = isGoogleAdDomain(url);
+        const isSameOrigin = isSameOriginUrl(url);
 
-        // Strictly block rogue popups when player is active UNLESS it is an authorized Google AdSense ad click
-        if (!isGoogleAd && (state.isEmbedMode || (el.playerOverlay && !el.playerOverlay.classList.contains('hidden')))) {
+        // Strictly block all non-AdSense / third-party popups when player is open
+        if (!isGoogleAd && !isSameOrigin && (state.isEmbedMode || (el.playerOverlay && !el.playerOverlay.classList.contains('hidden')))) {
           console.warn('[AdShield] Blocked popup/tab redirect during playback:', url);
           return dummyWindow;
         }
 
-        const isSafe =
-          url.startsWith('/') ||
-          isGoogleAd ||
-          lower.includes(window.location.hostname) ||
-          lower.includes('vercel.app') ||
-          lower.includes('netlify.app') ||
-          lower.includes('github.com') ||
-          lower.includes('buymeacoffee.com') ||
-          lower.includes('ko-fi.com') ||
-          lower.includes('paypal.me');
-        if (!isSafe) {
+        const lower = url.toLowerCase();
+        const isSupporterDonation =
+          lower.startsWith('https://buymeacoffee.com') ||
+          lower.startsWith('https://ko-fi.com') ||
+          lower.startsWith('https://paypal.me');
+
+        if (!isSameOrigin && !isGoogleAd && !isSupporterDonation) {
           console.warn('[AdShield] Blocked unauthorized popup attempt:', url);
           return dummyWindow;
         }
         return nativeOpen.call(window, url, target, features);
       };
 
-      // 2. Prevent rogue beforeunload / frame-busting redirects while video player is active
-      window.addEventListener('beforeunload', (e) => {
+      // 2. Warn against rogue top-frame navigation while player is active
+      window.addEventListener('beforeunload', () => {
         if (el.playerOverlay && !el.playerOverlay.classList.contains('hidden') && !state.allowAppNavigation) {
-          console.warn('[AdShield] Prevented rogue tab navigation away from player');
+          console.warn('[AdShield] Guarded tab navigation while player is open');
         }
       });
 
-      // 3. Intercept rogue external link clicks triggered while playing video
+      // 3. Intercept rogue / synthetic external link clicks
       document.addEventListener('click', (e) => {
         const link = e.target && e.target.closest ? e.target.closest('a') : null;
         if (link && link.href) {
-          // Explicitly permit clicks on official Google AdSense ads and banners
+          // Explicitly permit official Google AdSense banners & Auto Ads
           if (link.closest('.user-ad-banner') || link.closest('ins.adsbygoogle') || link.closest('.google-auto-placed') || link.closest('[id*="google_ads"]')) {
             return true;
           }
 
           const href = link.getAttribute('href') || '';
-          const lower = href.toLowerCase();
-          if (href.startsWith('http://') || href.startsWith('https://')) {
-            const isGoogleAd =
-              lower.includes('google.com') ||
-              lower.includes('googlesyndication.com') ||
-              lower.includes('doubleclick.net') ||
-              lower.includes('googleadservices.com') ||
-              lower.includes('adservice.google.');
-            const isSafe =
-              isGoogleAd ||
-              lower.includes(window.location.hostname) ||
-              lower.includes('vercel.app') ||
-              lower.includes('netlify.app') ||
-              lower.includes('github.com') ||
-              lower.includes('buymeacoffee.com') ||
-              lower.includes('ko-fi.com') ||
-              lower.includes('paypal.me');
+          if (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('//')) {
+            const isGoogleAd = isGoogleAdDomain(href);
+            const isSameOrigin = isSameOriginUrl(href);
 
-            // If player overlay is active, block any non-safe link click (or rogue ad links)
+            // Always block untrusted/scripted synthetic external clicks (popunders)
+            if (!e.isTrusted && !isGoogleAd && !isSameOrigin) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              console.warn('[AdShield] Blocked synthetic external click:', href);
+              return false;
+            }
+
+            // If player overlay is active, block external third-party redirects unless AdSense or explicit direct download
             if (el.playerOverlay && !el.playerOverlay.classList.contains('hidden')) {
-              // Only allow explicit user buttons like direct download link
               if (!link.classList.contains('download-action-btn') && !link.classList.contains('modal-close-btn')) {
-                if (!isSafe) {
+                if (!isGoogleAd && !isSameOrigin) {
                   e.preventDefault();
                   e.stopImmediatePropagation();
-                  console.warn('[AdShield] Blocked rogue link click during video playback:', href);
+                  console.warn('[AdShield] Blocked third-party link click during video playback:', href);
                   return false;
                 }
               }
@@ -1527,7 +1530,7 @@
       if (pill) {
         pill.style.cursor = 'pointer';
         pill.addEventListener('click', () => {
-          showToast('AdShield Active: Zero redirects, zero popups. 100% clean streaming.');
+          showToast('AdShield Active: Third-party popups and redirects blocked cleanly.');
         });
       }
     } catch (_) {}
@@ -7016,6 +7019,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       || (state.currentDetails && (state.currentDetails.tmdb_id || state.currentDetails.tm_id))
       || (detailsIdVal.startsWith('tt') ? detailsIdVal : null)
       || (mediaIdVal || '284054');
+    const idKind = String(targetId).startsWith('tt') ? 'imdb' : 'tmdb';
 
     return [
       {
@@ -7025,31 +7029,22 @@ const DEFAULT_SHOWCASE_CATALOG = {
           : `https://vidlink.pro/movie/${targetId}?primaryColor=e50914&autoplay=true`
       },
       {
+        name: 'AutoEmbed (Cloud HD)',
+        url: isSeries
+          ? `https://autoembed.co/tv/${idKind}/${targetId}-${s}-${ep}`
+          : `https://autoembed.co/movie/${idKind}/${targetId}`
+      },
+      {
+        name: 'VidSrc Cloud (HD)',
+        url: isSeries
+          ? `https://vidsrc.su/embed/tv/${targetId}/${s}/${ep}`
+          : `https://vidsrc.su/embed/movie/${targetId}`
+      },
+      {
         name: 'SmashyStream (Cinema HD)',
-        url: (() => {
-          const idParam = String(targetId).startsWith('tt') ? `imdb=${targetId}` : `tmdb=${targetId}`;
-          return isSeries
-            ? `https://embed.smashystream.com/playere.php?${idParam}&season=${s}&episode=${ep}`
-            : `https://embed.smashystream.com/playere.php?${idParam}`;
-        })()
-      },
-      {
-        name: 'MultiEmbed (Cloud Fast)',
         url: isSeries
-          ? `https://multiembed.mov/?video_id=${targetId}&tmdb=1&s=${s}&e=${ep}`
-          : `https://multiembed.mov/?video_id=${targetId}&tmdb=1`
-      },
-      {
-        name: '2Embed (Ultra HD)',
-        url: isSeries
-          ? `https://www.2embed.cc/embedtv/${targetId}&s=${s}&e=${ep}`
-          : `https://www.2embed.cc/embed/${targetId}`
-      },
-      {
-        name: 'AutoEmbed (VIP)',
-        url: isSeries
-          ? `https://player.autoembed.cc/embed/tv/${targetId}/${s}/${ep}`
-          : `https://player.autoembed.cc/embed/movie/${targetId}`
+          ? `https://embed.smashystream.com/playere.php?${idKind}=${targetId}&season=${s}&episode=${ep}`
+          : `https://embed.smashystream.com/playere.php?${idKind}=${targetId}`
       }
     ];
   }
@@ -7276,19 +7271,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
       }
 
       if (state.userLockedEmbedServer && state.embedUrls.length > 0) {
-        // If user explicitly chose an embed provider, stay on that mirror for the new episode!
+        // If user explicitly chose an embed mirror, stay on that mirror
         const matchingEmbed = state.embedUrls.find(e => e.name === state.currentEmbedServerName) || state.embedUrls[state.currentEmbedIndex] || state.embedUrls[0];
         if (!el.embedPlayerIframe || el.embedPlayerIframe.src !== matchingEmbed.url) {
           playEmbedUrl(matchingEmbed.url, matchingEmbed.name);
         }
-      } else if (state.embedUrls.length > 0) {
-        // Fast Cloud Mirrors are prioritized as Server 1 for zero-delay, instant playback!
-        const targetEmbed = state.embedUrls[0];
-        if (!state.isEmbedMode || !el.embedPlayerIframe || el.embedPlayerIframe.src !== targetEmbed.url) {
-          playEmbedUrl(targetEmbed.url, targetEmbed.name);
-        }
       } else if (state.currentStreams.length > 0) {
-        // Fallback to direct stream if no embed mirrors
+        // Prioritize Ad-Free Direct HTML5 Video Streams whenever available (zero third-party ads or popups)
         state.isEmbedMode = false;
         state.userLockedEmbedServer = false;
         clearEmbedIframe();
@@ -7304,19 +7293,24 @@ const DEFAULT_SHOWCASE_CATALOG = {
         state.currentQuality = defaultStream.quality;
         el.currentQualityLabel.textContent = defaultStream.quality;
         if (el.currentServerLabel) {
-          el.currentServerLabel.textContent = defaultStream.server || 'Server 1';
+          el.currentServerLabel.textContent = defaultStream.server || 'Server 1 • Direct CDN';
         }
+        updateCurrentStreamIndicator(defaultStream.server || 'Server 1 • Direct CDN (Ad-Free)');
 
-        // Populate Quality Menu
         populateQualityMenu(state.currentStreams);
+        populateServerMenu(state.currentStreams, state.embedUrls);
 
-        // Load Subtitles
         if (data.resource_id) {
           loadSubtitles(mediaIdVal, data.resource_id, s, ep);
         }
 
-        // Play video
         playStreamUrl(defaultStream.proxy_url, resumeTime);
+      } else if (state.embedUrls.length > 0) {
+        // Fallback to strictly sandboxed Cloud Mirrors (zero popups & zero redirects)
+        const targetEmbed = state.embedUrls[0];
+        if (!state.isEmbedMode || !el.embedPlayerIframe || el.embedPlayerIframe.src !== targetEmbed.url) {
+          playEmbedUrl(targetEmbed.url, targetEmbed.name);
+        }
       } else {
         throw new Error('No playable stream mirrors available');
       }
@@ -7614,7 +7608,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     const cloudOptions = [
       { name: '4K Ultra HD Cloud Stream (2160p HDR)', badge: '4K UHD', server: 'VidLink Cloud 4K (Ultra Fast)', icon: '' },
       { name: '1080p Cinema Full HD Stream', badge: '1080P', server: 'SmashyStream Cinema HD', icon: '' },
-      { name: '720p Fast Mobile Download', badge: '720P', server: 'MultiEmbed Cloud Mirror', icon: '' },
+      { name: '720p Fast Mobile Download', badge: '720P', server: 'VidSrc Cloud Mirror', icon: '' },
     ];
 
     cloudOptions.forEach((opt, idx) => {
@@ -7742,6 +7736,21 @@ const DEFAULT_SHOWCASE_CATALOG = {
     };
   }
 
+  // Strict HTML5 sandbox policy for external movie embed iframes:
+  // Blocks window.open popups, popunders, and window.top navigation redirects even with NO ad blocker.
+  const EMBED_SANDBOX_POLICY = 'allow-scripts allow-same-origin allow-forms allow-presentation';
+
+  function shouldSandboxEmbedUrl(url) {
+    if (!url || typeof url !== 'string') return true;
+    if (url.startsWith('/') && !url.startsWith('//')) return false;
+    try {
+      const parsed = new URL(url, window.location.origin);
+      return parsed.origin !== window.location.origin;
+    } catch (_) {
+      return true;
+    }
+  }
+
   function clearEmbedIframe() {
     state.embedLoadSeq += 1;
     if (!el.embedPlayerIframe) return;
@@ -7749,6 +7758,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     const blank = document.createElement('iframe');
     blank.id = 'embedPlayerIframe';
     blank.className = 'embed-player-iframe hidden';
+    blank.setAttribute('sandbox', EMBED_SANDBOX_POLICY);
     blank.setAttribute('allowfullscreen', '');
     blank.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
     blank.setAttribute('referrerpolicy', 'no-referrer');
@@ -7765,9 +7775,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
     state.embedLoadSeq += 1;
     if (!el.embedPlayerIframe) return;
     const parent = el.embedPlayerIframe.parentNode;
+    const useSandbox = shouldSandboxEmbedUrl(url);
     const frame = document.createElement('iframe');
     frame.id = 'embedPlayerIframe';
     frame.className = 'embed-player-iframe';
+    if (useSandbox) {
+      frame.setAttribute('sandbox', EMBED_SANDBOX_POLICY);
+    }
     frame.setAttribute('allowfullscreen', 'true');
     frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
     frame.setAttribute('referrerpolicy', 'no-referrer');
@@ -7783,7 +7797,11 @@ const DEFAULT_SHOWCASE_CATALOG = {
       parent.replaceChild(frame, el.embedPlayerIframe);
       el.embedPlayerIframe = frame;
     } else {
-      el.embedPlayerIframe.removeAttribute('sandbox');
+      if (useSandbox) {
+        el.embedPlayerIframe.setAttribute('sandbox', EMBED_SANDBOX_POLICY);
+      } else {
+        el.embedPlayerIframe.removeAttribute('sandbox');
+      }
       el.embedPlayerIframe.setAttribute('referrerpolicy', 'no-referrer');
       el.embedPlayerIframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
       el.embedPlayerIframe.setAttribute('loading', 'eager');
@@ -7815,84 +7833,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
   }
 
   function populateServerMenu(streams, embeds) {
-    // 1. Populate Left Sidebar Servers List (UI/UX Pro Max)
+    // 1. Populate Left Sidebar Servers List (Ad-Free Direct CDN First, then Strict-Sandboxed Cloud Mirrors)
     if (el.serverPillsList) {
       el.serverPillsList.innerHTML = '';
       let serverCounter = 1;
       let totalMirrors = 0;
 
-      // Embed cloud servers first (instant playback, 4K UHD, subtitles, zero 428/429 delays)
-      const embedList = (embeds && embeds.length > 0) ? embeds : getDefaultEmbedServers(state.currentDetails);
-      totalMirrors += embedList.length;
-
-      embedList.forEach((emb, idx) => {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        const isActive = state.isEmbedMode && (state.currentEmbedServerName === emb.name || (el.embedPlayerIframe && el.embedPlayerIframe.src === emb.url));
-        pill.className = `server-pill-btn ${isActive ? 'active' : ''}`;
-
-        let displayName = `Server ${serverCounter}`;
-        let tag = '4K UHD';
-        let ping = `${20 + (idx * 4)}ms`;
-        const isVidLink = emb.name.includes('VidLink') || emb.name.includes('4K');
-        const isSmashy = emb.name.includes('Smashy') || emb.name.includes('Cinema');
-        const isMulti = emb.name.includes('Multi') || emb.name.includes('Fast');
-        const is2Embed = emb.name.includes('2Embed') || emb.name.includes('Ultra');
-        const isAutoEmbed = emb.name.includes('AutoEmbed') || emb.name.includes('VIP');
-
-        if (serverCounter === 1) {
-          displayName = 'Server 1 • Cloud Pro';
-          tag = '4K UHD';
-          ping = '20ms';
-        } else if (isSmashy) {
-          displayName = `Server ${serverCounter} • Cinema HD`;
-          tag = '1080p';
-          ping = '26ms';
-        } else if (isMulti) {
-          displayName = `Server ${serverCounter} • Multi-Stream`;
-          tag = 'FAST';
-          ping = '24ms';
-        } else if (is2Embed) {
-          displayName = `Server ${serverCounter} • VIP Ultra`;
-          tag = '1080p';
-          ping = '29ms';
-        } else if (isAutoEmbed) {
-          displayName = `Server ${serverCounter} • Global CDN`;
-          tag = 'HD';
-          ping = '33ms';
-        } else {
-          displayName = `Server ${serverCounter} • ${emb.name.replace(/\(.*?\)/g, '').trim() || 'Mirror'}`;
-          tag = 'HD';
-          ping = `${24 + idx * 3}ms`;
-        }
-        serverCounter++;
-
-        if (isActive) {
-          updateCurrentStreamIndicator(displayName);
-        }
-
-        pill.innerHTML = `
-          <div class="server-pill-left">
-            ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span style="font-size:11px;font-weight:700;opacity:0.75;">HD</span>'}
-            <span class="server-pill-name">${displayName}</span>
-          </div>
-          <div class="server-pill-badges">
-            <span class="server-pill-ping"><span class="live-dot-pulse" style="width:6px;height:6px;display:inline-block;margin-right:4px;"></span>${ping}</span>
-            <span class="server-pill-tag">${tag}</span>
-          </div>
-        `;
-
-        pill.title = `Switch to ${emb.name} (Instant stream mirror)`;
-        pill.addEventListener('click', () => {
-          state.userLockedEmbedServer = true;
-          playEmbedUrl(emb.url, emb.name);
-          updateCurrentStreamIndicator(displayName);
-          populateServerMenu(state.currentStreams, state.embedUrls);
-        });
-        el.serverPillsList.appendChild(pill);
-      });
-
-      // Direct CDN streams (optional raw streams / experimental)
+      // Direct CDN streams first (100% ad-free HTML5 playback with 300% Sound Booster)
       if (streams && streams.length > 0) {
         totalMirrors += streams.length;
         streams.forEach((stream, idx) => {
@@ -7900,8 +7847,8 @@ const DEFAULT_SHOWCASE_CATALOG = {
           pill.type = 'button';
           const isActive = idx === state.currentStreamIndex && !state.isEmbedMode;
           pill.className = `server-pill-btn ${isActive ? 'active' : ''}`;
-          
-          let displayName = `Server ${serverCounter} • Direct CDN`;
+
+          let displayName = `Server ${serverCounter} • Direct Ad-Free`;
           serverCounter++;
 
           if (isActive) {
@@ -7936,6 +7883,71 @@ const DEFAULT_SHOWCASE_CATALOG = {
           el.serverPillsList.appendChild(pill);
         });
       }
+
+      // Sandboxed Cloud Mirrors (Zero Popups & Zero Tab Redirects)
+      const embedList = (embeds && embeds.length > 0) ? embeds : getDefaultEmbedServers(state.currentDetails);
+      totalMirrors += embedList.length;
+
+      embedList.forEach((emb, idx) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        const isActive = state.isEmbedMode && (state.currentEmbedServerName === emb.name || (el.embedPlayerIframe && el.embedPlayerIframe.src === emb.url));
+        pill.className = `server-pill-btn ${isActive ? 'active' : ''}`;
+
+        let displayName = `Server ${serverCounter}`;
+        let tag = '4K UHD';
+        let ping = `${20 + (idx * 4)}ms`;
+        const isSmashy = emb.name.includes('Smashy') || emb.name.includes('Cinema');
+        const isVidSrc = emb.name.includes('VidSrc');
+        const isAutoEmbed = emb.name.includes('AutoEmbed');
+
+        if (emb.name.includes('VidLink')) {
+          displayName = `Server ${serverCounter} • Cloud Pro`;
+          tag = '4K UHD';
+          ping = '20ms';
+        } else if (isAutoEmbed) {
+          displayName = `Server ${serverCounter} • Cloud HD`;
+          tag = '1080p';
+          ping = '24ms';
+        } else if (isVidSrc) {
+          displayName = `Server ${serverCounter} • Stream HD`;
+          tag = '1080p';
+          ping = '26ms';
+        } else if (isSmashy) {
+          displayName = `Server ${serverCounter} • Cinema HD`;
+          tag = 'HD';
+          ping = '28ms';
+        } else {
+          displayName = `Server ${serverCounter} • ${emb.name.replace(/\(.*?\)/g, '').trim() || 'Mirror'}`;
+          tag = 'HD';
+          ping = `${24 + idx * 3}ms`;
+        }
+        serverCounter++;
+
+        if (isActive) {
+          updateCurrentStreamIndicator(displayName);
+        }
+
+        pill.innerHTML = `
+          <div class="server-pill-left">
+            ${isActive ? '<span class="live-signal-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>' : '<span style="font-size:11px;font-weight:700;opacity:0.75;">HD</span>'}
+            <span class="server-pill-name">${displayName}</span>
+          </div>
+          <div class="server-pill-badges">
+            <span class="server-pill-ping"><span class="live-dot-pulse" style="width:6px;height:6px;display:inline-block;margin-right:4px;"></span>${ping}</span>
+            <span class="server-pill-tag">${tag}</span>
+          </div>
+        `;
+
+        pill.title = `Switch to ${emb.name} (Sandboxed AdShield mirror)`;
+        pill.addEventListener('click', () => {
+          state.userLockedEmbedServer = true;
+          playEmbedUrl(emb.url, emb.name);
+          updateCurrentStreamIndicator(displayName);
+          populateServerMenu(state.currentStreams, state.embedUrls);
+        });
+        el.serverPillsList.appendChild(pill);
+      });
 
       if (el.serversStatusBadge) {
         el.serversStatusBadge.textContent = `${totalMirrors} Fast Mirrors`;

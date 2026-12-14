@@ -298,12 +298,10 @@
   </script>
   <link rel="dns-prefetch" href="https://vidlink.pro">
   <link rel="preconnect" href="https://vidlink.pro" crossorigin>
+  <link rel="dns-prefetch" href="https://autoembed.co">
+  <link rel="preconnect" href="https://autoembed.co" crossorigin>
+  <link rel="dns-prefetch" href="https://vidsrc.su">
   <link rel="dns-prefetch" href="https://embed.smashystream.com">
-  <link rel="preconnect" href="https://embed.smashystream.com" crossorigin>
-  <link rel="dns-prefetch" href="https://multiembed.mov">
-  <link rel="dns-prefetch" href="https://www.2embed.cc">
-  <link rel="dns-prefetch" href="https://player.autoembed.cc">
-  <link rel="dns-prefetch" href="https://vidsrc.to">
   <style>
     :root,
     html,
@@ -315,7 +313,7 @@
       min-height: 100vh;
     }
   </style>
-  <script src="/monetization-config.js?v=20261214_v43"></script>
+  <script src="/monetization-config.js?v=20261214_v44"></script>
   <!-- Google AdSense (ca-pub-4512671475286537) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537"
     crossorigin="anonymous"></script>
@@ -3101,26 +3099,6 @@
                 class="credit-val"></span></div>
           </div>
 
-          <!-- High-Converting Streaming Partner / VPN Banner (Hidden by default to prevent ads) -->
-          <div class="sponsor-banner-card hidden" id="detailsSponsorBanner">
-            <div class="sponsor-card-inner">
-              <div class="sponsor-icon-badge"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-              <div class="sponsor-text">
-                <div class="sponsor-title-row">
-                  <span class="sponsor-title" id="sponsorBannerTitle">Stream in 4K Buffer-Free with High-Speed
-                    VPN</span>
-                  <span class="sponsor-discount-pill" id="sponsorDiscountPill">70% OFF</span>
-                </div>
-                <p class="sponsor-desc" id="sponsorBannerDesc">Bypass ISP speed throttling & protect your privacy while
-                  streaming worldwide titles.</p>
-              </div>
-              <a href="https://nordvpn.com" target="_blank" rel="noopener noreferrer" class="btn-sponsor-cta"
-                id="sponsorBannerCta">
-                <span id="sponsorBannerCtaText">Unlock 4K VPN &rarr;</span>
-              </a>
-            </div>
-          </div>
-
           <!-- User Owner-Monetized Details Ad Banner (Google AdSense ca-pub-4512671475286537) -->
           <div id="userDetailsAdBanner" class="user-ad-banner" aria-label="Sponsored Advertisement">
             <ins class="adsbygoogle"
@@ -3294,8 +3272,9 @@
             <!-- Native HTML5 Video Element -->
             <video id="videoElement" class="video-element" playsinline preload="auto"></video>
 
-            <!-- Universal Fallback Web Embed Player with Anti-Ad Shield & No-Referrer Protection -->
+            <!-- Universal Web Embed Player with Strict Sandbox (Zero Popups & Zero Tab Redirects) -->
             <iframe id="embedPlayerIframe" class="embed-player-iframe hidden" allowfullscreen
+              sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
               allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerpolicy="no-referrer"></iframe>
 
             <!-- Floating Quick-Action Overlay (Permanently available on both embed iframes and HTML5) -->
@@ -4538,7 +4517,7 @@
   </div>
 </div>
 
-<script src="/app.js?v=20261214_v43"></script>
+<script src="/app.js?v=20261214_v44"></script>
 <!-- Progressive Web App (PWA) Service Worker Registration & Localhost Cache Bypass -->
 <script>
   if ('serviceWorker' in navigator) {

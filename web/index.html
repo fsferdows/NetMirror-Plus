@@ -18,6 +18,7 @@
   <meta name="apple-mobile-web-app-title" content="moviehub.stream" />
   <meta name="application-name" content="moviehub.stream" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="google-adsense-account" content="ca-pub-4512671475286537" />
 
   <!-- Search Engine Crawlers & Indexation Directives -->
   <link rel="canonical" href="https://moviehub.stream/" id="canonicalTag" />
@@ -65,7 +66,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261122_v33" />
+  <link rel="stylesheet" href="/styles.css?v=20261214_v37" />
 
   <!-- Structured Data: Schema.org JSON-LD (WebSite, Organization, WebApplication, FAQPage, ItemList) -->
   <script type="application/ld+json">
@@ -313,7 +314,7 @@
       min-height: 100vh;
     }
   </style>
-  <script src="/monetization-config.js"></script>
+  <script src="/monetization-config.js?v=20261214_v37"></script>
   <!-- Google AdSense (ca-pub-4512671475286537) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537"
     crossorigin="anonymous"></script>
@@ -328,15 +329,15 @@
           <span class="logo-badge">M</span>
           <span class="logo-text">moviehub<span class="logo-highlight">.stream</span></span>
         </a>
-        <nav class="nav-links" id="navLinks">
+        <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
           <a href="#" class="nav-link active" data-nav="home">Home</a>
           <a href="#" class="nav-link" data-nav="movies">Movies</a>
           <a href="#" class="nav-link" data-nav="series">TV Shows</a>
           <a href="#" class="nav-link" data-nav="trending">Trending</a>
           <a href="#" class="nav-link nav-live-sports" data-nav="sports"><span class="live-dot-pulse"></span>Live
             Sports</a>
-          <div class="nav-dropdown">
-            <button class="nav-link dropdown-toggle" id="ottDropdownBtn">
+          <div class="nav-dropdown" id="ottDropdown">
+            <button class="nav-link dropdown-toggle" id="ottDropdownBtn" type="button" aria-haspopup="true" aria-expanded="false">
               Platforms <svg class="chevron-icon" viewBox="0 0 24 24">
                 <path d="M6 9l6 6 6-6" />
               </svg>
@@ -346,6 +347,8 @@
                   style="background:#e50914"></span> Netflix Originals</button>
               <button class="dropdown-item" data-ott="primeVideo"><span class="dropdown-dot"
                   style="background:#00a8e1"></span> Prime Video</button>
+              <button class="dropdown-item" data-ott="jiohotstar"><span class="dropdown-dot"
+                  style="background:#0ea5e9"></span> JioHotstar (Shows &amp; Live)</button>
               <button class="dropdown-item" data-ott="disney"><span class="dropdown-dot"
                   style="background:#3b82f6"></span> Disney+ Hotstar</button>
               <button class="dropdown-item" data-ott="appleTV"><span class="dropdown-dot"
@@ -360,6 +363,8 @@
                   style="background:#f97316"></span> Vivamax Filipino</button>
               <button class="dropdown-item" data-ott="hoichoi"><span class="dropdown-dot"
                   style="background:#ef4444"></span> Hoichoi Bengali</button>
+              <button class="dropdown-item" data-ott="ullu"><span class="dropdown-dot"
+                  style="background:#ec4899"></span> ULLU Web Series</button>
               <div class="dropdown-divider"></div>
               <button class="dropdown-item" data-ott="marvel"><span class="dropdown-dot"
                   style="background:#ed1d24"></span> Marvel Universe</button>
@@ -380,8 +385,8 @@
                   style="background:#8b5cf6"></span> 🎧 All Dubbed Series</button>
             </div>
           </div>
-          <div class="nav-dropdown">
-            <button class="nav-link dropdown-toggle" id="languagesDropdownBtn">
+          <div class="nav-dropdown" id="languagesDropdown">
+            <button class="nav-link dropdown-toggle" id="languagesDropdownBtn" type="button" aria-haspopup="true" aria-expanded="false">
               Languages <svg class="chevron-icon" viewBox="0 0 24 24">
                 <path d="M6 9l6 6 6-6" />
               </svg>
@@ -421,13 +426,14 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
           <input type="text" id="searchInput" class="search-input" placeholder="Search titles, genres... (Press /)"
-            autocomplete="off" spellcheck="false" />
-          <button class="clear-search-btn hidden" id="clearSearchBtn">&times;</button>
+            autocomplete="off" spellcheck="false" aria-label="Search movies and shows" />
+          <button class="clear-search-btn hidden" id="clearSearchBtn" type="button" aria-label="Clear search">&times;</button>
           <div class="search-shortcut">/</div>
 
           <!-- Autocomplete Dropdown -->
           <div class="suggestions-popover hidden" id="suggestionsPopover"></div>
         </div>
+        <button class="mobile-search-cancel-btn" id="mobileSearchCancelBtn" type="button" aria-label="Close search">Cancel</button>
 
         <!-- Install App / Download Software Button -->
         <button class="install-app-nav-btn" id="installAppNavBtn"
@@ -447,11 +453,19 @@
           <span class="vip-btn-text">VIP Pass</span>
         </button>
 
-        <button class="icon-btn" id="shortcutsBtn" title="Keyboard Shortcuts (?)">
+        <button class="icon-btn" id="shortcutsBtn" type="button" title="Keyboard Shortcuts (?)">
           <svg viewBox="0 0 24 24" class="header-icon">
             <circle cx="12" cy="12" r="10" />
             <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
             <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </button>
+
+        <button class="icon-btn nav-menu-btn" id="mobileNavMenuBtn" type="button" title="Navigation &amp; Platforms" aria-label="Open navigation menu" aria-controls="mobilePlatformsSheet" aria-expanded="false">
+          <svg viewBox="0 0 24 24" class="header-icon">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
           </svg>
         </button>
       </div>
@@ -552,7 +566,7 @@
             <h2 class="rail-title"><span class="rail-indicator"></span> Streaming Networks & Platforms</h2>
             <p class="rail-subtitle">Stream 4,500+ curated movies & exclusive TV shows by network</p>
           </div>
-          <span class="platform-count-tag">9 Platforms Live</span>
+          <span class="platform-count-tag">11 Platforms Live</span>
         </div>
         <div class="rail-carousel-wrapper">
           <button class="rail-nav-btn rail-prev" data-target="ottBrandCards" aria-label="Slide Left">‹</button>
@@ -567,6 +581,12 @@
               <div class="ott-badge">900+</div>
               <span class="ott-logo">prime video</span>
               <span class="ott-sub">Amazon Exclusives</span>
+            </div>
+            <div class="ott-card ott-jiohotstar" data-ott="jiohotstar" data-title="JioHotstar Streaming &amp; Shows"
+              data-color="#0ea5e9">
+              <div class="ott-badge">2,000+</div>
+              <span class="ott-logo">JioHotstar</span>
+              <span class="ott-sub">Shows, Specials &amp; Sports</span>
             </div>
             <div class="ott-card ott-disney" data-ott="disney" data-title="Disney+ Hotstar" data-color="#3b82f6">
               <div class="ott-badge">210+</div>
@@ -602,6 +622,11 @@
               <div class="ott-badge">New</div>
               <span class="ott-logo">hoichoi</span>
               <span class="ott-sub">Bengali Originals</span>
+            </div>
+            <div class="ott-card ott-ullu" data-ott="ullu" data-title="ULLU Web Series" data-color="#ec4899">
+              <div class="ott-badge">150+</div>
+              <span class="ott-logo">ULLU</span>
+              <span class="ott-sub">Indian Web Series</span>
             </div>
           </div>
           <button class="rail-nav-btn rail-next" data-target="ottBrandCards" aria-label="Slide Right">›</button>
@@ -784,7 +809,9 @@
           <button type="button" class="cat-pill" data-target="kannadaRailSection">🟡 Kannada</button>
           <button type="button" class="cat-pill" data-target="netflixRailSection">🔴 Netflix</button>
           <button type="button" class="cat-pill" data-target="primeRailSection">🔵 Prime</button>
+          <button type="button" class="cat-pill" data-target="jiohotstarRailSection">🌀 JioHotstar</button>
           <button type="button" class="cat-pill" data-target="disneyRailSection">🔷 Disney+</button>
+          <button type="button" class="cat-pill" data-target="ulluRailSection">💜 ULLU</button>
           <button type="button" class="cat-pill" data-target="moviesRailSection">🎬 Movies</button>
           <button type="button" class="cat-pill" data-target="seriesRailSection">📺 TV Series</button>
           <button type="button" class="cat-pill" data-target="actionRailSection">💥 Action</button>
@@ -1535,6 +1562,79 @@
         </div>
       </section>
 
+      <!-- JioHotstar Streaming & Indian Shows Rail -->
+      <section class="rail-section" id="jiohotstarRailSection">
+        <div class="rail-header">
+          <div>
+            <h2 class="rail-title"><span class="rail-indicator"></span> JioHotstar Streaming &amp; Shows</h2>
+            <p class="rail-subtitle">Hotstar Specials, Indian TV Serials, JioCinema Originals &amp; HBO Hits</p>
+          </div>
+          <button class="rail-view-all-btn platform-link-btn" data-category="jiohotstar" data-ott="jiohotstar" data-title="JioHotstar Streaming &amp; Shows">View All</button>
+        </div>
+        <div class="rail-carousel-wrapper">
+          <button class="rail-nav-btn rail-prev" data-target="jiohotstarCarousel">‹</button>
+          <div class="rail-carousel" id="jiohotstarCarousel">
+            <div class="movie-card" data-id="100612" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/Alt3SumKnwARDJTUnkEKQrttSBd.jpg" alt="Special Ops" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">JioHotstar</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 8.2">8.2</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Special Ops">Special Ops</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="104913" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/iOHVrpLgwFwqGI2jZQgVGgdIczT.jpg" alt="Aarya" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">JioHotstar</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 7.3">7.3</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Aarya">Aarya</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="88177" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/eac9ylXW2mazqOI5L50uY9Rvmxr.jpg" alt="Criminal Justice" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">JioHotstar</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 7.7">7.7</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Criminal Justice">Criminal Justice</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2019</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="100911" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/aw8W6JCrE3zsQexfvsu4cDjb1ub.jpg" alt="Asur" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">JioHotstar</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 7.8">7.8</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Asur">Asur</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
+              </div>
+            </div>
+          </div>
+          <button class="rail-nav-btn rail-next" data-target="jiohotstarCarousel">›</button>
+        </div>
+      </section>
+
       <!-- Disney+ & Marvel Universe Preview Rail -->
       <section class="rail-section" id="disneyRailSection">
         <div class="rail-header">
@@ -1635,6 +1735,78 @@
           <button class="rail-nav-btn rail-next" data-target="disneyCarousel">›</button>
         </div>
       </section>
+
+      <!-- ULLU Web Series Rail -->
+      <section class="rail-section" id="ulluRailSection">
+        <div class="rail-header">
+          <div>
+            <h2 class="rail-title"><span class="rail-indicator"></span> ULLU Web Series</h2>
+            <p class="rail-subtitle">Popular ULLU Originals, Indian web series &amp; drama anthologies</p>
+          </div>
+          <button class="rail-view-all-btn platform-link-btn" data-category="ullu" data-ott="ullu" data-title="ULLU Web Series">View All</button>
+        </div>
+        <div class="rail-carousel-wrapper">
+          <button class="rail-nav-btn rail-prev" data-target="ulluCarousel">‹</button>
+          <div class="rail-carousel" id="ulluCarousel">
+            <div class="movie-card" data-id="97072" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/6Kt9zIsrtqs1x1XyNFxOeEjlkKB.jpg" alt="Charmsukh" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">ULLU</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #10b981;" title="TMDB Rating: 7.0">7.0</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Charmsukh">Charmsukh</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2019</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="125364" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/3jAeJu40uKy0ondWdzQxu0A97MT.jpg" alt="Palang Tod" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">ULLU</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #f59e0b;" title="TMDB Rating: 6.5">6.5</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Palang Tod">Palang Tod</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="102790" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/iPrnyIxy5Zyp1eHFbIMlAXFXLtN.jpg" alt="Riti Riwaj" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">ULLU</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #f59e0b;" title="TMDB Rating: 6.0">6.0</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Riti Riwaj">Riti Riwaj</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
+              </div>
+            </div>
+            <div class="movie-card" data-id="99292" data-provider="tmdb">
+              <div class="poster-wrap aspect-[2/3] relative rounded-xl">
+                <div class="poster-inner rounded-xl overflow-hidden relative w-full h-full">
+                  <img class="poster-img" src="https://image.tmdb.org/t/p/w500/90klBhJAEFAtNskA5NUWsaK9BFt.jpg" alt="Kavita Bhabhi" loading="lazy" />
+                  <span class="card-tag-badge bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">ULLU</span>
+                  <div class="card-play-overlay"><div class="card-play-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div></div>
+                </div>
+                <div class="card-rating-badge -bottom-4 left-2.5 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-xs shadow-md" style="border: 2.5px solid #f59e0b;" title="TMDB Rating: 6.2">6.2</div>
+              </div>
+              <div class="card-info pt-5">
+                <div class="card-title text-sm font-semibold text-white truncate" title="Kavita Bhabhi">Kavita Bhabhi</div>
+                <div class="card-year text-xs text-slate-400 mt-0.5">2020</div>
+              </div>
+            </div>
+          </div>
+          <button class="rail-nav-btn rail-next" data-target="ulluCarousel">›</button>
+        </div>
       </section>
 
       <!-- Popular Movies Rail -->
@@ -2544,7 +2716,6 @@
           </div>
           <button class="rail-nav-btn rail-next" data-target="topRatedCarousel">›</button>
         </div>
-      </section>
       </section>
     </div>
 
@@ -3593,7 +3764,9 @@
               <a href="/?cat=series" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">📺 Free Web Series</a>
               <a href="/?platform=netflix" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🔴 Netflix Originals</a>
               <a href="/?platform=prime" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🔵 Prime Video Exclusives</a>
+              <a href="/?platform=jiohotstar" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🌀 JioHotstar Shows &amp; Specials</a>
               <a href="/?platform=disney" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">✨ Disney+ Marvel 4K</a>
+              <a href="/?platform=ullu" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">💜 ULLU Web Series</a>
               <a href="/?nav=sports" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🏏 Live Cricket & Football</a>
               <a href="/?cat=anime" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">🌸 Anime English Dubbed</a>
               <a href="/?cat=kdrama" class="lang-filter-chip" style="font-size: 12px; text-decoration: none;">💖 Korean K-Dramas</a>
@@ -3779,6 +3952,7 @@
           <div class="mobile-platforms-grid">
             <button class="mobile-plat-btn" data-ott="netflix" style="--c:#e50914">Netflix</button>
             <button class="mobile-plat-btn" data-ott="primeVideo" style="--c:#00a8e1">Prime Video</button>
+            <button class="mobile-plat-btn" data-ott="jiohotstar" style="--c:#0ea5e9">JioHotstar</button>
             <button class="mobile-plat-btn" data-ott="disney" style="--c:#3b82f6">Disney+</button>
             <button class="mobile-plat-btn" data-ott="appleTV" style="--c:#a3a3a3">Apple TV+</button>
             <button class="mobile-plat-btn" data-ott="hulu" style="--c:#1ce783">Hulu</button>
@@ -3786,6 +3960,7 @@
             <button class="mobile-plat-btn" data-ott="viu" style="--c:#f59e0b">Viu</button>
             <button class="mobile-plat-btn" data-ott="vivamax" style="--c:#f97316">Vivamax</button>
             <button class="mobile-plat-btn" data-ott="hoichoi" style="--c:#ef4444">Hoichoi</button>
+            <button class="mobile-plat-btn" data-ott="ullu" style="--c:#ec4899">ULLU</button>
             <button class="mobile-plat-btn" data-ott="marvel" style="--c:#ed1d24">Marvel</button>
             <button class="mobile-plat-btn" data-ott="dc" style="--c:#0476f2">DC</button>
             <button class="mobile-plat-btn" data-ott="anime" style="--c:#ec4899">Anime</button>
@@ -4151,7 +4326,7 @@
   </div>
 </div>
 
-<script src="/app.js?v=20261122_v33"></script>
+<script src="/app.js?v=20261214_v37"></script>
 <!-- Progressive Web App (PWA) Service Worker Registration & Localhost Cache Bypass -->
 <script>
   if ('serviceWorker' in navigator) {
@@ -4171,7 +4346,7 @@
       }
     } else {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261120_v21')
+        navigator.serviceWorker.register('/sw.js?v=20261214_v37')
           .then((reg) => {
             reg.update();
             console.log('moviehub.stream PWA ServiceWorker active:', reg.scope);

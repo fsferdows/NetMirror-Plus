@@ -1,0 +1,21 @@
+{
+  "name": "netmirror-plus",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    { "pattern": "moviehub.stream", "custom_domain": true },
+    { "pattern": "www.moviehub.stream", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./web",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/tmdb/*"]
+  }
+}

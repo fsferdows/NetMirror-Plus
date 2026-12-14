@@ -171,7 +171,9 @@
     kannadaRailSection: document.getElementById('kannadaRailSection'),
     netflixRailSection: document.getElementById('netflixRailSection'),
     primeRailSection: document.getElementById('primeRailSection'),
+    jiohotstarRailSection: document.getElementById('jiohotstarRailSection'),
     disneyRailSection: document.getElementById('disneyRailSection'),
+    ulluRailSection: document.getElementById('ulluRailSection'),
     moviesRailSection: document.getElementById('moviesRailSection'),
     seriesRailSection: document.getElementById('seriesRailSection'),
     actionRailSection: document.getElementById('actionRailSection'),
@@ -190,7 +192,9 @@
     kannadaCarousel: document.getElementById('kannadaCarousel'),
     netflixCarousel: document.getElementById('netflixCarousel'),
     primeCarousel: document.getElementById('primeCarousel'),
+    jiohotstarCarousel: document.getElementById('jiohotstarCarousel'),
     disneyCarousel: document.getElementById('disneyCarousel'),
+    ulluCarousel: document.getElementById('ulluCarousel'),
     moviesCarousel: document.getElementById('moviesCarousel'),
     seriesCarousel: document.getElementById('seriesCarousel'),
     actionCarousel: document.getElementById('actionCarousel'),
@@ -579,17 +583,31 @@
     setupMonetizationListeners();
   }
 
+  function isElementVisibleForAd(node) {
+    if (!node || !node.isConnected) return false;
+    if (node.classList.contains('hidden')) return false;
+    if (node.offsetParent === null && getComputedStyle(node).position !== 'fixed') return false;
+    const rect = node.getBoundingClientRect();
+    return rect.width >= 120;
+  }
+
+  function resolveAdSlotId(container, ins) {
+    const config = window.NETMIRROR_MONETIZATION || {};
+    const configuredSlot = config.adBanners?.slots?.[container.id];
+    const rawSlot = (ins && ins.getAttribute('data-ad-slot')) || configuredSlot || '';
+    const trimmed = String(rawSlot).trim();
+    return /^\d+$/.test(trimmed) ? trimmed : '';
+  }
+
   function loadAdSenseUnit(container, customHtml) {
     if (!container) return;
     const config = window.NETMIRROR_MONETIZATION || {};
-    if (!config.adBanners || !config.adBanners.enabled) {
+    const adSenseEnabled = config.googleAdSense ? config.googleAdSense.enabled !== false : true;
+    if (!adSenseEnabled || !config.adBanners || !config.adBanners.enabled) {
       container.classList.add('hidden');
       container.style.display = 'none';
       return;
     }
-
-    container.classList.remove('hidden');
-    container.style.display = 'flex';
 
     const html = customHtml || config.adBanners.headerBannerHtml || '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4512671475286537" data-ad-format="auto" data-full-width-responsive="true"></ins>';
 
@@ -598,29 +616,51 @@
       container.innerHTML = html;
       ins = container.querySelector('ins.adsbygoogle');
     }
+    if (!ins) return;
 
-    const triggerPush = () => {
-      try {
-        if (ins && !ins.getAttribute('data-adsbygoogle-status')) {
-          (window.adsbygoogle = window.adsbygoogle || []).push({});
-        }
-      } catch (e) {
-        console.debug('[AdSense] Push notice:', e);
-      }
-    };
+    const slotId = resolveAdSlotId(container, ins);
+    if (!slotId) {
+      // Manual <ins> units without a numeric data-ad-slot cause TagErrors; hide container cleanly so Auto Ads handle placement
+      container.classList.add('hidden');
+      container.style.display = 'none';
+      return;
+    }
 
-    triggerPush();
-    setTimeout(triggerPush, 350);
-    setTimeout(triggerPush, 1000);
-  }
+    ins.setAttribute('data-ad-slot', slotId);
+    container.classList.remove('hidden', 'ad-unfilled');
+    container.style.display = 'block';
 
-  function triggerAllAdSenseUnits() {
-    document.querySelectorAll('.user-ad-banner ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(ins => {
+    if (!isElementVisibleForAd(container)) {
+      return;
+    }
+
+    if (!ins.getAttribute('data-adsbygoogle-status')) {
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch (e) {
         console.debug('[AdSense] Push notice:', e);
       }
+    }
+  }
+
+  function triggerAllAdSenseUnits() {
+    const config = window.NETMIRROR_MONETIZATION || {};
+    const bannerMap = {
+      userHeaderAdBanner: config.adBanners?.headerBannerHtml,
+      userCatalogFeedAdBanner: config.adBanners?.headerBannerHtml,
+      userMidRailAdBanner: config.adBanners?.midRailBannerHtml,
+      userPlatformTopAdBanner: config.adBanners?.headerBannerHtml,
+      userSportsTopAdBanner: config.adBanners?.headerBannerHtml,
+      userGridTopAdBanner: config.adBanners?.headerBannerHtml,
+      userDetailsAdBanner: config.adBanners?.detailsBannerHtml,
+      userPlayerBottomAdBanner: config.adBanners?.watchBannerHtml,
+      userPlayerEpisodesAdBanner: config.adBanners?.watchBannerHtml,
+      userDownloadAdBanner: config.adBanners?.detailsBannerHtml,
+      userFooterAdBanner: config.adBanners?.footerBannerHtml,
+    };
+
+    document.querySelectorAll('.user-ad-banner').forEach((container) => {
+      loadAdSenseUnit(container, bannerMap[container.id]);
     });
   }
 
@@ -832,7 +872,7 @@
         const link = e.target && e.target.closest ? e.target.closest('a') : null;
         if (link && link.href) {
           // Explicitly permit clicks on official Google AdSense ads and banners
-          if (link.closest('.user-ad-banner') || link.closest('ins.adsbygoogle') || link.closest('[id*="google_ads"]')) {
+          if (link.closest('.user-ad-banner') || link.closest('ins.adsbygoogle') || link.closest('.google-auto-placed') || link.closest('[id*="google_ads"]')) {
             return true;
           }
 
@@ -1704,6 +1744,120 @@ const DEFAULT_SHOWCASE_CATALOG = {
       "rating": "9.1",
       "poster_url": "https://m.media-amazon.com/images/M/MV5BYmUyNzY2YWYtNWQ0My00ODMwLTkwOTQtOTA0ZjM0MjRmYjJiXkEyXkFqcGc@._V1_.jpg"
     }
+  ],
+  "jiohotstar": [
+    {
+      "id": { "provider": "tmdb", "value": "100612" },
+      "tmdb_id": "100612",
+      "title": "Special Ops",
+      "year": "2020",
+      "rating": 8.2,
+      "poster_url": "https://image.tmdb.org/t/p/w500/Alt3SumKnwARDJTUnkEKQrttSBd.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "104913" },
+      "tmdb_id": "104913",
+      "title": "Aarya",
+      "year": "2020",
+      "rating": 7.3,
+      "poster_url": "https://image.tmdb.org/t/p/w500/iOHVrpLgwFwqGI2jZQgVGgdIczT.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "88177" },
+      "tmdb_id": "88177",
+      "title": "Criminal Justice",
+      "year": "2019",
+      "rating": 7.7,
+      "poster_url": "https://image.tmdb.org/t/p/w500/eac9ylXW2mazqOI5L50uY9Rvmxr.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "100911" },
+      "tmdb_id": "100911",
+      "title": "Asur",
+      "year": "2020",
+      "rating": 7.8,
+      "poster_url": "https://image.tmdb.org/t/p/w500/aw8W6JCrE3zsQexfvsu4cDjb1ub.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "218953" },
+      "tmdb_id": "218953",
+      "title": "The Night Manager",
+      "year": "2023",
+      "rating": 7.5,
+      "poster_url": "https://image.tmdb.org/t/p/w500/1anVoLwguecmFqsNx0Ic8cIzmuW.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "203832" },
+      "tmdb_id": "203832",
+      "title": "Taaza Khabar",
+      "year": "2023",
+      "rating": 6.8,
+      "poster_url": "https://image.tmdb.org/t/p/w500/zRrF8oj20lhd2jU0Yj9dg4sP5z5.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "232282" },
+      "tmdb_id": "232282",
+      "title": "The Freelancer",
+      "year": "2023",
+      "rating": 7.2,
+      "poster_url": "https://image.tmdb.org/t/p/w500/bBfc5rSZkp78cASi7zvF9pjhIbX.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "116479" },
+      "tmdb_id": "116479",
+      "title": "Anupamaa",
+      "year": "2020",
+      "rating": 7.0,
+      "poster_url": "https://image.tmdb.org/t/p/w500/i3ZcFxUiGr6HV5yv1i6n7uKHyj7.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "123888" },
+      "tmdb_id": "123888",
+      "title": "Rudra: The Edge of Darkness",
+      "year": "2022",
+      "rating": 7.1,
+      "poster_url": "https://image.tmdb.org/t/p/w500/5EP4jCFSf5eYONcslGnpxkTnvId.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "241926" },
+      "tmdb_id": "241926",
+      "title": "Showtime",
+      "year": "2024",
+      "rating": 6.8,
+      "poster_url": "https://image.tmdb.org/t/p/w500/5uHhZfnAzZYzSKkZo1fpiqwsnPq.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    }
+  ],
+  "ullu": [
+    { "id": { "provider": "tmdb", "value": "97072" }, "tmdb_id": "97072", "title": "Charmsukh", "year": "2019", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/6Kt9zIsrtqs1x1XyNFxOeEjlkKB.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "125364" }, "tmdb_id": "125364", "title": "Palang Tod", "year": "2020", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/3jAeJu40uKy0ondWdzQxu0A97MT.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "237560" }, "tmdb_id": "237560", "title": "Chachi No.1", "year": "2023", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/mZI0Zdfh2fCAoL9vbZhmTmh7Dob.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "102790" }, "tmdb_id": "102790", "title": "Riti Riwaj", "year": "2020", "rating": 6.0, "poster_url": "https://image.tmdb.org/t/p/w500/iPrnyIxy5Zyp1eHFbIMlAXFXLtN.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "99292" }, "tmdb_id": "99292", "title": "Kavita Bhabhi", "year": "2020", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/90klBhJAEFAtNskA5NUWsaK9BFt.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "129155" }, "tmdb_id": "129155", "title": "Dunali", "year": "2021", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/vpWxLTvREEaZaQccWZUoDRBDca2.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "85648" }, "tmdb_id": "85648", "title": "Wanna Have A Good Time", "year": "2019", "rating": 6.4, "poster_url": "https://image.tmdb.org/t/p/w500/moCd79aZINa4OnLX9xhI2txCWH9.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "99291" }, "tmdb_id": "99291", "title": "Tadap", "year": "2019", "rating": 6.0, "poster_url": "https://image.tmdb.org/t/p/w500/yjXVGfkmlj3Pg2lSmmnInFXu4df.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "216701" }, "tmdb_id": "216701", "title": "Shahad", "year": "2022", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/8mzpaMaRFLK150iS3yVGa9ovc42.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "92862" }, "tmdb_id": "92862", "title": "Size Matters", "year": "2019", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/eH6hLEXTcm6is8FumeMtEAeqS6E.jpg", "tag": "ULLU", "media_type": "tv" }
   ],
   "disney": [
     {
@@ -4182,6 +4336,120 @@ const DEFAULT_SHOWCASE_CATALOG = {
       "original_language": "en"
     }
   ],
+  "jiohotstar": [
+    {
+      "id": { "provider": "tmdb", "value": "100612" },
+      "tmdb_id": "100612",
+      "title": "Special Ops",
+      "year": "2020",
+      "rating": 8.2,
+      "poster_url": "https://image.tmdb.org/t/p/w500/Alt3SumKnwARDJTUnkEKQrttSBd.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "104913" },
+      "tmdb_id": "104913",
+      "title": "Aarya",
+      "year": "2020",
+      "rating": 7.3,
+      "poster_url": "https://image.tmdb.org/t/p/w500/iOHVrpLgwFwqGI2jZQgVGgdIczT.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "88177" },
+      "tmdb_id": "88177",
+      "title": "Criminal Justice",
+      "year": "2019",
+      "rating": 7.7,
+      "poster_url": "https://image.tmdb.org/t/p/w500/eac9ylXW2mazqOI5L50uY9Rvmxr.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "100911" },
+      "tmdb_id": "100911",
+      "title": "Asur",
+      "year": "2020",
+      "rating": 7.8,
+      "poster_url": "https://image.tmdb.org/t/p/w500/aw8W6JCrE3zsQexfvsu4cDjb1ub.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "218953" },
+      "tmdb_id": "218953",
+      "title": "The Night Manager",
+      "year": "2023",
+      "rating": 7.5,
+      "poster_url": "https://image.tmdb.org/t/p/w500/1anVoLwguecmFqsNx0Ic8cIzmuW.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "203832" },
+      "tmdb_id": "203832",
+      "title": "Taaza Khabar",
+      "year": "2023",
+      "rating": 6.8,
+      "poster_url": "https://image.tmdb.org/t/p/w500/zRrF8oj20lhd2jU0Yj9dg4sP5z5.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "232282" },
+      "tmdb_id": "232282",
+      "title": "The Freelancer",
+      "year": "2023",
+      "rating": 7.2,
+      "poster_url": "https://image.tmdb.org/t/p/w500/bBfc5rSZkp78cASi7zvF9pjhIbX.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "116479" },
+      "tmdb_id": "116479",
+      "title": "Anupamaa",
+      "year": "2020",
+      "rating": 7.0,
+      "poster_url": "https://image.tmdb.org/t/p/w500/i3ZcFxUiGr6HV5yv1i6n7uKHyj7.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "123888" },
+      "tmdb_id": "123888",
+      "title": "Rudra: The Edge of Darkness",
+      "year": "2022",
+      "rating": 7.1,
+      "poster_url": "https://image.tmdb.org/t/p/w500/5EP4jCFSf5eYONcslGnpxkTnvId.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    },
+    {
+      "id": { "provider": "tmdb", "value": "241926" },
+      "tmdb_id": "241926",
+      "title": "Showtime",
+      "year": "2024",
+      "rating": 6.8,
+      "poster_url": "https://image.tmdb.org/t/p/w500/5uHhZfnAzZYzSKkZo1fpiqwsnPq.jpg",
+      "tag": "JioHotstar",
+      "media_type": "tv"
+    }
+  ],
+  "ullu": [
+    { "id": { "provider": "tmdb", "value": "97072" }, "tmdb_id": "97072", "title": "Charmsukh", "year": "2019", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/6Kt9zIsrtqs1x1XyNFxOeEjlkKB.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "125364" }, "tmdb_id": "125364", "title": "Palang Tod", "year": "2020", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/3jAeJu40uKy0ondWdzQxu0A97MT.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "237560" }, "tmdb_id": "237560", "title": "Chachi No.1", "year": "2023", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/mZI0Zdfh2fCAoL9vbZhmTmh7Dob.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "102790" }, "tmdb_id": "102790", "title": "Riti Riwaj", "year": "2020", "rating": 6.0, "poster_url": "https://image.tmdb.org/t/p/w500/iPrnyIxy5Zyp1eHFbIMlAXFXLtN.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "99292" }, "tmdb_id": "99292", "title": "Kavita Bhabhi", "year": "2020", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/90klBhJAEFAtNskA5NUWsaK9BFt.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "129155" }, "tmdb_id": "129155", "title": "Dunali", "year": "2021", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/vpWxLTvREEaZaQccWZUoDRBDca2.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "85648" }, "tmdb_id": "85648", "title": "Wanna Have A Good Time", "year": "2019", "rating": 6.4, "poster_url": "https://image.tmdb.org/t/p/w500/moCd79aZINa4OnLX9xhI2txCWH9.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "99291" }, "tmdb_id": "99291", "title": "Tadap", "year": "2019", "rating": 6.0, "poster_url": "https://image.tmdb.org/t/p/w500/yjXVGfkmlj3Pg2lSmmnInFXu4df.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "216701" }, "tmdb_id": "216701", "title": "Shahad", "year": "2022", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/8mzpaMaRFLK150iS3yVGa9ovc42.jpg", "tag": "ULLU", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "92862" }, "tmdb_id": "92862", "title": "Size Matters", "year": "2019", "rating": 7.2, "poster_url": "https://image.tmdb.org/t/p/w500/eH6hLEXTcm6is8FumeMtEAeqS6E.jpg", "tag": "ULLU", "media_type": "tv" }
+  ],
   "disney": [
     {
       "id": {
@@ -4643,12 +4911,28 @@ const DEFAULT_SHOWCASE_CATALOG = {
       defaultTag: 'Prime'
     },
     {
+      key: 'jiohotstar',
+      carouselEl: () => el.jiohotstarCarousel,
+      sectionEl: () => el.jiohotstarRailSection,
+      title: 'JioHotstar Streaming & Shows',
+      endpoint: '/discover/tv?watch_region=IN&with_watch_providers=2336&with_origin_country=IN&sort_by=popularity.desc',
+      defaultTag: 'JioHotstar'
+    },
+    {
       key: 'disney',
       carouselEl: () => el.disneyCarousel,
       sectionEl: () => el.disneyRailSection,
       title: 'Disney+ & Marvel Showcase',
       endpoint: '/discover/tv?with_networks=2739&sort_by=popularity.desc',
       defaultTag: 'Disney+'
+    },
+    {
+      key: 'ullu',
+      carouselEl: () => el.ulluCarousel,
+      sectionEl: () => el.ulluRailSection,
+      title: 'ULLU Web Series',
+      endpoint: '/discover/tv?with_networks=2902&sort_by=popularity.desc',
+      defaultTag: 'ULLU'
     },
     {
       key: 'movies',
@@ -4901,7 +5185,12 @@ const DEFAULT_SHOWCASE_CATALOG = {
         throw new Error('No items with poster_path');
       }
 
-      const mapped = results.map(item => mapTmdbItem(item, cat.defaultTag)).filter(Boolean);
+      let mapped = results.map(item => mapTmdbItem(item, cat.defaultTag)).filter(Boolean);
+      if (cat.key === 'jiohotstar' || cat.key === 'ullu') {
+        const flagship = getFallbackCatalogForCategory(cat.key);
+        const seenIds = new Set(flagship.map(x => String(x.tmdb_id || getMediaIdValue(x))));
+        mapped = [...flagship, ...mapped.filter(x => !seenIds.has(String(x.tmdb_id || getMediaIdValue(x))))];
+      }
       try {
         sessionStorage.setItem(cacheKey, JSON.stringify(mapped));
       } catch (_) {}
@@ -5437,11 +5726,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
     const lang = urlParams.get('lang') || urlParams.get('language') || hashParams.get('language') || hashParams.get('lang');
     const platform = urlParams.get('platform') || hashParams.get('platform');
 
+    const deepProvider = urlParams.get('provider') || '';
     if (watchId) {
       let s = season;
       let ep = episode;
       try {
         const qs = new URLSearchParams();
+        if (deepProvider) qs.set('provider', deepProvider);
         if (title) qs.set('title', title);
         if (s > 0 || ep > 0) qs.set('type', 'tv');
         const qStr = qs.toString();
@@ -5482,7 +5773,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       };
       startPlayback(mediaItem, season, episode);
     } else if (movieId) {
-      openDetailsModal(movieId, 'moviebox', decodeURIComponent(title));
+      openDetailsModal(movieId, deepProvider || 'moviebox', decodeURIComponent(title));
     } else if (lang) {
       openLanguageView(lang);
     } else if (platform) {
@@ -6091,9 +6382,12 @@ const DEFAULT_SHOWCASE_CATALOG = {
       },
       {
         name: 'SmashyStream (Cinema HD)',
-        url: isSeries
-          ? `https://embed.smashystream.com/playere.php?imdb=${targetId}&season=${s}&episode=${ep}`
-          : `https://embed.smashystream.com/playere.php?imdb=${targetId}`
+        url: (() => {
+          const idParam = String(targetId).startsWith('tt') ? `imdb=${targetId}` : `tmdb=${targetId}`;
+          return isSeries
+            ? `https://embed.smashystream.com/playere.php?${idParam}&season=${s}&episode=${ep}`
+            : `https://embed.smashystream.com/playere.php?${idParam}`;
+        })()
       },
       {
         name: 'MultiEmbed (Cloud Fast)',
@@ -7462,6 +7756,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
   const PLATFORM_METADATA = {
     netflix: { name: 'Netflix Originals', badge: 'NETFLIX', color: '#e50914', desc: 'Browse over 2,200+ exclusive Netflix movies, high-budget award winning series, and documentaries.' },
     primeVideo: { name: 'Prime Video Exclusives', badge: 'PRIME VIDEO', color: '#00a8e1', desc: 'Stream Amazon Prime Video originals, global blockbusters, action epics, and award-winning TV series.' },
+    jiohotstar: { name: 'JioHotstar Streaming & Shows', badge: 'JIOHOTSTAR', color: '#0ea5e9', desc: 'Stream Hotstar Specials, Indian TV serials, JioCinema originals, HBO & Disney+ hits, and live cricket in HD.' },
+    jiocinema: { name: 'JioHotstar Streaming & Shows', badge: 'JIOHOTSTAR', color: '#0ea5e9', desc: 'Stream Hotstar Specials, Indian TV serials, JioCinema originals, HBO & Disney+ hits, and live cricket in HD.' },
+    hotstar: { name: 'JioHotstar Streaming & Shows', badge: 'JIOHOTSTAR', color: '#0ea5e9', desc: 'Stream Hotstar Specials, Indian TV serials, JioCinema originals, HBO & Disney+ hits, and live cricket in HD.' },
     disney: { name: 'Disney+ Hotstar', badge: 'DISNEY+', color: '#3b82f6', desc: 'The home of Marvel Studios, Star Wars, Pixar, Disney Animation, and Hotstar Specials.' },
     appleTV: { name: 'Apple TV+ Originals', badge: 'APPLE TV+', color: '#a3a3a3', desc: 'Award-winning Apple Original series, compelling dramas, groundbreaking documentaries, and cinema.' },
     hulu: { name: 'Hulu Exclusives', badge: 'HULU', color: '#1ce783', desc: 'Stream top trending Hulu series, critically acclaimed dramas, hit comedies, and original documentaries.' },
@@ -7469,6 +7766,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     viu: { name: 'Viu Asian Dramas', badge: 'VIU', color: '#f59e0b', desc: 'The leading platform for Asian entertainment: Korean dramas, Japanese anime, Hong Kong action, and Thai romance.' },
     vivamax: { name: 'Vivamax Filipino', badge: 'VIVAMAX', color: '#f97316', desc: 'Philippines premier streaming platform featuring Filipino cinema, exclusive romance, drama, and thrillers.' },
     hoichoi: { name: 'Hoichoi Bengali', badge: 'HOICHOI', color: '#ef4444', desc: 'The premier platform for Bengali digital entertainment: original thriller series, detective hits, and films.' },
+    ullu: { name: 'ULLU Web Series', badge: 'ULLU', color: '#ec4899', desc: 'Browse 150+ ULLU original Indian web series, dramas, and anthology seasons streaming in HD.' },
     marvel: { name: 'Marvel Cinematic Universe', badge: 'MARVEL', color: '#ed1d24', desc: 'All MCU superhero films, Disney+ Phase 4-5 series, and Marvel multiverse releases.' },
     dc: { name: 'DC Studios Universe', badge: 'DC STUDIOS', color: '#0476f2', desc: 'DC universe superheroes: Batman, Superman, Justice League, and animated blockbusters.' },
     anime: { name: 'Anime [English Dubbed]', badge: 'ANIME DUB', color: '#ec4899', desc: 'Popular anime series with English dubbing: One Piece, Jujutsu Kaisen, Demon Slayer, Naruto, and more.' },
@@ -8478,19 +8776,28 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
     // Mobile Platforms Sheet Open/Close
     const mobilePlatformsBtn = document.getElementById('mobilePlatformsBtn');
+    const mobileNavMenuBtn = document.getElementById('mobileNavMenuBtn');
     const mobilePlatformsSheet = document.getElementById('mobilePlatformsSheet');
     const mobileSheetBackdrop = document.getElementById('mobileSheetBackdrop');
     const mobileSheetCloseBtn = document.getElementById('mobileSheetCloseBtn');
 
     function openMobilePlatformsSheet() {
       if (mobilePlatformsSheet) mobilePlatformsSheet.classList.remove('hidden');
+      if (mobileNavMenuBtn) mobileNavMenuBtn.setAttribute('aria-expanded', 'true');
     }
     function closeMobilePlatformsSheet() {
       if (mobilePlatformsSheet) mobilePlatformsSheet.classList.add('hidden');
+      if (mobileNavMenuBtn) mobileNavMenuBtn.setAttribute('aria-expanded', 'false');
     }
 
     if (mobilePlatformsBtn) {
       mobilePlatformsBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openMobilePlatformsSheet();
+      });
+    }
+    if (mobileNavMenuBtn) {
+      mobileNavMenuBtn.addEventListener('click', (e) => {
         e.preventDefault();
         openMobilePlatformsSheet();
       });
@@ -8560,9 +8867,35 @@ const DEFAULT_SHOWCASE_CATALOG = {
       }, { passive: true });
     }
 
+    // Navbar Dropdowns (Click, Tap, Keyboard & Hover support)
+    function closeNavDropdowns(exceptDropdown = null) {
+      document.querySelectorAll('.nav-dropdown').forEach((dd) => {
+        if (dd !== exceptDropdown) {
+          dd.classList.remove('open');
+          const toggle = dd.querySelector('.dropdown-toggle');
+          if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    [el.ottDropdownBtn, el.languagesDropdownBtn].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const dd = btn.closest('.nav-dropdown');
+        if (!dd) return;
+        const willOpen = !dd.classList.contains('open');
+        closeNavDropdowns(dd);
+        dd.classList.toggle('open', willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    });
+
     // OTT Platform Dropdown Items
     document.querySelectorAll('.dropdown-item[data-ott]').forEach((item) => {
       item.addEventListener('click', () => {
+        closeNavDropdowns();
         const ott = item.dataset.ott;
         openPlatformView(ott, item.textContent.trim());
       });
@@ -8571,6 +8904,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     // Language Dropdown Items
     document.querySelectorAll('.dropdown-item[data-lang]').forEach((item) => {
       item.addEventListener('click', () => {
+        closeNavDropdowns();
         const lang = item.dataset.lang;
         openLanguageView(lang, item.textContent.trim());
       });
@@ -8775,12 +9109,27 @@ const DEFAULT_SHOWCASE_CATALOG = {
     }
 
     // Search Input Events
+    const mobileSearchCancelBtn = document.getElementById('mobileSearchCancelBtn');
+    function exitMobileSearch(clearValue = false) {
+      if (clearValue && el.searchInput) {
+        el.searchInput.value = '';
+        if (el.clearSearchBtn) el.clearSearchBtn.classList.add('hidden');
+      }
+      if (el.suggestionsPopover) el.suggestionsPopover.classList.add('hidden');
+      if (el.navbar) el.navbar.classList.remove('search-active');
+      if (el.searchInput) el.searchInput.blur();
+    }
+
     if (el.searchInput) {
       el.searchInput.addEventListener('input', handleSearchInput);
       el.searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           el.suggestionsPopover.classList.add('hidden');
+          if (el.navbar) el.navbar.classList.remove('search-active');
           executeSearch(el.searchInput.value);
+          el.searchInput.blur();
+        } else if (e.key === 'Escape') {
+          exitMobileSearch(false);
         }
       });
       el.searchInput.addEventListener('focus', () => {
@@ -8788,24 +9137,33 @@ const DEFAULT_SHOWCASE_CATALOG = {
       });
       el.searchInput.addEventListener('blur', () => {
         setTimeout(() => {
-          if (!el.searchInput.value && el.navbar) {
+          const activeInside = document.activeElement && el.searchWrapper && el.searchWrapper.contains(document.activeElement);
+          if (!activeInside && el.navbar) {
             el.navbar.classList.remove('search-active');
           }
         }, 180);
       });
     }
 
+    if (mobileSearchCancelBtn) {
+      mobileSearchCancelBtn.addEventListener('click', () => exitMobileSearch(true));
+    }
+
     if (el.clearSearchBtn) el.clearSearchBtn.addEventListener('click', () => {
       el.searchInput.value = '';
       el.clearSearchBtn.classList.add('hidden');
       el.suggestionsPopover.classList.add('hidden');
-      if (el.navbar) el.navbar.classList.remove('search-active');
+      if (el.searchInput) el.searchInput.focus();
     });
 
-    // Click outside search popover
+    // Click outside search popover & dropdowns
     document.addEventListener('click', (e) => {
-      if (el.searchWrapper && el.suggestionsPopover && !el.searchWrapper.contains(e.target)) {
+      if (!e.target.closest('.nav-dropdown')) {
+        closeNavDropdowns();
+      }
+      if (el.searchWrapper && el.suggestionsPopover && !el.searchWrapper.contains(e.target) && e.target !== mobileSearchCancelBtn) {
         el.suggestionsPopover.classList.add('hidden');
+        if (el.navbar) el.navbar.classList.remove('search-active');
       }
       if (el.serverMenuBtn && el.serverMenu && !el.serverMenuBtn.contains(e.target) && !el.serverMenu.contains(e.target)) {
         el.serverMenu.classList.add('hidden');
@@ -9796,8 +10154,20 @@ const DEFAULT_SHOWCASE_CATALOG = {
       return;
     }
 
-    // Escape closes modals/player
+    // Escape closes dropdowns/drawer/modals/player
     if (e.key === 'Escape') {
+      document.querySelectorAll('.nav-dropdown.open').forEach((dd) => {
+        dd.classList.remove('open');
+        const toggle = dd.querySelector('.dropdown-toggle');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+      });
+      const mobileSheet = document.getElementById('mobilePlatformsSheet');
+      if (mobileSheet && !mobileSheet.classList.contains('hidden')) {
+        mobileSheet.classList.add('hidden');
+        const menuBtn = document.getElementById('mobileNavMenuBtn');
+        if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+        return;
+      }
       if (isFullscreenActive()) {
         exitFullscreen();
         return;

@@ -1,11 +1,11 @@
 // moviehub.stream - Production Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'moviehub-stream-v20261122_v33';
+const CACHE_NAME = 'moviehub-stream-v20261214_v37';
 
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=20261120_v30',
-  '/app.js?v=20261120_v30',
+  '/styles.css?v=20261214_v37',
+  '/app.js?v=20261214_v37',
   '/privacy.html',
   '/terms.html',
   '/dmca.html',
@@ -72,6 +72,9 @@ self.addEventListener('fetch', (event) => {
     url.hostname.includes('vidsrc.to') ||
     url.hostname.includes('googlesyndication.com') ||
     url.hostname.includes('doubleclick.net') ||
+    url.hostname.includes('googleadservices.com') ||
+    url.hostname.includes('adtrafficquality.google') ||
+    url.hostname.includes('fundingchoicesmessages.google.com') ||
     url.hostname.includes('hakunaymatata.com') ||
     url.pathname.endsWith('.mp4') ||
     url.pathname.endsWith('.m3u8')

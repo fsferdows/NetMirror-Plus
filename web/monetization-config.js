@@ -37,10 +37,27 @@ window.NETMIRROR_MONETIZATION = {
   // All unauthorized popups, popunders, and rogue redirects from video mirrors are blocked by AdShield.
   googleAdSense: {
     client: "ca-pub-4512671475286537",
-    enabled: true
+    enabled: true,
+    autoAds: true
   },
   adBanners: {
     enabled: true,
+    // Paste your 10-digit Google AdSense Display Ad Unit slot IDs here (from AdSense -> Ads -> By ad unit)
+    // to activate manual banner placements. When left blank, Google AdSense Auto Ads (<head> script)
+    // handles placements automatically without throwing TagErrors for missing data-ad-slot.
+    slots: {
+      userHeaderAdBanner: "",
+      userCatalogFeedAdBanner: "",
+      userMidRailAdBanner: "",
+      userPlatformTopAdBanner: "",
+      userSportsTopAdBanner: "",
+      userGridTopAdBanner: "",
+      userDetailsAdBanner: "",
+      userPlayerBottomAdBanner: "",
+      userPlayerEpisodesAdBanner: "",
+      userDownloadAdBanner: "",
+      userFooterAdBanner: ""
+    },
     // Google AdSense Responsive Display Unit for Header (Top of Homepage)
     headerBannerHtml: '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4512671475286537" data-ad-format="auto" data-full-width-responsive="true"></ins>',
     // Google AdSense Responsive Display Unit for Mid-Rail (In-Between Category Rails)

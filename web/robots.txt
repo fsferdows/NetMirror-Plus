@@ -11,6 +11,7 @@ Allow: /styles.css*
 Allow: /app.js*
 Allow: /monetization-config.js
 Allow: /manifest.json
+Allow: /ads.txt
 Allow: /favicon.ico
 Allow: /favicon.svg
 Allow: /apple-touch-icon.png
@@ -48,6 +49,9 @@ Allow: /
 
 User-agent: AdsBot-Google
 Allow: /
+
+User-agent: Google-adstxt
+Allow: /ads.txt
 
 # ------------------------------------------------------------------------------
 # OpenAI (ChatGPT, SearchGPT, GPT-4o, OAI-SearchBot)

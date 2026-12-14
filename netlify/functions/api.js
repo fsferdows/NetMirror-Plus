@@ -25,6 +25,15 @@ const PLATFORMS = [
     bg_gradient: "linear-gradient(135deg, rgba(0,168,225,0.35) 0%, rgba(14,25,39,0.92) 100%)",
   },
   {
+    key: "jiohotstar",
+    name: "JioHotstar",
+    subtitle: "Specials, TV Shows & Live Cricket",
+    badge: "2,000+ Titles",
+    count_label: "2,400+ Titles",
+    color: "#0EA5E9",
+    bg_gradient: "linear-gradient(135deg, rgba(14,165,233,0.35) 0%, rgba(15,23,42,0.94) 100%)",
+  },
+  {
     key: "disney",
     name: "Disney+",
     subtitle: "Marvel, Star Wars & Pixar",
@@ -86,6 +95,15 @@ const PLATFORMS = [
     count_label: "13 Titles",
     color: "#EF4444",
     bg_gradient: "linear-gradient(135deg, rgba(239,68,68,0.35) 0%, rgba(45,18,18,0.92) 100%)",
+  },
+  {
+    key: "ullu",
+    name: "ULLU",
+    subtitle: "Indian Web Series",
+    badge: "150+ Series",
+    count_label: "158 Series",
+    color: "#EC4899",
+    bg_gradient: "linear-gradient(135deg, rgba(236,72,153,0.35) 0%, rgba(45,15,35,0.94) 100%)",
   },
 ];
 
@@ -520,13 +538,19 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
   }
 
   // 2. SmashyStream (Cinema HD) - High-speed clean cinema player
-  if (imdbId || tmdbId) {
-    const smashId = imdbId || tmdbId;
+  if (imdbId) {
     embedUrls.push({
       name: "SmashyStream (Cinema HD)",
       url: isSeries
-        ? `https://embed.smashystream.com/playere.php?imdb=${smashId}&season=${s}&episode=${ep}`
-        : `https://embed.smashystream.com/playere.php?imdb=${smashId}`,
+        ? `https://embed.smashystream.com/playere.php?imdb=${imdbId}&season=${s}&episode=${ep}`
+        : `https://embed.smashystream.com/playere.php?imdb=${imdbId}`,
+    });
+  } else if (tmdbId) {
+    embedUrls.push({
+      name: "SmashyStream (Cinema HD)",
+      url: isSeries
+        ? `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+        : `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}`,
     });
   }
 
@@ -1153,10 +1177,217 @@ function getPlatformUrl(platformKey, pageIdx, params) {
   return url;
 }
 
+const TMDB_DEFAULT_KEY = "15d2ea6d0dc1d476efbca3eba2b9bbfb";
+
+async function fetchTmdbJson(endpoint, timeoutMs = 4500) {
+  const cleanEndpoint = endpoint.startsWith("/") ? endpoint : "/" + endpoint;
+  const readToken = process.env.TMDB_READ_ACCESS_TOKEN;
+  const apiKey = readToken || process.env.TMDB_API_KEY || process.env.VITE_TMDB_API_KEY || process.env.NEXT_PUBLIC_TMDB_API_KEY || TMDB_DEFAULT_KEY;
+  const isBearer = Boolean(readToken || (apiKey && (apiKey.startsWith("ey") || apiKey.length > 40)));
+  const sep = cleanEndpoint.includes("?") ? "&" : "?";
+  const fullUrl = isBearer
+    ? `https://api.themoviedb.org/3${cleanEndpoint}`
+    : `https://api.themoviedb.org/3${cleanEndpoint}${sep}api_key=${encodeURIComponent(apiKey)}`;
+  const headers = { "Accept": "application/json", "User-Agent": USER_AGENT };
+  if (isBearer) headers["Authorization"] = `Bearer ${apiKey}`;
+
+  const res = await fetch(fullUrl, { headers, signal: AbortSignal.timeout(timeoutMs) });
+  if (!res.ok) return { ok: false, status: res.status, data: null };
+  const data = await res.json();
+  return { ok: true, status: res.status, data };
+}
+
+function mapTmdbDiscoverItem(item, forceType = null, tag = "JioHotstar") {
+  if (!item || !item.id || !item.poster_path) return null;
+  const isSeries = forceType === "series" || (forceType !== "movie" && Boolean(item.name || item.first_air_date || item.media_type === "tv"));
+  const title = cleanTitle(item.title || item.name || "Untitled");
+  const year = extractYear(item.release_date || item.first_air_date || "2025");
+  const rating = typeof item.vote_average === "number" && item.vote_average > 0 ? item.vote_average.toFixed(1) : "8.0";
+
+  return {
+    id: { provider: "tmdb", value: String(item.id) },
+    tmdb_id: String(item.id),
+    title,
+    media_type: isSeries ? "series" : "movie",
+    year,
+    rating,
+    tag,
+    poster_url: `https://image.tmdb.org/t/p/w500${item.poster_path}`,
+    season_count: null,
+  };
+}
+
+const JIOHOTSTAR_CURATED_SHOWS = [
+  { id: { provider: "tmdb", value: "100612" }, tmdb_id: "100612", title: "Special Ops", media_type: "series", year: "2020", rating: "8.2", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/Alt3SumKnwARDJTUnkEKQrttSBd.jpg" },
+  { id: { provider: "tmdb", value: "104913" }, tmdb_id: "104913", title: "Aarya", media_type: "series", year: "2020", rating: "7.3", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/iOHVrpLgwFwqGI2jZQgVGgdIczT.jpg" },
+  { id: { provider: "tmdb", value: "88177" }, tmdb_id: "88177", title: "Criminal Justice", media_type: "series", year: "2019", rating: "7.7", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/eac9ylXW2mazqOI5L50uY9Rvmxr.jpg" },
+  { id: { provider: "tmdb", value: "100911" }, tmdb_id: "100911", title: "Asur", media_type: "series", year: "2020", rating: "7.8", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/aw8W6JCrE3zsQexfvsu4cDjb1ub.jpg" },
+  { id: { provider: "tmdb", value: "218953" }, tmdb_id: "218953", title: "The Night Manager", media_type: "series", year: "2023", rating: "7.5", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/1anVoLwguecmFqsNx0Ic8cIzmuW.jpg" },
+  { id: { provider: "tmdb", value: "203832" }, tmdb_id: "203832", title: "Taaza Khabar", media_type: "series", year: "2023", rating: "6.8", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/zRrF8oj20lhd2jU0Yj9dg4sP5z5.jpg" },
+  { id: { provider: "tmdb", value: "232282" }, tmdb_id: "232282", title: "The Freelancer", media_type: "series", year: "2023", rating: "7.2", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/bBfc5rSZkp78cASi7zvF9pjhIbX.jpg" },
+  { id: { provider: "tmdb", value: "116479" }, tmdb_id: "116479", title: "Anupamaa", media_type: "series", year: "2020", rating: "7.0", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/i3ZcFxUiGr6HV5yv1i6n7uKHyj7.jpg" },
+  { id: { provider: "tmdb", value: "123888" }, tmdb_id: "123888", title: "Rudra: The Edge of Darkness", media_type: "series", year: "2022", rating: "7.1", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/5EP4jCFSf5eYONcslGnpxkTnvId.jpg" },
+  { id: { provider: "tmdb", value: "241926" }, tmdb_id: "241926", title: "Showtime", media_type: "series", year: "2024", rating: "6.8", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/5uHhZfnAzZYzSKkZo1fpiqwsnPq.jpg" },
+  { id: { provider: "tmdb", value: "228718" }, tmdb_id: "228718", title: "The Trial", media_type: "series", year: "2023", rating: "6.8", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/3IuvPJWRLDsqPjWZu02BLGG38tw.jpg" },
+  { id: { provider: "tmdb", value: "130780" }, tmdb_id: "130780", title: "Bigg Boss OTT", media_type: "series", year: "2021", rating: "6.4", tag: "JioHotstar", poster_url: "https://image.tmdb.org/t/p/w500/ev0pJtwCG0oeaQHSO2VToMEPyne.jpg" },
+];
+
+const ULLU_CURATED_SHOWS = [
+  { id: { provider: "tmdb", value: "97072" }, tmdb_id: "97072", title: "Charmsukh", media_type: "series", year: "2019", rating: "7.0", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/6Kt9zIsrtqs1x1XyNFxOeEjlkKB.jpg" },
+  { id: { provider: "tmdb", value: "125364" }, tmdb_id: "125364", title: "Palang Tod", media_type: "series", year: "2020", rating: "6.5", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/3jAeJu40uKy0ondWdzQxu0A97MT.jpg" },
+  { id: { provider: "tmdb", value: "237560" }, tmdb_id: "237560", title: "Chachi No.1", media_type: "series", year: "2023", rating: "7.2", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/mZI0Zdfh2fCAoL9vbZhmTmh7Dob.jpg" },
+  { id: { provider: "tmdb", value: "102790" }, tmdb_id: "102790", title: "Riti Riwaj", media_type: "series", year: "2020", rating: "6.0", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/iPrnyIxy5Zyp1eHFbIMlAXFXLtN.jpg" },
+  { id: { provider: "tmdb", value: "99292" }, tmdb_id: "99292", title: "Kavita Bhabhi", media_type: "series", year: "2020", rating: "6.2", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/90klBhJAEFAtNskA5NUWsaK9BFt.jpg" },
+  { id: { provider: "tmdb", value: "129155" }, tmdb_id: "129155", title: "Dunali", media_type: "series", year: "2021", rating: "7.2", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/vpWxLTvREEaZaQccWZUoDRBDca2.jpg" },
+  { id: { provider: "tmdb", value: "85648" }, tmdb_id: "85648", title: "Wanna Have A Good Time", media_type: "series", year: "2019", rating: "6.4", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/moCd79aZINa4OnLX9xhI2txCWH9.jpg" },
+  { id: { provider: "tmdb", value: "99291" }, tmdb_id: "99291", title: "Tadap", media_type: "series", year: "2019", rating: "6.0", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/yjXVGfkmlj3Pg2lSmmnInFXu4df.jpg" },
+  { id: { provider: "tmdb", value: "216701" }, tmdb_id: "216701", title: "Shahad", media_type: "series", year: "2022", rating: "7.2", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/8mzpaMaRFLK150iS3yVGa9ovc42.jpg" },
+  { id: { provider: "tmdb", value: "92862" }, tmdb_id: "92862", title: "Size Matters", media_type: "series", year: "2019", rating: "7.2", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/eH6hLEXTcm6is8FumeMtEAeqS6E.jpg" },
+];
+
+async function fetchTmdbDiscoverPlatform({ platform, displayName, tag, queries, curated = [], page, params }) {
+  const mediaType = (params.media_type || "all").toLowerCase();
+  const responses = await Promise.all(
+    queries.map(async (q) => {
+      try {
+        const res = await fetchTmdbJson(q.path);
+        return { type: q.type, data: res.ok ? res.data : null };
+      } catch {
+        return { type: q.type, data: null };
+      }
+    })
+  );
+
+  const buckets = responses.map(r => (r.data?.results || []).map(it => mapTmdbDiscoverItem(it, r.type, tag)).filter(Boolean));
+  const seen = new Set();
+  const items = [];
+
+  if (page === 1 && mediaType !== "movie" && params.sort_by !== "rating") {
+    for (const entry of curated) {
+      const canon = getCanonical(entry.title);
+      if (canon && !seen.has(canon)) {
+        seen.add(canon);
+        items.push(entry);
+      }
+    }
+  }
+
+  const maxLen = Math.max(0, ...buckets.map(b => b.length));
+  for (let i = 0; i < maxLen && items.length < 30; i++) {
+    for (const b of buckets) {
+      const it = b[i];
+      if (!it) continue;
+      const canon = getCanonical(it.title);
+      if (!canon || seen.has(canon)) continue;
+      seen.add(canon);
+      items.push(it);
+      if (items.length >= 30) break;
+    }
+  }
+
+  const totalResults = responses.reduce((acc, r) => Math.max(acc, r.data?.total_results || 0), 0) || items.length;
+  const totalPages = Math.min(50, Math.max(1, Math.ceil(totalResults / 20)));
+
+  return {
+    statusCode: 200,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Cache-Control": "public, max-age=180, s-maxage=600, stale-while-revalidate=1800",
+    },
+    body: JSON.stringify({
+      platform,
+      display_name: displayName,
+      page,
+      total_pages: totalPages,
+      total_results: totalResults,
+      items,
+    }),
+  };
+}
+
+async function handleJioHotstarPlatform(page, params) {
+  const mediaType = (params.media_type || "all").toLowerCase();
+  const sortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=50"
+    : params.sort_by === "date"
+      ? "first_air_date.desc"
+      : "popularity.desc";
+  const movieSortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=50"
+    : params.sort_by === "date"
+      ? "primary_release_date.desc"
+      : "popularity.desc";
+
+  // TMDB official Watch Provider ID 2336 = JioHotstar (India)
+  const queries = [];
+  if (mediaType === "movie") {
+    queries.push({ type: "movie", path: `/discover/movie?watch_region=IN&with_watch_providers=2336&with_origin_country=IN&sort_by=${movieSortMode}&page=${page}` });
+    queries.push({ type: "movie", path: `/discover/movie?watch_region=IN&with_watch_providers=2336&sort_by=${movieSortMode}&page=${page}` });
+  } else if (mediaType === "tv" || mediaType === "series") {
+    queries.push({ type: "series", path: `/discover/tv?watch_region=IN&with_watch_providers=2336&with_origin_country=IN&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?watch_region=IN&with_watch_providers=2336&sort_by=${sortMode}&page=${page}` });
+  } else {
+    queries.push({ type: "series", path: `/discover/tv?watch_region=IN&with_watch_providers=2336&with_origin_country=IN&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?watch_region=IN&with_watch_providers=2336&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "movie", path: `/discover/movie?watch_region=IN&with_watch_providers=2336&with_origin_country=IN&sort_by=${movieSortMode}&page=${page}` });
+  }
+
+  return fetchTmdbDiscoverPlatform({
+    platform: "jiohotstar",
+    displayName: "JioHotstar Streaming & Shows",
+    tag: "JioHotstar",
+    queries,
+    curated: JIOHOTSTAR_CURATED_SHOWS,
+    page,
+    params,
+  });
+}
+
+async function handleUlluPlatform(page, params) {
+  const mediaType = (params.media_type || "all").toLowerCase();
+  const sortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=5"
+    : params.sort_by === "date"
+      ? "first_air_date.desc"
+      : "popularity.desc";
+  const movieSortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=5"
+    : params.sort_by === "date"
+      ? "primary_release_date.desc"
+      : "popularity.desc";
+
+  // TMDB Network ID 2902 = ullu, Company ID 134066 = Ullu (India)
+  const queries = [];
+  if (mediaType === "movie") {
+    queries.push({ type: "movie", path: `/discover/movie?with_companies=134066&sort_by=${movieSortMode}&page=${page}` });
+  } else {
+    queries.push({ type: "series", path: `/discover/tv?with_networks=2902&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?with_companies=134066&sort_by=${sortMode}&page=${page}` });
+  }
+
+  return fetchTmdbDiscoverPlatform({
+    platform: "ullu",
+    displayName: "ULLU Web Series",
+    tag: "ULLU",
+    queries,
+    curated: ULLU_CURATED_SHOWS,
+    page,
+    params,
+  });
+}
+
 async function handlePlatformContent(params) {
   const rawName = (params.name || "netflix").toLowerCase().replace(/[\s-]/g, "_");
   const page = Math.max(1, parseInt(params.page || "1", 10));
   const pageIdx = page - 1;
+
+  if (["jiohotstar", "jio_hotstar", "jiocinema", "jio", "hotstar"].includes(rawName)) {
+    return handleJioHotstarPlatform(page, params);
+  }
+  if (["ullu", "ullu_series", "ullu_webseries"].includes(rawName)) {
+    return handleUlluPlatform(page, params);
+  }
 
   // Delegate multi-language queries to dedicated language handler
   const languageAliases = [
@@ -1753,7 +1984,98 @@ async function handleSuggest(params) {
   };
 }
 
+async function handleTmdbDetails(id, params = {}) {
+  const preferTv = params.type === "tv" || params.media_type === "series" || /\bS\d+/i.test(params.title || "");
+  const order = preferTv ? ["tv", "movie"] : ["movie", "tv"];
+
+  for (const kind of order) {
+    try {
+      const res = await fetchTmdbJson(`/${kind}/${encodeURIComponent(id)}?append_to_response=external_ids,credits`);
+      if (!res.ok || !res.data || (!res.data.title && !res.data.name)) continue;
+      const d = res.data;
+      const isSeries = kind === "tv";
+      const title = cleanTitle(d.title || d.name || params.title || "Untitled");
+      const year = extractYear(d.release_date || d.first_air_date);
+      const imdbId = d.external_ids?.imdb_id || null;
+      const posterPath = d.poster_path || d.backdrop_path || null;
+      const posterUrl = posterPath ? `https://image.tmdb.org/t/p/w500${posterPath}` : null;
+      const stars = (d.credits?.cast || []).slice(0, 6).map(c => c.name).filter(Boolean).join(", ") || null;
+      const crewDir = (d.credits?.crew || []).find(c => c.job === "Director")?.name;
+      const creatorDir = (d.created_by || []).map(c => c.name).filter(Boolean).join(", ");
+      const director = crewDir || creatorDir || null;
+      const genres = (d.genres || []).map(g => g.name).filter(Boolean);
+      const rawRuntime = isSeries ? (Array.isArray(d.episode_run_time) ? d.episode_run_time[0] : null) : d.runtime;
+      const duration = formatAccurateDuration(rawRuntime, isSeries);
+      const rating = typeof d.vote_average === "number" && d.vote_average > 0 ? d.vote_average.toFixed(1) : "8.2";
+
+      let seasons = [];
+      if (isSeries) {
+        let tvMazeSeasons = imdbId ? await fetchTvMazeSeasons(imdbId) : null;
+        if (tvMazeSeasons && tvMazeSeasons.seasons && tvMazeSeasons.seasons.length > 0) {
+          seasons = tvMazeSeasons.seasons;
+        } else if (Array.isArray(d.seasons) && d.seasons.length > 0) {
+          const numbered = d.seasons.filter(s => s && typeof s.season_number === "number" && s.season_number > 0 && (s.episode_count || 0) > 0);
+          const listToUse = numbered.length > 0 ? numbered : d.seasons.filter(s => s && (s.episode_count || 0) > 0);
+          seasons = listToUse.map((sObj, idx) => {
+            const sNum = (typeof sObj.season_number === "number" && sObj.season_number > 0) ? sObj.season_number : (idx + 1);
+            const epCount = Math.min(200, Math.max(1, parseInt(sObj.episode_count, 10) || 8));
+            const episodes = Array.from({ length: epCount }, (_, i) => ({
+              season: sNum,
+              number: i + 1,
+              episode_number: i + 1,
+              title: `Episode ${i + 1}`,
+              duration: rawRuntime ? `${rawRuntime} min` : "45 min",
+            }));
+            return { number: sNum, season_number: sNum, episodes };
+          });
+          seasons.sort((a, b) => a.number - b.number);
+        } else {
+          const cmMeta = imdbId ? await resolveCinemetaMeta(imdbId, true).catch(() => null) : null;
+          const cmSeasons = cmMeta ? buildSeasonsFromVideos(cmMeta.videos) : [];
+          seasons = cmSeasons.length > 0 ? cmSeasons : buildDefaultSeasons(Math.max(1, d.number_of_seasons || 1), 10);
+        }
+      }
+
+      return {
+        statusCode: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "public, max-age=300, s-maxage=900",
+        },
+        body: JSON.stringify({
+          id: { provider: "tmdb", value: String(d.id) },
+          tmdb_id: String(d.id),
+          imdb_id: imdbId,
+          title,
+          media_type: isSeries ? "series" : "movie",
+          year,
+          description: d.overview || `Stream ${title} (${year}) in high definition with subtitles.`,
+          tagline: d.tagline || null,
+          imdb_rating: rating,
+          director,
+          stars,
+          prints: null,
+          audios: null,
+          poster_url: posterUrl,
+          duration,
+          genres: genres.length > 0 ? genres : (isSeries ? ["TV Series", "Drama"] : ["Movie", "Cinema"]),
+          seasons,
+          dubs: [],
+        }),
+      };
+    } catch {}
+  }
+
+  return null;
+}
+
 async function handleDetails(id, params = {}) {
+  // 0. If provider is TMDB (numeric ID), fetch authoritative metadata & seasons from TMDB
+  if (params.provider === "tmdb" && /^\d+$/.test(String(id))) {
+    const tmdbRes = await handleTmdbDetails(id, params);
+    if (tmdbRes) return tmdbRes;
+  }
   // 1. If ID is an IMDb ID (starts with "tt")
   if (id.startsWith("tt")) {
     try {
@@ -2224,14 +2546,49 @@ async function fetchMovieboxDirectStreams(subjectId, season = 0, episode = 0) {
 const streamsCache = new Map();
 const STREAMS_CACHE_TTL = 3600000; // 1 hour in-memory cache for ultra-fast instant streams
 
+async function findMatchingMovieboxSubjectId(title, isSeries) {
+  const clean = cleanTitle(title);
+  if (!clean) return null;
+  const targetCanon = getCanonical(clean);
+  if (!targetCanon) return null;
+
+  try {
+    const res = await fetch(`https://api2.imdb4.shop/suggest.php?q=${encodeURIComponent(clean.toLowerCase())}&p=8`, {
+      headers: { "User-Agent": USER_AGENT },
+      signal: AbortSignal.timeout(2200),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const match = (json.results || []).find((r) => {
+      if (!r || !r.id || getCanonical(r.title || "") !== targetCanon) return false;
+      const rIsSeries = r.media_type === "tv" || r.media_type === "series" || r.type === "TV series";
+      return isSeries ? rIsSeries : !rIsSeries;
+    });
+    if (!match) return null;
+
+    const detailRes = await fetch(`https://api2.imdb3.shop/api/${isSeries ? "tv" : "movie"}/${match.id}`, {
+      headers: { "User-Agent": USER_AGENT },
+      signal: AbortSignal.timeout(2200),
+    });
+    if (!detailRes.ok) return null;
+    const detailJson = await detailRes.json();
+    const first = detailJson.results?.[0];
+    if (first && first.subjectid && getCanonical(first.title || "") === targetCanon) {
+      return { subjectId: String(first.subjectid).trim(), imdbId: match.imdb_id || null };
+    }
+  } catch {}
+  return null;
+}
+
 async function handleStreams(id, params) {
+  const provider = (params.provider || "").toLowerCase();
   let title = params.title || "";
   let yearHint = null;
   const reqSeason = parseInt(params.season || params.s || "0", 10) || 0;
   const reqEpisode = parseInt(params.episode || params.e || "0", 10) || 0;
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
-  const cacheKey = `streams:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cacheKey = `streams:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = streamsCache.get(cacheKey);
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {
@@ -2246,10 +2603,28 @@ async function handleStreams(id, params) {
   }
 
   let imdbId = id.startsWith("tt") ? id : null;
-  let tmdbId = null;
+  let tmdbId = (provider === "tmdb" && /^\d+$/.test(String(id))) ? String(id) : null;
   let subjectId = /^\d{15,20}$/.test(id) ? id : null;
 
-  if (!imdbId || !subjectId) {
+  if (tmdbId) {
+    const tmdbKind = isSeries ? "tv" : "movie";
+    try {
+      const tmdbRes = await fetchTmdbJson(`/${tmdbKind}/${encodeURIComponent(tmdbId)}?append_to_response=external_ids`, 2500);
+      if (tmdbRes.ok && tmdbRes.data) {
+        if (!title) title = tmdbRes.data.title || tmdbRes.data.name || "";
+        if (!imdbId && tmdbRes.data.external_ids?.imdb_id) {
+          imdbId = tmdbRes.data.external_ids.imdb_id;
+        }
+      }
+    } catch {}
+    if (!subjectId && title) {
+      const mbMatch = await findMatchingMovieboxSubjectId(title, isSeries);
+      if (mbMatch) {
+        if (mbMatch.subjectId) subjectId = mbMatch.subjectId;
+        if (!imdbId && mbMatch.imdbId) imdbId = mbMatch.imdbId;
+      }
+    }
+  } else if (!imdbId || !subjectId) {
     // Fast path: query expected type first with timeout
     const checkTypes = isSeries ? ["tv", "movie"] : ["movie", "tv"];
     for (const mtype of checkTypes) {

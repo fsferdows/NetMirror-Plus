@@ -26,6 +26,8 @@ docs/contributing.md
 .netlify
 # Local Vercel folder
 .vercel
+# Local Wrangler folder
+.wrangler
 # Node dependencies
 node_modules
 

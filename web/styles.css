@@ -53,12 +53,17 @@
   padding: 0;
 }
 
+html {
+  scroll-padding-top: 120px;
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-main);
   background-color: var(--bg-black);
   color: var(--text-primary);
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -110,16 +115,18 @@ body {
   max-width: 1440px;
   height: 100%;
   margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 clamp(14px, 2vw, 28px);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
 }
 
 .nav-left {
   display: flex;
   align-items: center;
-  gap: 36px;
+  gap: clamp(16px, 2.2vw, 34px);
+  min-width: 0;
 }
 
 .logo {
@@ -128,6 +135,7 @@ body {
   gap: 8px;
   text-decoration: none;
   font-family: var(--font-title);
+  flex-shrink: 0;
 }
 
 .logo-badge {
@@ -173,6 +181,8 @@ body {
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color var(--transition-fast);
   position: relative;
   background: none;
@@ -221,29 +231,46 @@ body {
   transition: transform var(--transition-fast);
 }
 
-.nav-dropdown:hover .chevron-icon {
+.nav-dropdown:hover .chevron-icon,
+.nav-dropdown.open .chevron-icon {
   transform: rotate(180deg);
 }
 
 .dropdown-menu {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 8px);
   left: 0;
-  margin-top: 8px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background: rgba(10, 18, 36, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-md);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
   padding: 8px;
-  min-width: 180px;
+  min-width: 215px;
+  max-width: calc(100vw - 24px);
+  max-height: min(72vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   display: none;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
+  z-index: 1050;
 }
 
-.nav-dropdown:hover .dropdown-menu {
+/* Invisible hover bridge so moving mouse from button to menu never closes dropdown */
+.dropdown-menu::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+
+.nav-dropdown:hover .dropdown-menu,
+.nav-dropdown.open .dropdown-menu {
   display: flex;
 }
 
@@ -284,7 +311,33 @@ body {
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.nav-menu-btn,
+.mobile-search-cancel-btn {
+  display: none;
+}
+
+.mobile-search-cancel-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 12px;
+  height: 36px;
+  border-radius: 18px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.mobile-search-cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
 }
 
 .search-wrapper {
@@ -364,8 +417,11 @@ body {
 .suggestions-popover {
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
   right: 0;
+  left: auto;
+  min-width: min(340px, calc(100vw - 24px));
+  width: 100%;
+  max-width: calc(100vw - 24px);
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -1607,6 +1663,14 @@ body {
 .ott-prime:hover { border-color: #00a8e1; box-shadow: 0 12px 28px rgba(0, 168, 225, 0.4); }
 .ott-prime:hover::before { background: #00a8e1; }
 
+.ott-jiohotstar .ott-logo {
+  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.ott-jiohotstar:hover { border-color: #0ea5e9; box-shadow: 0 12px 28px rgba(14, 165, 233, 0.45); }
+.ott-jiohotstar:hover::before { background: linear-gradient(90deg, #0ea5e9, #ec4899); }
+
 .ott-disney .ott-logo { color: #3b82f6; }
 .ott-disney:hover { border-color: #3b82f6; box-shadow: 0 12px 28px rgba(59, 130, 246, 0.4); }
 .ott-disney:hover::before { background: #3b82f6; }
@@ -1634,6 +1698,14 @@ body {
 .ott-hoichoi .ott-logo { color: #ef4444; font-size: 18px; }
 .ott-hoichoi:hover { border-color: #ef4444; box-shadow: 0 12px 28px rgba(239, 68, 68, 0.4); }
 .ott-hoichoi:hover::before { background: #ef4444; }
+
+.ott-ullu .ott-logo {
+  background: linear-gradient(135deg, #f472b6 0%, #ec4899 55%, #a855f7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.ott-ullu:hover { border-color: #ec4899; box-shadow: 0 12px 28px rgba(236, 72, 153, 0.45); }
+.ott-ullu:hover::before { background: linear-gradient(90deg, #ec4899, #a855f7); }
 
 /* Universe & Studio Chips Bar */
 .universe-chips-bar {
@@ -1902,10 +1974,7 @@ body {
   margin: 16px auto;
   text-align: center;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: block;
   background: rgba(15, 23, 42, 0.55);
   border: 1px dashed rgba(255, 255, 255, 0.16);
   border-radius: 12px;
@@ -1913,6 +1982,10 @@ body {
   box-sizing: border-box;
   overflow: hidden;
   transition: all 0.3s ease;
+}
+
+.user-ad-banner:has(ins[data-ad-status="unfilled"]) {
+  display: none !important;
 }
 
 .user-ad-banner.ad-banner-square {
@@ -4933,15 +5006,6 @@ kbd {
    RESPONSIVE DESIGN
    ========================================================================== */
 @media (max-width: 900px) {
-  .nav-links {
-    display: none; /* Mobile menu can be expanded or toggle */
-  }
-  .search-wrapper {
-    width: 200px;
-  }
-  .search-wrapper:focus-within {
-    width: 240px;
-  }
   .modal-hero-content {
     flex-direction: column;
     align-items: center;
@@ -6899,6 +6963,11 @@ kbd {
   #shortcutsBtn {
     display: none !important;
   }
+  .nav-menu-btn {
+    display: inline-flex !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
   .search-wrapper {
     width: 170px !important;
   }
@@ -6922,14 +6991,17 @@ kbd {
   }
 }
 
-/* 3. Tablets Landscape & Medium Screens (769px - 1024px) */
+/* 3. Tablets Landscape & Small Windows (769px - 1024px) */
 @media (min-width: 769px) and (max-width: 1024px) {
   .navbar {
     height: 62px !important;
   }
   .nav-container {
     height: 62px !important;
-    padding: 0 14px !important;
+    padding: 0 16px !important;
+  }
+  .home-category-bar {
+    top: 62px !important;
   }
   .nav-left {
     gap: 12px !important;
@@ -6940,10 +7012,10 @@ kbd {
     font-size: 16px !important;
   }
   .logo-text {
-    font-size: 16.5px !important;
+    font-size: 17px !important;
   }
   .nav-links {
-    gap: 8px !important;
+    gap: 9px !important;
   }
   .nav-link {
     font-size: 12px !important;
@@ -6956,17 +7028,22 @@ kbd {
   .search-shortcut {
     display: none !important;
   }
+  .nav-menu-btn {
+    display: inline-flex !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
   .nav-right {
     gap: 8px !important;
   }
   .search-wrapper {
-    width: 145px !important;
-    min-width: 110px !important;
+    width: 155px !important;
+    min-width: 120px !important;
     height: 34px !important;
     transition: width 0.25s ease !important;
   }
   .search-wrapper:focus-within {
-    width: 200px !important;
+    width: 210px !important;
   }
   .search-input {
     height: 34px !important;
@@ -7036,25 +7113,56 @@ kbd {
   }
 }
 
+/* 3b. Portrait Tablets & Narrow Windows (769px - 900px) */
+@media (min-width: 769px) and (max-width: 900px) {
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .nav-links {
+    display: none !important;
+  }
+  .nav-menu-btn {
+    display: inline-flex !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .search-wrapper {
+    width: 210px !important;
+  }
+  .search-wrapper:focus-within {
+    width: 270px !important;
+  }
+  .mobile-bottom-nav {
+    display: flex !important;
+  }
+}
+
 /* 4. Tablets Portrait & Mobile Transition (<= 768px) */
 @media (max-width: 768px) {
   /* Global Layout & Safe Areas */
   html {
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     max-width: 100vw;
+    scroll-padding-top: 112px;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     max-width: 100vw;
     position: relative;
     padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
+  }
+
+  .home-category-bar {
+    top: calc(56px + env(safe-area-inset-top, 0px)) !important;
+    margin: 8px 0 18px !important;
+    padding: 8px 0 !important;
   }
 
   /* Universal Prevention of iOS Safari Auto-Zoom on form inputs */
@@ -7094,6 +7202,16 @@ kbd {
   #shortcutsBtn,
   .search-shortcut {
     display: none !important;
+  }
+
+  .nav-menu-btn {
+    display: inline-flex !important;
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0 !important;
+    border-radius: 10px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
   }
 
   .nav-left {
@@ -7248,20 +7366,23 @@ kbd {
 
   /* Full-Width Expandable Search on Mobile Focus */
   .navbar.search-active .nav-left,
-  .navbar:has(.search-wrapper:focus-within) .nav-left,
   .navbar.search-active .install-app-nav-btn,
-  .navbar:has(.search-wrapper:focus-within) .install-app-nav-btn,
   .navbar.search-active .vip-upgrade-btn,
-  .navbar:has(.search-wrapper:focus-within) .vip-upgrade-btn {
+  .navbar.search-active .nav-menu-btn {
     display: none !important;
   }
 
-  .navbar.search-active .search-wrapper,
-  .navbar:has(.search-wrapper:focus-within) .search-wrapper {
-    max-width: 100% !important;
+  .navbar.search-active .search-wrapper {
+    max-width: none !important;
     width: 100% !important;
-    flex: 1 1 100% !important;
+    flex: 1 1 auto !important;
     margin: 0 !important;
+  }
+
+  .navbar.search-active .mobile-search-cancel-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
   /* Hero Section Cinema Showcase */
@@ -7367,7 +7488,18 @@ kbd {
   .main-container {
     padding: 0 14px calc(76px + env(safe-area-inset-bottom, 0px)) !important;
     max-width: 100% !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
+  }
+
+  #platformView {
+    padding-top: calc(70px + env(safe-area-inset-top, 0px)) !important;
+  }
+
+  .platform-hero-header,
+  .sports-hero-header {
+    padding: 20px 16px !important;
+    margin-bottom: 18px !important;
+    border-radius: 14px !important;
   }
 
   /* Streaming Networks & OTT Rails on Mobile */
@@ -8658,6 +8790,11 @@ kbd {
     font-size: 18px !important;
   }
 
+  .modal-actions {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
   .episodes-grid {
     grid-template-columns: repeat(3, 1fr) !important;
     gap: 6px !important;
@@ -8773,6 +8910,10 @@ kbd {
 
   .nav-container {
     height: 48px !important;
+  }
+
+  .home-category-bar {
+    top: 48px !important;
   }
 
   .hero-section {

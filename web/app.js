@@ -175,6 +175,7 @@
     trendingRailSection: document.getElementById('trendingRailSection'),
     englishRailSection: document.getElementById('englishRailSection'),
     hindiRailSection: document.getElementById('hindiRailSection'),
+    hindiSeriesRailSection: document.getElementById('hindiSeriesRailSection'),
     kannadaRailSection: document.getElementById('kannadaRailSection'),
     netflixRailSection: document.getElementById('netflixRailSection'),
     primeRailSection: document.getElementById('primeRailSection'),
@@ -199,6 +200,7 @@
     trendingCarousel: document.getElementById('trendingCarousel'),
     englishCarousel: document.getElementById('englishCarousel'),
     hindiCarousel: document.getElementById('hindiCarousel'),
+    hindiSeriesCarousel: document.getElementById('hindiSeriesCarousel'),
     kannadaCarousel: document.getElementById('kannadaCarousel'),
     netflixCarousel: document.getElementById('netflixCarousel'),
     primeCarousel: document.getElementById('primeCarousel'),
@@ -479,7 +481,7 @@
     return 0;
   }
 
-  // Fallback poster image generator (Movie title only)
+  // Fallback poster image generator (Movie title only, zero unescaped quotes)
   function fallbackPoster(title) {
     const clean = cleanDisplayTitle(title || 'Movie') || 'Movie';
     const words = clean.split(/\s+/).filter(Boolean);
@@ -498,14 +500,21 @@
     if (current && lines.length < 3) lines.push(current);
     if (!lines.length) lines.push('Movie');
 
-    const safeEncode = (str) => encodeURIComponent(str).replace(/'/g, '%27').replace(/"/g, '%22');
+    const escapeXml = (str) => String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
     const startY = lines.length === 1 ? 230 : lines.length === 2 ? 215 : 200;
     const textSvg = lines.map((line, idx) => {
       const y = startY + idx * 32;
-      return `<text x="50%" y="${y}" fill="%23f8fafc" font-size="22" font-family="sans-serif" font-weight="700" text-anchor="middle">${safeEncode(line)}</text>`;
+      return `<text x="50%" y="${y}" fill="#f8fafc" font-size="22" font-family="sans-serif" font-weight="700" text-anchor="middle">${escapeXml(line)}</text>`;
     }).join('');
 
-    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect width="300" height="450" fill="%23141b2b"/><rect x="18" y="18" width="264" height="414" rx="12" fill="none" stroke="%23e50914" stroke-opacity="0.35" stroke-width="2"/>${textSvg}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect width="300" height="450" fill="#141b2b"/><rect x="18" y="18" width="264" height="414" rx="12" fill="none" stroke="#e50914" stroke-opacity="0.35" stroke-width="2"/>${textSvg}</svg>`;
+    const encoded = encodeURIComponent(svg).replace(/'/g, '%27').replace(/"/g, '%22');
+    return `data:image/svg+xml;charset=utf-8,${encoded}`;
   }
 
   // ==========================================================================
@@ -2743,7 +2752,28 @@ const DEFAULT_SHOWCASE_CATALOG = {
     { "id": { "provider": "tmdb", "value": "131066" }, "tmdb_id": "131066", "title": "Robindronath Ekhane Kawkhono Khete Aashenni", "year": "2021", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/b2zvtwRiqlwgvQf3Ea5xXpTskfq.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "127764" }, "tmdb_id": "127764", "title": "Mouchaak", "year": "2021", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/b7hDMQE5MnC8Chl87xokCqfxoTp.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "231310" }, "tmdb_id": "231310", "title": "Sharey Showlo", "year": "2023", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/keA0gGj78vdogdkqPZUQKTHrD3I.jpg", "tag": "Hoichoi", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "214233" }, "tmdb_id": "214233", "title": "The Bengal Scam: Bima Kando", "year": "2022", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/cTAsD2tWYBHTDi78BFI4UDy8F8E.jpg", "tag": "Hoichoi", "media_type": "tv" }
+    { "id": { "provider": "tmdb", "value": "214233" }, "tmdb_id": "214233", "title": "The Bengal Scam: Bima Kando", "year": "2022", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/cTAsD2tWYBHTDi78BFI4UDy8F8E.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "239201" }, "tmdb_id": "239201", "title": "The Curse of Parnashavari", "year": "2023", "rating": 8.0, "poster_url": "https://image.tmdb.org/t/p/w500/cxp6Xb1COCBN8wpa20L94YOJ8PT.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "232136" }, "tmdb_id": "232136", "title": "Abar Proloy", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/duDumAnTIL9S9SPE37DPJS3isBb.jpg", "tag": "WB Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "96419" }, "tmdb_id": "96419", "title": "Montu Pilot", "year": "2019", "rating": 5.0, "poster_url": "https://image.tmdb.org/t/p/w500/9aEjjXQmf2t5bgWvs246qHxuznC.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "105271" }, "tmdb_id": "105271", "title": "Tansener Tanpura", "year": "2020", "rating": 5.5, "poster_url": "https://image.tmdb.org/t/p/w500/4ptSwBgJVTFCdyl2yJxwANCKzZP.jpg", "tag": "Hoichoi", "media_type": "tv" }
+  ],
+  "hindi_series": [
+    { "id": { "provider": "tmdb", "value": "84105" }, "tmdb_id": "84105", "title": "Mirzapur", "year": "2018", "rating": 8.0, "poster_url": "https://image.tmdb.org/t/p/w500/qpXfFi4lWkuHdThFkPWtUmU1OWc.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "101352" }, "tmdb_id": "101352", "title": "Panchayat", "year": "2020", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/88SrKf1qnkhiCUp4HYkETyWPuoy.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "93352" }, "tmdb_id": "93352", "title": "The Family Man", "year": "2019", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/tE1NUJqw9gV6AVjQ1GTK78LbWJ9.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "100612" }, "tmdb_id": "100612", "title": "Special Ops", "year": "2020", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/Alt3SumKnwARDJTUnkEKQrttSBd.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "111188" }, "tmdb_id": "111188", "title": "Scam 1992: The Harshad Mehta Story", "year": "2020", "rating": 8.3, "poster_url": "https://image.tmdb.org/t/p/w500/cBVPwBSVNSVtQocQfyHPFqoIohj.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "132117" }, "tmdb_id": "132117", "title": "Farzi", "year": "2023", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/cTS86RwEBIDgCgUmjWQTSoPsK6p.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "100911" }, "tmdb_id": "100911", "title": "Asur", "year": "2020", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/aw8W6JCrE3zsQexfvsu4cDjb1ub.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "103051" }, "tmdb_id": "103051", "title": "Paatal Lok", "year": "2020", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/8Hcq3HoJE4shH7BWkp9UNSFCE3O.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "79352" }, "tmdb_id": "79352", "title": "Sacred Games", "year": "2018", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/uEbNtFbK4At9WBDGap23lt1qO9n.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "87508" }, "tmdb_id": "87508", "title": "Delhi Crime", "year": "2019", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/xkpkTj6KGsjSaet0VQaq0aTn31D.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "89113" }, "tmdb_id": "89113", "title": "Kota Factory", "year": "2019", "rating": 8.1, "poster_url": "https://image.tmdb.org/t/p/w500/fMBookmwL6HjIgIVTjQ6EMr3pCH.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "90966" }, "tmdb_id": "90966", "title": "Gullak", "year": "2019", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/arn3mvRYSrEqO7vaKbH8QxM8EEK.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "126098" }, "tmdb_id": "126098", "title": "Maharani", "year": "2021", "rating": 6.7, "poster_url": "https://image.tmdb.org/t/p/w500/iS6MvQoNsrEJfmCn9XoauuRAvWH.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "138211" }, "tmdb_id": "138211", "title": "Rocket Boys", "year": "2022", "rating": 8.4, "poster_url": "https://image.tmdb.org/t/p/w500/oCE0UGhIy7VdRV2mZOOCPRlLEoa.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "124411" }, "tmdb_id": "124411", "title": "Aspirants", "year": "2021", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/lG8wK40jH4EX6dbVFI1fzw2E96N.jpg", "tag": "Hindi Series", "media_type": "tv" }
   ],
   "disney": [
     {
@@ -5376,7 +5406,28 @@ const DEFAULT_SHOWCASE_CATALOG = {
     { "id": { "provider": "tmdb", "value": "131066" }, "tmdb_id": "131066", "title": "Robindronath Ekhane Kawkhono Khete Aashenni", "year": "2021", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/b2zvtwRiqlwgvQf3Ea5xXpTskfq.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "127764" }, "tmdb_id": "127764", "title": "Mouchaak", "year": "2021", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/b7hDMQE5MnC8Chl87xokCqfxoTp.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "231310" }, "tmdb_id": "231310", "title": "Sharey Showlo", "year": "2023", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/keA0gGj78vdogdkqPZUQKTHrD3I.jpg", "tag": "Hoichoi", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "214233" }, "tmdb_id": "214233", "title": "The Bengal Scam: Bima Kando", "year": "2022", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/cTAsD2tWYBHTDi78BFI4UDy8F8E.jpg", "tag": "Hoichoi", "media_type": "tv" }
+    { "id": { "provider": "tmdb", "value": "214233" }, "tmdb_id": "214233", "title": "The Bengal Scam: Bima Kando", "year": "2022", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/cTAsD2tWYBHTDi78BFI4UDy8F8E.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "239201" }, "tmdb_id": "239201", "title": "The Curse of Parnashavari", "year": "2023", "rating": 8.0, "poster_url": "https://image.tmdb.org/t/p/w500/cxp6Xb1COCBN8wpa20L94YOJ8PT.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "232136" }, "tmdb_id": "232136", "title": "Abar Proloy", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/duDumAnTIL9S9SPE37DPJS3isBb.jpg", "tag": "WB Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "96419" }, "tmdb_id": "96419", "title": "Montu Pilot", "year": "2019", "rating": 5.0, "poster_url": "https://image.tmdb.org/t/p/w500/9aEjjXQmf2t5bgWvs246qHxuznC.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "105271" }, "tmdb_id": "105271", "title": "Tansener Tanpura", "year": "2020", "rating": 5.5, "poster_url": "https://image.tmdb.org/t/p/w500/4ptSwBgJVTFCdyl2yJxwANCKzZP.jpg", "tag": "Hoichoi", "media_type": "tv" }
+  ],
+  "hindi_series": [
+    { "id": { "provider": "tmdb", "value": "84105" }, "tmdb_id": "84105", "title": "Mirzapur", "year": "2018", "rating": 8.0, "poster_url": "https://image.tmdb.org/t/p/w500/qpXfFi4lWkuHdThFkPWtUmU1OWc.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "101352" }, "tmdb_id": "101352", "title": "Panchayat", "year": "2020", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/88SrKf1qnkhiCUp4HYkETyWPuoy.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "93352" }, "tmdb_id": "93352", "title": "The Family Man", "year": "2019", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/tE1NUJqw9gV6AVjQ1GTK78LbWJ9.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "100612" }, "tmdb_id": "100612", "title": "Special Ops", "year": "2020", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/Alt3SumKnwARDJTUnkEKQrttSBd.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "111188" }, "tmdb_id": "111188", "title": "Scam 1992: The Harshad Mehta Story", "year": "2020", "rating": 8.3, "poster_url": "https://image.tmdb.org/t/p/w500/cBVPwBSVNSVtQocQfyHPFqoIohj.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "132117" }, "tmdb_id": "132117", "title": "Farzi", "year": "2023", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/cTS86RwEBIDgCgUmjWQTSoPsK6p.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "100911" }, "tmdb_id": "100911", "title": "Asur", "year": "2020", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/aw8W6JCrE3zsQexfvsu4cDjb1ub.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "103051" }, "tmdb_id": "103051", "title": "Paatal Lok", "year": "2020", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/8Hcq3HoJE4shH7BWkp9UNSFCE3O.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "79352" }, "tmdb_id": "79352", "title": "Sacred Games", "year": "2018", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/uEbNtFbK4At9WBDGap23lt1qO9n.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "87508" }, "tmdb_id": "87508", "title": "Delhi Crime", "year": "2019", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/xkpkTj6KGsjSaet0VQaq0aTn31D.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "89113" }, "tmdb_id": "89113", "title": "Kota Factory", "year": "2019", "rating": 8.1, "poster_url": "https://image.tmdb.org/t/p/w500/fMBookmwL6HjIgIVTjQ6EMr3pCH.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "90966" }, "tmdb_id": "90966", "title": "Gullak", "year": "2019", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/arn3mvRYSrEqO7vaKbH8QxM8EEK.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "126098" }, "tmdb_id": "126098", "title": "Maharani", "year": "2021", "rating": 6.7, "poster_url": "https://image.tmdb.org/t/p/w500/iS6MvQoNsrEJfmCn9XoauuRAvWH.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "138211" }, "tmdb_id": "138211", "title": "Rocket Boys", "year": "2022", "rating": 8.4, "poster_url": "https://image.tmdb.org/t/p/w500/oCE0UGhIy7VdRV2mZOOCPRlLEoa.jpg", "tag": "Hindi Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "124411" }, "tmdb_id": "124411", "title": "Aspirants", "year": "2021", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/lG8wK40jH4EX6dbVFI1fzw2E96N.jpg", "tag": "Hindi Series", "media_type": "tv" }
   ],
   "disney": [
     {
@@ -5815,6 +5866,14 @@ const DEFAULT_SHOWCASE_CATALOG = {
       defaultTag: 'Hindi'
     },
     {
+      key: 'hindi_series',
+      carouselEl: () => el.hindiSeriesCarousel,
+      sectionEl: () => el.hindiSeriesRailSection,
+      title: 'Indian Hindi Web Series & TV Shows',
+      endpoint: '/discover/tv?with_original_language=hi&with_origin_country=IN&sort_by=popularity.desc',
+      defaultTag: 'Hindi Series'
+    },
+    {
       key: 'kannada',
       carouselEl: () => el.kannadaCarousel,
       sectionEl: () => el.kannadaRailSection,
@@ -5882,8 +5941,8 @@ const DEFAULT_SHOWCASE_CATALOG = {
       key: 'wbseries',
       carouselEl: () => el.wbSeriesCarousel,
       sectionEl: () => el.wbSeriesRailSection,
-      title: 'West Bengal Web Series & Hoichoi',
-      endpoint: '/discover/tv?with_original_language=bn&with_origin_country=IN&sort_by=vote_count.desc',
+      title: 'Indian Bengali TV Series & Hoichoi',
+      endpoint: '/discover/tv?with_original_language=bn&with_origin_country=IN&sort_by=popularity.desc',
       defaultTag: 'Hoichoi'
     },
     {
@@ -6074,7 +6133,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
 
     // Check memory or session cache first for fast 0ms restores
-    const cacheKey = `tmdb_cache_${cat.key}`;
+    const cacheKey = `tmdb_v58_cache_${cat.key}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -6138,7 +6197,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       }
 
       let mapped = results.map(item => mapTmdbItem(item, cat.defaultTag)).filter(Boolean);
-      if (cat.key === 'jiohotstar' || cat.key === 'bdmovies' || cat.key === 'bdseries' || cat.key === 'wbmovies' || cat.key === 'wbseries') {
+      if (cat.key === 'jiohotstar' || cat.key === 'bdmovies' || cat.key === 'bdseries' || cat.key === 'wbmovies' || cat.key === 'wbseries' || cat.key === 'hindi_series') {
         const flagship = getFallbackCatalogForCategory(cat.key);
         const seenIds = new Set(flagship.map(x => String(x.tmdb_id || getMediaIdValue(x))));
         mapped = [...flagship, ...mapped.filter(x => !seenIds.has(String(x.tmdb_id || getMediaIdValue(x))))];
@@ -6807,12 +6866,31 @@ const DEFAULT_SHOWCASE_CATALOG = {
   // MEDIA DETAILS MODAL
   // ==========================================================================
   async function openDetailsModal(id, provider = 'moviebox', titleHint = '', mediaTypeOrItem = '') {
+    state.detailsRequestSeq = (state.detailsRequestSeq || 0) + 1;
+    const reqSeq = state.detailsRequestSeq;
     state.currentDetails = null;
     el.detailsModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     setTimeout(triggerAllAdSenseUnits, 100);
     const modalCard = el.detailsModal.querySelector('.modal-card');
     if (modalCard) modalCard.scrollTop = 0;
+
+    // Immediately wire Play buttons to current clicked media so fast clicks never trigger stale media or no-op
+    const rawMType = typeof mediaTypeOrItem === 'string' ? mediaTypeOrItem : (mediaTypeOrItem?.media_type || '');
+    const provisionalSeries = rawMType === 'series' || rawMType === 'tv';
+    const provisionalMedia = (typeof mediaTypeOrItem === 'object' && mediaTypeOrItem) ? mediaTypeOrItem : {
+      id: { provider: provider || 'moviebox', value: String(id) },
+      title: titleHint || 'Untitled',
+      media_type: provisionalSeries ? 'series' : 'movie',
+    };
+    const provisionalPlay = () => {
+      closeDetailsModal();
+      startPlayback(provisionalMedia, provisionalSeries ? 1 : 0, provisionalSeries ? 1 : 0);
+    };
+    el.modalPlayBtn.onclick = provisionalPlay;
+    if (el.modalNetmirrorPlayBtn) {
+      el.modalNetmirrorPlayBtn.onclick = provisionalPlay;
+    }
 
     // Show skeletons/loading state
     el.modalTitle.textContent = titleHint || 'Loading...';
@@ -6824,12 +6902,14 @@ const DEFAULT_SHOWCASE_CATALOG = {
     el.modalDubsSection.classList.add('hidden');
 
     try {
-      const mType = typeof mediaTypeOrItem === 'string' ? mediaTypeOrItem : (mediaTypeOrItem?.media_type || '');
+      const mType = rawMType;
       const typeParam = (mType === 'series' || mType === 'tv') ? '&type=tv' : (mType === 'movie' ? '&type=movie' : '');
       const titleParam = titleHint ? `&title=${encodeURIComponent(titleHint)}` : '';
       const res = await fetch(`/api/details/${id}?provider=${provider}${titleParam}${typeParam}`);
+      if (reqSeq !== state.detailsRequestSeq) return;
       if (!res.ok) throw new Error('Details not found');
       const details = await res.json();
+      if (reqSeq !== state.detailsRequestSeq) return;
       state.currentDetails = details;
 
       const displayTitle = cleanDisplayTitle(details.title);
@@ -8475,9 +8555,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
         else if (emb.name.includes('AutoEmbed')) displayName = `Server ${serverCounter} • AutoEmbed HD`;
         else if (emb.name.includes('2Embed')) displayName = `Server ${serverCounter} • 2Embed`;
         else if (emb.name.includes('NontonGo')) displayName = `Server ${serverCounter} • NontonGo`;
+        else if (emb.name.includes('PrimeSrc')) displayName = `Server ${serverCounter} • PrimeSrc HD`;
+        else if (emb.name.includes('MultiEmbed')) displayName = `Server ${serverCounter} • MultiEmbed`;
         else if (emb.name.includes('SuperEmbed')) displayName = `Server ${serverCounter} • SuperEmbed`;
-        else if (emb.name.includes('VidFast')) displayName = `Server ${serverCounter} • VidFast 4K`;
-        else if (emb.name.includes('Mapple')) displayName = `Server ${serverCounter} • Mapple 4K`;
         else if (emb.name.includes('VidSrc Me')) displayName = `Server ${serverCounter} • VidSrc Me`;
         else if (emb.name.includes('VidSrc Pro')) displayName = `Server ${serverCounter} • VidSrc Pro`;
         else if (emb.name.includes('VidSrc Cloud')) displayName = `Server ${serverCounter} • VidSrc Cloud`;
@@ -8486,9 +8566,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
         else if (emb.name.includes('VidMario')) displayName = `Server ${serverCounter} • VidMario`;
         else if (emb.name.includes('Smashy')) displayName = `Server ${serverCounter} • SmashyStream`;
 
-        const tag = emb.tag || 'HD';
-        const ping = `${20 + (idx * 2)}ms`;
-        const verifiedBadge = emb.exactMatch ? '<span class="server-pill-verified">Verified</span>' : '';
+        const tag = emb.quality || emb.tag || 'HD';
+        const ping = emb.ping_ms ? `${Math.min(180, Math.max(12, Math.round(emb.ping_ms)))}ms` : `${20 + (idx * 2)}ms`;
+        const verifiedBadge = (emb.verifiedExact || emb.exactMatch) ? '<span class="server-pill-verified">Verified</span>' : '';
         serverCounter++;
 
         if (isActive) {
@@ -9000,7 +9080,8 @@ const DEFAULT_SHOWCASE_CATALOG = {
     vivamax: { name: 'Vivamax Filipino', badge: 'VIVAMAX', color: '#f97316', desc: 'Philippines premier streaming platform featuring Filipino cinema, exclusive romance, drama, and thrillers.' },
     hoichoi: { name: 'Hoichoi & West Bengal Originals', badge: 'HOICHOI / WB', color: '#ef4444', desc: 'Complete Kolkata & Bengali digital originals: Gora, Mandaar, Eken Babu, Indubala Bhaater Hotel, Byomkesh, Feluda, and West Bengal cinema.' },
     westbengal: { name: 'West Bengal Movies (Kolkata Cinema)', badge: 'KOLKATA / TOLYWOOD', color: '#f59e0b', desc: 'Stream 1,950+ West Bengal Bengali blockbusters, SVF films, and Kolkata classics (Bohurupi, Khadaan, Tekka, Dawshom Awbotaar, Belaseshe, Baishe Srabon, Vinci Da, Pather Panchali).' },
-    wb_series: { name: 'West Bengal Web Series & Hoichoi', badge: 'HOICHOI / WB SERIES', color: '#ef4444', desc: 'Stream 380+ Kolkata Bengali thriller web series & Hoichoi originals including Gora, Mandaar, Eken Babu, Indubala Bhaater Hotel, Byomkesh, and Feluda Pherot.' },
+    wb_series: { name: 'Indian Bengali TV Series & Hoichoi', badge: 'HOICHOI / WB SERIES', color: '#ef4444', desc: 'Stream 380+ Kolkata Bengali thriller web series & Hoichoi originals including Gora, Mandaar, Eken Babu, Indubala Bhaater Hotel, Byomkesh, and Feluda Pherot.' },
+    hindi_series: { name: 'Hindi Web Series & Indian TV Shows', badge: 'HINDI SERIES', color: '#eab308', desc: 'Binge top Indian Hindi web series & TV serials including Mirzapur, Panchayat, The Family Man, Special Ops, Scam 1992, Farzi, Asur, Paatal Lok, and Sacred Games.' },
     bangladeshi: { name: 'Bangladeshi Movies & Web Series', badge: 'CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Dhallywood blockbusters, Chorki originals, and Bangla web series (Toofan, Hawa, Surongo, Mohanagar, Karagar, Taqdeer).' },
     bd_series: { name: 'Bangladeshi Web Series & Chorki', badge: 'BD SERIES', color: '#10b981', desc: 'Stream acclaimed Bangladeshi web series & Chorki/Hoichoi BD originals including Mohanagar, Karagar, Taqdeer, Kaiser, Syndicate, and Bachelor Point.' },
     chorki: { name: 'Bangladeshi Movies & Web Series', badge: 'CHORKI / MOVIE BD', color: '#10b981', desc: 'Browse 2,450+ Bangladeshi movies, Chorki originals, Dhallywood hits, and Bangla web series streaming in HD.' },

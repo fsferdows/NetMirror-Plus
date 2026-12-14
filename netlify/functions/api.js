@@ -90,11 +90,20 @@ const PLATFORMS = [
   {
     key: "hoichoi",
     name: "Hoichoi",
-    subtitle: "Bengali Originals",
-    badge: "New",
-    count_label: "13 Titles",
+    subtitle: "Bengali Originals & Series",
+    badge: "380+ Titles",
+    count_label: "389 Titles",
     color: "#EF4444",
     bg_gradient: "linear-gradient(135deg, rgba(239,68,68,0.35) 0%, rgba(45,18,18,0.92) 100%)",
+  },
+  {
+    key: "hindi_series",
+    name: "Hindi Web Series",
+    subtitle: "Indian Hindi TV & OTT Series",
+    badge: "500+ Series",
+    count_label: "540 Titles",
+    color: "#EAB308",
+    bg_gradient: "linear-gradient(135deg, rgba(234,179,8,0.35) 0%, rgba(45,35,10,0.94) 100%)",
   },
   {
     key: "bangladeshi",
@@ -569,20 +578,7 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
   const vidTargetId = tmdbId || imdbId;
   const cleanVidId = tmdbId || imdbId;
 
-  // 1. VidLink Cloud (4K Ultra HD)
-  if (vidTargetId) {
-    embedUrls.push({
-      key: "vidlink",
-      name: "VidLink Cloud (4K)",
-      priority: 2,
-      quality: "4K",
-      url: isSeries
-        ? `https://vidlink.pro/tv/${vidTargetId}/${s}/${ep}?primaryColor=e50914&nextbutton=true&autoplay=true`
-        : `https://vidlink.pro/movie/${vidTargetId}?primaryColor=e50914&autoplay=true`,
-    });
-  }
-
-  // 2. VixSrc Cloud (FHD) - Exact catalog verification supported
+  // 1. VixSrc Cloud (FHD) - Exact catalog verification supported (frame-friendly HLS)
   if (tmdbId) {
     embedUrls.push({
       key: "vixsrc",
@@ -595,7 +591,60 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 3. AutoEmbed (Cloud HD) - Exact HTTP 200 vs 404 verification
+  // 2. VidZee (Fast HD) - Verified per-title via core.vidzee.wtf (Strong Hindi/Indian coverage)
+  if (tmdbId) {
+    embedUrls.push({
+      key: "vidzee",
+      name: "VidZee (Fast HD)",
+      priority: 1,
+      quality: "1080p",
+      url: isSeries
+        ? `https://player.vidzee.wtf/embed/tv/${tmdbId}/${s}/${ep}`
+        : `https://player.vidzee.wtf/embed/movie/${tmdbId}`,
+    });
+  }
+
+  // 3. VidSrc Me (Mirror) - Verified via data.vidsrc.sh with TMDB + IMDb fallback
+  if (tmdbId || imdbId) {
+    const meParam = tmdbId ? `tmdb=${tmdbId}` : `imdb=${imdbId}`;
+    embedUrls.push({
+      key: "vidsrc_me",
+      name: "VidSrc Me (Mirror)",
+      priority: 1,
+      quality: "1080p",
+      url: isSeries
+        ? `https://vidsrc.me/embed/tv?${meParam}&season=${s}&episode=${ep}`
+        : `https://vidsrc.me/embed/movie?${meParam}`,
+    });
+  }
+
+  // 4. VidRock (4K Stream) - Verified per-title via vidrock.net/api
+  if (tmdbId) {
+    embedUrls.push({
+      key: "vidrock",
+      name: "VidRock (4K Stream)",
+      priority: 1,
+      quality: "4K",
+      url: isSeries
+        ? `https://vidrock.net/tv/${tmdbId}/${s}/${ep}`
+        : `https://vidrock.net/movie/${tmdbId}`,
+    });
+  }
+
+  // 5. PrimeSrc (Multi-Host HD) - Verified via primesrc.me/api/v1/s
+  if (tmdbId) {
+    embedUrls.push({
+      key: "primesrc",
+      name: "PrimeSrc (Multi-HD)",
+      priority: 1,
+      quality: "1080p",
+      url: isSeries
+        ? `https://primesrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+        : `https://primesrc.me/embed/movie?tmdb=${tmdbId}`,
+    });
+  }
+
+  // 6. AutoEmbed (Cloud HD) - Exact HTTP 200 vs 404 verification
   if (cleanVidId) {
     const idKind = String(cleanVidId).startsWith("tt") ? "imdb" : "tmdb";
     embedUrls.push({
@@ -609,12 +658,12 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 4. 2Embed (Multi-HD) - Verifies title & HD/CAM servers
+  // 7. 2Embed (Multi-HD) - Verifies title & HD/CAM servers
   if (vidTargetId) {
     embedUrls.push({
       key: "twoembed",
       name: "2Embed (Multi-HD)",
-      priority: 1,
+      priority: 2,
       quality: "HD",
       url: isSeries
         ? `https://www.2embed.cc/embedtv/${vidTargetId}&s=${s}&e=${ep}`
@@ -622,12 +671,12 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 5. NontonGo (Multi-Server) - Verifies watch source tokens & Asian/Bangla titles
+  // 8. NontonGo (Multi-Server) - Verifies watch source tokens & Asian/Bangla titles
   if (vidTargetId) {
     embedUrls.push({
       key: "nontongo",
       name: "NontonGo (Multi-Server)",
-      priority: 1,
+      priority: 2,
       quality: "HD",
       url: isSeries
         ? `https://www.nontongo.win/embed/tv/${vidTargetId}/${s}/${ep}`
@@ -635,52 +684,38 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 6. VidFast Pro (4K UHD)
+  // 9. VidLink Cloud (4K Ultra HD)
   if (vidTargetId) {
     embedUrls.push({
-      key: "vidfast",
-      name: "VidFast Pro (4K)",
+      key: "vidlink",
+      name: "VidLink Cloud (4K)",
       priority: 2,
       quality: "4K",
       url: isSeries
-        ? `https://vidfast.pro/tv/${vidTargetId}/${s}/${ep}?autoPlay=true`
-        : `https://vidfast.pro/movie/${vidTargetId}?autoPlay=true`,
+        ? `https://vidlink.pro/tv/${vidTargetId}/${s}/${ep}?primaryColor=e50914&nextbutton=true&autoplay=true`
+        : `https://vidlink.pro/movie/${vidTargetId}?primaryColor=e50914&autoplay=true`,
     });
   }
 
-  // 7. VidSrc Me (Mirror)
-  if (tmdbId || imdbId) {
-    const meParam = tmdbId ? `tmdb=${tmdbId}` : `imdb=${imdbId}`;
-    embedUrls.push({
-      key: "vidsrc_me",
-      name: "VidSrc Me (Mirror)",
-      priority: 2,
-      quality: "1080p",
-      url: isSeries
-        ? `https://vidsrc.me/embed/tv?${meParam}&season=${s}&episode=${ep}`
-        : `https://vidsrc.me/embed/movie?${meParam}`,
-    });
-  }
-
-  // 8. VidSrc Pro (.pm HD)
+  // 10. MultiEmbed (Direct HD)
   if (vidTargetId) {
     embedUrls.push({
-      key: "vidsrc_pm",
-      name: "VidSrc Pro (HD)",
+      key: "multiembed",
+      name: "MultiEmbed (HD)",
       priority: 2,
-      quality: "1080p",
+      quality: "HD",
       url: isSeries
-        ? `https://vidsrc.pm/embed/tv/${vidTargetId}/${s}/${ep}`
-        : `https://vidsrc.pm/embed/movie/${vidTargetId}`,
+        ? `https://multiembed.mov/?video_id=${vidTargetId}${tmdbId ? "&tmdb=1" : ""}&s=${s}&e=${ep}`
+        : `https://multiembed.mov/?video_id=${vidTargetId}${tmdbId ? "&tmdb=1" : ""}`,
     });
   }
 
-  // 9. VidSrc Cloud (.su HD)
+  // 11. VidSrc Cloud (.su HD)
   if (vidTargetId) {
     embedUrls.push({
       key: "vidsrc_su",
       name: "VidSrc Cloud (HD)",
-      priority: 2,
+      priority: 3,
       quality: "1080p",
       url: isSeries
         ? `https://vidsrc.su/embed/tv/${vidTargetId}/${s}/${ep}`
@@ -688,33 +723,20 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 10. VidRock (4K Stream)
+  // 12. VidSrc Pro (.pm HD)
   if (vidTargetId) {
     embedUrls.push({
-      key: "vidrock",
-      name: "VidRock (4K Stream)",
-      priority: 2,
-      quality: "4K",
+      key: "vidsrc_pm",
+      name: "VidSrc Pro (HD)",
+      priority: 3,
+      quality: "1080p",
       url: isSeries
-        ? `https://vidrock.net/tv/${vidTargetId}/${s}/${ep}`
-        : `https://vidrock.net/movie/${vidTargetId}`,
+        ? `https://vidsrc.pm/embed/tv/${vidTargetId}/${s}/${ep}`
+        : `https://vidsrc.pm/embed/movie/${vidTargetId}`,
     });
   }
 
-  // 11. Mapple (4K VIP)
-  if (tmdbId) {
-    embedUrls.push({
-      key: "mapple",
-      name: "Mapple (4K VIP)",
-      priority: 2,
-      quality: "4K",
-      url: isSeries
-        ? `https://mapple.tv/watch/tv/${tmdbId}-${s}-${ep}`
-        : `https://mapple.tv/watch/movie/${tmdbId}`,
-    });
-  }
-
-  // 12. SmashyStream (Cinema HD)
+  // 13. SmashyStream (Cinema HD)
   if (imdbId || tmdbId) {
     const pParam = imdbId ? `imdb=${imdbId}` : `tmdb=${tmdbId}`;
     embedUrls.push({
@@ -728,7 +750,7 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 13. VidMario (Cloud Mirror)
+  // 14. VidMario (Cloud Mirror)
   if (vidTargetId) {
     embedUrls.push({
       key: "vidmario",
@@ -741,7 +763,7 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 14. Frembed (Global Multi-Sub)
+  // 15. Frembed (Global Multi-Sub)
   if (vidTargetId) {
     embedUrls.push({
       key: "frembed",
@@ -754,19 +776,6 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 15. VidZee (India & Fast HD Mirror - Strong West Bengal / Indian Coverage)
-  if (tmdbId) {
-    embedUrls.push({
-      key: "vidzee",
-      name: "VidZee (Fast HD)",
-      priority: 2,
-      quality: "1080p",
-      url: isSeries
-        ? `https://player.vidzee.wtf/embed/tv/${tmdbId}/${s}/${ep}`
-        : `https://player.vidzee.wtf/embed/movie/${tmdbId}`,
-    });
-  }
-
   return embedUrls;
 }
 
@@ -774,8 +783,28 @@ const HARD_ERROR_RE = /<title[^>]*>\s*(?:404|media not found|not found|error|pag
 const CF_BLOCK_RE = /just a moment\.\.\.|cf-browser-verification|cf-chl-bypass|checking your browser before accessing/i;
 const BODY_MISSING_RE = /media not found|video not found|movie not found|episode not found|this video is unavailable|file was deleted|does not exist/i;
 
-async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }) {
+function isIframeAllowedByHeaders(headers) {
+  if (!headers) return true;
+  const csp = (headers.get("content-security-policy") || "").toLowerCase();
+  const faMatch = csp.match(/frame-ancestors\s+([^;]+)/);
+  if (faMatch && faMatch[1]) {
+    const val = faMatch[1].trim();
+    if (val.includes("'none'") || (val.includes("'self'") && !val.includes("*"))) {
+      return false;
+    }
+  }
+  const xfo = (headers.get("x-frame-options") || "").toLowerCase().trim();
+  if (xfo === "deny") return false;
+  if (xfo === "sameorigin" && !(faMatch && faMatch[1] && faMatch[1].includes("*"))) {
+    return false;
+  }
+  return true;
+}
+
+async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnreleased, season, episode }) {
   const started = Date.now();
+  const s = season > 0 ? season : 1;
+  const ep = episode > 0 ? episode : 1;
   try {
     if (server.key === "vixsrc") {
       if (!tmdbId) return null;
@@ -787,9 +816,154 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
         name: server.name,
         url: server.url,
         quality: "FHD",
+        priority: 1,
         verifiedExact: true,
         badge: "Verified",
         ping_ms: Math.max(12, Date.now() - started),
+      };
+    }
+
+    if (server.key === "vidzee") {
+      if (!tmdbId) return null;
+      const apiPath = isSeries
+        ? `https://core.vidzee.wtf/streams/languages/tv/${tmdbId}/${s}/${ep}`
+        : `https://core.vidzee.wtf/streams/languages/movie/${tmdbId}`;
+      const vzRes = await fetch(apiPath, {
+        headers: {
+          "User-Agent": PROBE_UA,
+          Origin: "https://player.vidzee.wtf",
+          Referer: "https://player.vidzee.wtf/",
+        },
+        signal: AbortSignal.timeout(2600),
+      });
+      if (!vzRes.ok) return null;
+      const vzData = await vzRes.json().catch(() => null);
+      const langs = Array.isArray(vzData?.languages) ? vzData.languages.filter(Boolean) : [];
+      if (langs.length === 0) return null;
+      return {
+        name: server.name,
+        url: server.url,
+        quality: "1080p",
+        priority: 2,
+        verifiedExact: true,
+        badge: langs.length > 1 ? `Verified (${langs.slice(0, 2).join("/")})` : `Verified (${langs[0]})`,
+        ping_ms: Math.max(15, Date.now() - started),
+      };
+    }
+
+    if (server.key === "vidsrc_me") {
+      if (!tmdbId && !imdbId) return null;
+      const tryVidSrcApi = async (paramStr) => {
+        const apiUrl = isSeries
+          ? `https://data.vidsrc.sh/api.php?type=tv&${paramStr}&season=${s}&episode=${ep}`
+          : `https://data.vidsrc.sh/api.php?type=movie&${paramStr}`;
+        const r = await fetch(apiUrl, {
+          headers: { "User-Agent": PROBE_UA, Referer: "https://stellarconductornexus.com/" },
+          signal: AbortSignal.timeout(2600),
+        });
+        if (!r.ok) return false;
+        const j = await r.json().catch(() => null);
+        return String(j?.status_code || "") === "200" && Boolean(j?.data);
+      };
+
+      let matchedUrl = null;
+      if (tmdbId && await tryVidSrcApi(`tmdb=${tmdbId}`)) {
+        matchedUrl = isSeries
+          ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+          : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`;
+      } else if (imdbId && await tryVidSrcApi(`imdb=${imdbId}`)) {
+        matchedUrl = isSeries
+          ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
+          : `https://vidsrc.me/embed/movie?imdb=${imdbId}`;
+      }
+      if (!matchedUrl) return null;
+      return {
+        name: server.name,
+        url: matchedUrl,
+        quality: "1080p",
+        priority: 3,
+        verifiedExact: true,
+        badge: "Verified",
+        ping_ms: Math.max(18, Date.now() - started),
+      };
+    }
+
+    if (server.key === "vidrock") {
+      if (!tmdbId) return null;
+      const apiUrl = isSeries
+        ? `https://vidrock.net/api/tv/${tmdbId}/${s}/${ep}`
+        : `https://vidrock.net/api/movie/${tmdbId}`;
+      const vrRes = await fetch(apiUrl, {
+        headers: { "User-Agent": PROBE_UA, Referer: server.url },
+        signal: AbortSignal.timeout(2600),
+      });
+      if (!vrRes.ok) return null;
+      const vrData = await vrRes.json().catch(() => null);
+      if (!vrData || typeof vrData !== "object") return null;
+      const hasStream = Object.values(vrData).some((v) => v && typeof v.url === "string" && v.url.length > 10);
+      if (!hasStream) return null;
+      return {
+        name: server.name,
+        url: server.url,
+        quality: "4K",
+        priority: 4,
+        verifiedExact: true,
+        badge: "Verified",
+        ping_ms: Math.max(18, Date.now() - started),
+      };
+    }
+
+    if (server.key === "primesrc") {
+      if (!tmdbId) return null;
+      const apiUrl = isSeries
+        ? `https://primesrc.me/api/v1/s?tmdb=${tmdbId}&season=${s}&episode=${ep}&type=tv`
+        : `https://primesrc.me/api/v1/s?tmdb=${tmdbId}&type=movie`;
+      const psRes = await fetch(apiUrl, {
+        headers: { "User-Agent": PROBE_UA, Referer: "https://primesrc.me/" },
+        signal: AbortSignal.timeout(2600),
+      });
+      if (!psRes.ok) return null;
+      const psData = await psRes.json().catch(() => null);
+      if (!psData || psData.error || !Array.isArray(psData.servers) || psData.servers.length === 0) return null;
+      return {
+        name: server.name,
+        url: server.url,
+        quality: "1080p",
+        priority: 5,
+        verifiedExact: true,
+        badge: "Verified",
+        ping_ms: Math.max(20, Date.now() - started),
+      };
+    }
+
+    if (server.key === "multiembed") {
+      const tryDirect = async (targetId, useTmdb) => {
+        const directUrl = isSeries
+          ? `https://multiembed.mov/directstream.php?video_id=${targetId}${useTmdb ? "&tmdb=1" : ""}&s=${s}&e=${ep}`
+          : `https://multiembed.mov/directstream.php?video_id=${targetId}${useTmdb ? "&tmdb=1" : ""}`;
+        const r = await fetch(directUrl, {
+          method: "GET",
+          redirect: "follow",
+          headers: { "User-Agent": PROBE_UA, Referer: "https://multiembed.mov/" },
+          signal: AbortSignal.timeout(2600),
+        });
+        if (!r.ok || r.status >= 400 || !isIframeAllowedByHeaders(r.headers)) return null;
+        const txt = await r.text().catch(() => "");
+        if (!txt || txt.length < 700 || HARD_ERROR_RE.test(txt) || BODY_MISSING_RE.test(txt.slice(0, 3000))) return null;
+        return directUrl;
+      };
+      let okUrl = null;
+      if (tmdbId) okUrl = await tryDirect(tmdbId, true);
+      if (!okUrl && imdbId) okUrl = await tryDirect(imdbId, false);
+      if (!okUrl || isUnreleased) return null;
+      return {
+        name: server.name,
+        url: okUrl,
+        quality: "HD",
+        priority: 6,
+        verifiedExact: true,
+        badge: "Verified",
+        ping_ms: Math.max(25, Date.now() - started),
       };
     }
 
@@ -805,40 +979,12 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
       signal: AbortSignal.timeout(3000),
     });
     const pingMs = Math.max(12, Date.now() - started);
-    // Strict hard failures: 404, 410, 500, 502, 503 always mean unavailable
-    if (res.status >= 404) return null;
-    if (res.status === 403) {
-      // Browser-only Cloudflare challenge on core embed origins when title is verified released
-      if (!isUnreleased && (server.key === "vidfast" || server.key === "vidsrc_me" || server.key === "vidsrc_pm" || server.key === "vidsrc_su")) {
-        return {
-          name: server.name,
-          url: server.url,
-          quality: server.quality || "HD",
-          verifiedExact: false,
-          badge: "Live",
-          ping_ms: pingMs + 40,
-        };
-      }
-      return null;
-    }
-    if (!res.ok) return null;
+    if (!res.ok || res.status >= 400) return null;
+    if (!isIframeAllowedByHeaders(res.headers)) return null;
 
     const text = await res.text();
     if (!text || text.length < 700) return null;
-    if (HARD_ERROR_RE.test(text)) return null;
-    if (CF_BLOCK_RE.test(text)) {
-      if (!isUnreleased && (server.key === "vidfast" || server.key === "vidsrc_me" || server.key === "vidsrc_pm" || server.key === "vidsrc_su")) {
-        return {
-          name: server.name,
-          url: server.url,
-          quality: server.quality || "HD",
-          verifiedExact: false,
-          badge: "Live",
-          ping_ms: pingMs + 40,
-        };
-      }
-      return null;
-    }
+    if (HARD_ERROR_RE.test(text) || CF_BLOCK_RE.test(text)) return null;
 
     const titleMatch = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const pageTitle = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim() : "";
@@ -852,6 +998,7 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
         name: server.name,
         url: server.url,
         quality: "1080p",
+        priority: 5,
         verifiedExact: true,
         badge: "Verified",
         ping_ms: pingMs,
@@ -868,6 +1015,7 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
         name: hasHd ? "2Embed (Multi-HD)" : "2Embed (CAM/Mirror)",
         url: server.url,
         quality: hasHd ? "HD" : "CAM",
+        priority: hasHd ? 6 : 9,
         verifiedExact: hasHd,
         badge: hasHd ? "Verified" : "Live",
         ping_ms: pingMs,
@@ -882,18 +1030,7 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
         name: server.name,
         url: server.url,
         quality: "HD",
-        verifiedExact: true,
-        badge: "Verified",
-        ping_ms: pingMs,
-      };
-    }
-
-    if (server.key === "mapple") {
-      if (!/mapple/i.test(pageTitle) || isUnreleased) return null;
-      return {
-        name: server.name,
-        url: server.url,
-        quality: "4K",
+        priority: 7,
         verifiedExact: true,
         badge: "Verified",
         ping_ms: pingMs,
@@ -908,14 +1045,14 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
         name: server.name,
         url: server.url,
         quality: "4K",
+        priority: 7,
         verifiedExact: text.length > 25000,
         badge: text.length > 25000 ? "Verified" : "Live",
         ping_ms: pingMs,
       };
     }
 
-    // Standard SPA / Embed Hosts (VidFast, VidSrc, VidRock, SmashyStream, VidMario, Frembed)
-    // Skip unverified SPA shells completely if title is confirmed unreleased
+    // Standard SPA / Embed Hosts (VidSrc.su, VidSrc.pm, SmashyStream, VidMario, Frembed)
     if (isUnreleased) return null;
     if (BODY_MISSING_RE.test(text.replace(/<script[\s\S]*?<\/script>/gi, "").slice(0, 4000))) {
       return null;
@@ -924,6 +1061,7 @@ async function probeSingleEmbedServer(server, { tmdbId, isSeries, isUnreleased }
       name: server.name,
       url: server.url,
       quality: server.quality || "HD",
+      priority: server.priority || 8,
       verifiedExact: false,
       badge: "Live",
       ping_ms: pingMs,
@@ -944,6 +1082,9 @@ async function verifyAvailableEmbedServers(candidates, context) {
   alive.sort((a, b) => {
     if (Boolean(a.verifiedExact) !== Boolean(b.verifiedExact)) {
       return a.verifiedExact ? -1 : 1;
+    }
+    if ((a.priority || 9) !== (b.priority || 9)) {
+      return (a.priority || 9) - (b.priority || 9);
     }
     if ((a.quality === "CAM") !== (b.quality === "CAM")) {
       return a.quality === "CAM" ? 1 : -1;
@@ -1713,7 +1854,35 @@ const WEST_BENGAL_CURATED_CATALOG = [
   { id: { provider: "tmdb", value: "231310" }, tmdb_id: "231310", title: "Sharey Showlo", media_type: "series", year: "2023", rating: "7.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/keA0gGj78vdogdkqPZUQKTHrD3I.jpg" },
   { id: { provider: "tmdb", value: "214233" }, tmdb_id: "214233", title: "The Bengal Scam: Bima Kando", media_type: "series", year: "2022", rating: "7.0", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/cTAsD2tWYBHTDi78BFI4UDy8F8E.jpg" },
   { id: { provider: "tmdb", value: "217731" }, tmdb_id: "217731", title: "Shikarpur", media_type: "series", year: "2023", rating: "5.7", tag: "WB Series", poster_url: "https://image.tmdb.org/t/p/w500/qmTQCZxK6TAetG2IfYRqlcCKgFq.jpg" },
-  { id: { provider: "tmdb", value: "196996" }, tmdb_id: "196996", title: "Srikanto", media_type: "series", year: "2022", rating: "5.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/4Cf78yRqOxGCS7wUkv9toFuhhy0.jpg" }
+  { id: { provider: "tmdb", value: "196996" }, tmdb_id: "196996", title: "Srikanto", media_type: "series", year: "2022", rating: "5.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/4Cf78yRqOxGCS7wUkv9toFuhhy0.jpg" },
+  { id: { provider: "tmdb", value: "239201" }, tmdb_id: "239201", title: "The Curse of Parnashavari", media_type: "series", year: "2023", rating: "8.0", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/cxp6Xb1COCBN8wpa20L94YOJ8PT.jpg" },
+  { id: { provider: "tmdb", value: "232136" }, tmdb_id: "232136", title: "Abar Proloy", media_type: "series", year: "2023", rating: "7.0", tag: "WB Series", poster_url: "https://image.tmdb.org/t/p/w500/duDumAnTIL9S9SPE37DPJS3isBb.jpg" },
+  { id: { provider: "tmdb", value: "96419" }, tmdb_id: "96419", title: "Montu Pilot", media_type: "series", year: "2019", rating: "5.0", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/9aEjjXQmf2t5bgWvs246qHxuznC.jpg" },
+  { id: { provider: "tmdb", value: "105271" }, tmdb_id: "105271", title: "Tansener Tanpura", media_type: "series", year: "2020", rating: "5.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/4ptSwBgJVTFCdyl2yJxwANCKzZP.jpg" },
+  { id: { provider: "tmdb", value: "211136" }, tmdb_id: "211136", title: "Bodhon", media_type: "series", year: "2022", rating: "6.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/3BmEvxjf61VTyC0cWYCB0Ep6Zam.jpg" },
+  { id: { provider: "tmdb", value: "231415" }, tmdb_id: "231415", title: "Nikhoj", media_type: "series", year: "2023", rating: "6.4", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/sY0TIAAB61YRVMtg67jHpndfTE5.jpg" }
+];
+
+const HINDI_SERIES_CURATED_SHOWS = [
+  { id: { provider: "tmdb", value: "84105" }, tmdb_id: "84105", title: "Mirzapur", media_type: "series", year: "2018", rating: "8.0", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/qpXfFi4lWkuHdThFkPWtUmU1OWc.jpg" },
+  { id: { provider: "tmdb", value: "101352" }, tmdb_id: "101352", title: "Panchayat", media_type: "series", year: "2020", rating: "8.2", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/88SrKf1qnkhiCUp4HYkETyWPuoy.jpg" },
+  { id: { provider: "tmdb", value: "93352" }, tmdb_id: "93352", title: "The Family Man", media_type: "series", year: "2019", rating: "7.7", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/tE1NUJqw9gV6AVjQ1GTK78LbWJ9.jpg" },
+  { id: { provider: "tmdb", value: "100612" }, tmdb_id: "100612", title: "Special Ops", media_type: "series", year: "2020", rating: "8.2", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/Alt3SumKnwARDJTUnkEKQrttSBd.jpg" },
+  { id: { provider: "tmdb", value: "111188" }, tmdb_id: "111188", title: "Scam 1992: The Harshad Mehta Story", media_type: "series", year: "2020", rating: "8.3", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/cBVPwBSVNSVtQocQfyHPFqoIohj.jpg" },
+  { id: { provider: "tmdb", value: "132117" }, tmdb_id: "132117", title: "Farzi", media_type: "series", year: "2023", rating: "7.8", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/cTS86RwEBIDgCgUmjWQTSoPsK6p.jpg" },
+  { id: { provider: "tmdb", value: "100911" }, tmdb_id: "100911", title: "Asur", media_type: "series", year: "2020", rating: "7.8", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/aw8W6JCrE3zsQexfvsu4cDjb1ub.jpg" },
+  { id: { provider: "tmdb", value: "103051" }, tmdb_id: "103051", title: "Paatal Lok", media_type: "series", year: "2020", rating: "7.5", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/8Hcq3HoJE4shH7BWkp9UNSFCE3O.jpg" },
+  { id: { provider: "tmdb", value: "79352" }, tmdb_id: "79352", title: "Sacred Games", media_type: "series", year: "2018", rating: "7.8", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/uEbNtFbK4At9WBDGap23lt1qO9n.jpg" },
+  { id: { provider: "tmdb", value: "87508" }, tmdb_id: "87508", title: "Delhi Crime", media_type: "series", year: "2019", rating: "7.7", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/xkpkTj6KGsjSaet0VQaq0aTn31D.jpg" },
+  { id: { provider: "tmdb", value: "89113" }, tmdb_id: "89113", title: "Kota Factory", media_type: "series", year: "2019", rating: "8.1", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/fMBookmwL6HjIgIVTjQ6EMr3pCH.jpg" },
+  { id: { provider: "tmdb", value: "90966" }, tmdb_id: "90966", title: "Gullak", media_type: "series", year: "2019", rating: "7.8", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/arn3mvRYSrEqO7vaKbH8QxM8EEK.jpg" },
+  { id: { provider: "tmdb", value: "104913" }, tmdb_id: "104913", title: "Aarya", media_type: "series", year: "2020", rating: "7.3", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/iOHVrpLgwFwqGI2jZQgVGgdIczT.jpg" },
+  { id: { provider: "tmdb", value: "88177" }, tmdb_id: "88177", title: "Criminal Justice", media_type: "series", year: "2019", rating: "7.7", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/eac9ylXW2mazqOI5L50uY9Rvmxr.jpg" },
+  { id: { provider: "tmdb", value: "126098" }, tmdb_id: "126098", title: "Maharani", media_type: "series", year: "2021", rating: "6.7", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/iS6MvQoNsrEJfmCn9XoauuRAvWH.jpg" },
+  { id: { provider: "tmdb", value: "138211" }, tmdb_id: "138211", title: "Rocket Boys", media_type: "series", year: "2022", rating: "8.4", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/oCE0UGhIy7VdRV2mZOOCPRlLEoa.jpg" },
+  { id: { provider: "tmdb", value: "124411" }, tmdb_id: "124411", title: "Aspirants", media_type: "series", year: "2021", rating: "7.8", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/lG8wK40jH4EX6dbVFI1fzw2E96N.jpg" },
+  { id: { provider: "tmdb", value: "15226" }, tmdb_id: "15226", title: "C.I.D.", media_type: "series", year: "1998", rating: "5.4", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/3UymnlLfLMKxG8OcFhSnAlnhQfZ.jpg" },
+  { id: { provider: "tmdb", value: "8630" }, tmdb_id: "8630", title: "Taarak Mehta Ka Ooltah Chashmah", media_type: "series", year: "2008", rating: "6.4", tag: "Hindi Series", poster_url: "https://image.tmdb.org/t/p/w500/3p9EtiZJKV5L8CBYjjL2b4T8cWP.jpg" }
 ];
 
 async function fetchTmdbDiscoverPlatform({ platform, displayName, tag, queries, curated = [], page, params }) {
@@ -1750,6 +1919,8 @@ async function fetchTmdbDiscoverPlatform({ platform, displayName, tag, queries, 
     for (const b of buckets) {
       const it = b[i];
       if (!it) continue;
+      if (mediaType === "movie" && it.media_type !== "movie") continue;
+      if ((mediaType === "tv" || mediaType === "series") && it.media_type !== "series") continue;
       const canon = getCanonical(it.title);
       if (!canon || seen.has(canon)) continue;
       seen.add(canon);
@@ -1914,11 +2085,13 @@ async function handleWestBengalPlatform(page, params, forceType = null) {
     queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&with_origin_country=IN&sort_by=${movieSortMode}&page=${page}` });
     queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&with_origin_country=IN&primary_release_date.gte=2018-01-01&primary_release_date.lte=${todayStr}&vote_count.gte=3&sort_by=popularity.desc&page=${page}` });
   } else if (mediaType === "tv" || mediaType === "series") {
-    queries.push({ type: "series", path: `/discover/tv?with_original_language=bn&with_origin_country=IN&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?with_original_language=bn&with_origin_country=IN&sort_by=popularity.desc&page=${page}` });
     queries.push({ type: "series", path: `/discover/tv?with_networks=3591&sort_by=popularity.desc&page=${page}` });
-  } else {
-    queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&with_origin_country=IN&primary_release_date.gte=2018-01-01&primary_release_date.lte=${todayStr}&vote_count.gte=3&sort_by=popularity.desc&page=${page}` });
     queries.push({ type: "series", path: `/discover/tv?with_original_language=bn&with_origin_country=IN&sort_by=${sortMode}&page=${page}` });
+  } else {
+    queries.push({ type: "series", path: `/discover/tv?with_original_language=bn&with_origin_country=IN&sort_by=popularity.desc&page=${page}` });
+    queries.push({ type: "series", path: `/discover/tv?with_networks=3591&sort_by=popularity.desc&page=${page}` });
+    queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&with_origin_country=IN&primary_release_date.gte=2018-01-01&primary_release_date.lte=${todayStr}&vote_count.gte=3&sort_by=popularity.desc&page=${page}` });
     queries.push({ type: "movie", path: `/discover/movie?with_original_language=bn&with_origin_country=IN&sort_by=${movieSortMode}&page=${page}` });
   }
 
@@ -1937,6 +2110,31 @@ async function handleWestBengalPlatform(page, params, forceType = null) {
   });
 }
 
+async function handleHindiSeriesPlatform(page, params) {
+  const mediaType = (params.media_type || "series").toLowerCase();
+  const sortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=15"
+    : params.sort_by === "date"
+      ? "first_air_date.desc"
+      : "popularity.desc";
+
+  const queries = [
+    { type: "series", path: `/discover/tv?with_original_language=hi&with_origin_country=IN&sort_by=${sortMode}&page=${page}` },
+    { type: "series", path: `/discover/tv?with_original_language=hi&with_origin_country=IN&vote_count.gte=20&sort_by=vote_count.desc&page=${page}` },
+    { type: "series", path: `/discover/tv?watch_region=IN&with_watch_providers=8|119|232|237|2336&with_origin_country=IN&sort_by=${sortMode}&page=${page}` },
+  ];
+
+  return fetchTmdbDiscoverPlatform({
+    platform: "hindi_series",
+    displayName: "Hindi Web Series & Indian TV Shows",
+    tag: "Hindi Series",
+    queries,
+    curated: HINDI_SERIES_CURATED_SHOWS,
+    page,
+    params: { ...params, media_type: mediaType === "movie" ? "movie" : "series" },
+  });
+}
+
 async function handlePlatformContent(params) {
   const rawName = (params.name || "netflix").toLowerCase().replace(/[\s-]/g, "_");
   const page = Math.max(1, parseInt(params.page || "1", 10));
@@ -1945,6 +2143,9 @@ async function handlePlatformContent(params) {
   if (["jiohotstar", "jio_hotstar", "jiocinema", "jio", "hotstar"].includes(rawName)) {
     return handleJioHotstarPlatform(page, params);
   }
+  if (["hindi_series", "hindiseries", "indian_hindi_series", "bollywood_series"].includes(rawName)) {
+    return handleHindiSeriesPlatform(page, params);
+  }
   if (["bangladeshi", "bangladesh", "bd", "moviebd", "movie_bd", "bangla", "bangla_movies", "bd_movies", "bdmovies", "chorki", "bongo", "bioscope", "dhallywood", "natok"].includes(rawName)) {
     return handleBangladeshiPlatform(page, params);
   }
@@ -1952,7 +2153,7 @@ async function handlePlatformContent(params) {
     return handleBangladeshiPlatform(page, params, "series");
   }
   if (["westbengal", "west_bengal", "wb", "wb_movies", "wbmovies", "kolkata", "tollywood_bengali", "svf", "hoichoi"].includes(rawName)) {
-    return handleWestBengalPlatform(page, params, rawName === "hoichoi" ? null : undefined);
+    return handleWestBengalPlatform(page, params, rawName === "hoichoi" ? (params.media_type || "series") : undefined);
   }
   if (["wb_series", "wbseries", "west_bengal_series"].includes(rawName)) {
     return handleWestBengalPlatform(page, params, "series");
@@ -2120,6 +2321,9 @@ const languageCacheTime = {};
 
 async function handleLanguageContent(params) {
   const rawLang = (params.lang || params.name || "hindi").toLowerCase().replace(/[\s-]/g, "_");
+  const mediaType = (params.media_type || "all").toLowerCase();
+  const isSeriesFilter = mediaType === "series" || mediaType === "tv";
+  const isMovieFilter = mediaType === "movie";
   const page = Math.max(1, parseInt(params.page || "1", 10));
   const pageIdx = page - 1;
 
@@ -2139,7 +2343,7 @@ async function handleLanguageContent(params) {
     color: "#3b82f6"
   };
 
-  const cacheKey = `${langKey}_p${page}`;
+  const cacheKey = `${langKey}_${mediaType}_p${page}`;
   if (languageCache[cacheKey] && (Date.now() - (languageCacheTime[cacheKey] || 0) < 15 * 60 * 1000)) {
     return {
       statusCode: 200,
@@ -2154,32 +2358,71 @@ async function handleLanguageContent(params) {
 
   // 1. Check if language has an upstream platform channel or trending ID
   let upstreamUrl = null;
-  if (langKey === "hindi") upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=zee5&items_per_page=30`;
+  if (langKey === "hindi") upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=zee5&items_per_page=30${isSeriesFilter ? "&type=2" : isMovieFilter ? "&type=1" : ""}`;
   else if (langKey === "japanese") upstreamUrl = `https://api2.imdb3.shop/api/tranding?id=30&items_per_page=18&page=${pageIdx}`;
-  else if (langKey === "korean") upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=viu&items_per_page=30`;
+  else if (langKey === "korean") upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=viu&items_per_page=30${isSeriesFilter ? "&type=2" : isMovieFilter ? "&type=1" : ""}`;
   else if (langKey === "english") upstreamUrl = `https://api2.imdb3.shop/api/tranding?id=44&items_per_page=18&page=${pageIdx}`;
-  else if (langKey === "bengali") upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=hoichoi&items_per_page=30`;
+  else if (langKey === "bengali") upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=hoichoi&items_per_page=30${isSeriesFilter ? "&type=2" : isMovieFilter ? "&type=1" : ""}`;
   else if (langKey === "tagalog") upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=vivamax&items_per_page=30`;
-  else if (langKey === "tamil_telugu") upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=zee5&items_per_page=30`;
+  else if (langKey === "tamil_telugu") upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=zee5&items_per_page=30${isSeriesFilter ? "&type=2" : isMovieFilter ? "&type=1" : ""}`;
   else upstreamUrl = `https://api2.imdb3.shop/api/movies/list/filter?page=${pageIdx}&platform=netflix&items_per_page=30`;
 
   const fetchPromises = [];
-  if (langKey === "bengali") {
+  if (langKey === "hindi") {
     const todayStr = new Date().toISOString().slice(0, 10);
-    fetchPromises.push(
-      fetchTmdbJson(`/discover/movie?with_original_language=bn&with_origin_country=IN&primary_release_date.lte=${todayStr}&vote_count.gte=5&sort_by=popularity.desc&page=${page}`)
-        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "WB Movie")).filter(Boolean) : []))
-        .catch(() => []),
-      fetchTmdbJson(`/discover/movie?with_origin_country=BD&sort_by=popularity.desc&page=${page}`)
-        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "BD Movie")).filter(Boolean) : []))
-        .catch(() => []),
-      fetchTmdbJson(`/discover/tv?with_origin_country=IN&with_original_language=bn&sort_by=popularity.desc&page=${page}`)
-        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "WB Series")).filter(Boolean) : []))
-        .catch(() => []),
-      fetchTmdbJson(`/discover/tv?with_origin_country=BD&sort_by=popularity.desc&page=${page}`)
-        .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "BD Series")).filter(Boolean) : []))
-        .catch(() => [])
-    );
+    if (page === 1 && !isMovieFilter) {
+      fetchPromises.push(Promise.resolve(HINDI_SERIES_CURATED_SHOWS));
+    }
+    if (!isMovieFilter) {
+      fetchPromises.push(
+        fetchTmdbJson(`/discover/tv?with_original_language=hi&with_origin_country=IN&sort_by=popularity.desc&page=${page}`)
+          .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "Hindi Series")).filter(Boolean) : []))
+          .catch(() => []),
+        fetchTmdbJson(`/discover/tv?with_original_language=hi&with_origin_country=IN&vote_count.gte=20&sort_by=vote_count.desc&page=${page}`)
+          .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "Hindi Series")).filter(Boolean) : []))
+          .catch(() => [])
+      );
+    }
+    if (!isSeriesFilter) {
+      fetchPromises.push(
+        fetchTmdbJson(`/discover/movie?with_original_language=hi&with_origin_country=IN&primary_release_date.lte=${todayStr}&vote_count.gte=15&sort_by=popularity.desc&page=${page}`)
+          .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "Hindi")).filter(Boolean) : []))
+          .catch(() => [])
+      );
+    }
+  } else if (langKey === "bengali") {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (page === 1 && !isMovieFilter) {
+      fetchPromises.push(
+        Promise.resolve([
+          ...WEST_BENGAL_CURATED_CATALOG.filter(x => x.media_type === "series"),
+          ...BANGLADESHI_CURATED_CATALOG.filter(x => x.media_type === "series"),
+        ])
+      );
+    }
+    if (!isMovieFilter) {
+      fetchPromises.push(
+        fetchTmdbJson(`/discover/tv?with_origin_country=IN&with_original_language=bn&sort_by=popularity.desc&page=${page}`)
+          .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "WB Series")).filter(Boolean) : []))
+          .catch(() => []),
+        fetchTmdbJson(`/discover/tv?with_networks=3591&sort_by=popularity.desc&page=${page}`)
+          .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "Hoichoi")).filter(Boolean) : []))
+          .catch(() => []),
+        fetchTmdbJson(`/discover/tv?with_origin_country=BD&sort_by=popularity.desc&page=${page}`)
+          .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "series", "BD Series")).filter(Boolean) : []))
+          .catch(() => [])
+      );
+    }
+    if (!isSeriesFilter) {
+      fetchPromises.push(
+        fetchTmdbJson(`/discover/movie?with_original_language=bn&with_origin_country=IN&primary_release_date.lte=${todayStr}&vote_count.gte=5&sort_by=popularity.desc&page=${page}`)
+          .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "WB Movie")).filter(Boolean) : []))
+          .catch(() => []),
+        fetchTmdbJson(`/discover/movie?with_origin_country=BD&sort_by=popularity.desc&page=${page}`)
+          .then(r => (r.ok && r.data?.results ? r.data.results.map(x => mapTmdbDiscoverItem(x, "movie", "BD Movie")).filter(Boolean) : []))
+          .catch(() => [])
+      );
+    }
   }
   if (upstreamUrl) {
     fetchPromises.push(
@@ -2208,9 +2451,13 @@ async function handleLanguageContent(params) {
   const seen = new Set();
   const items = [];
 
-  for (const list of results) {
-    for (const item of list) {
+  const maxBucketLen = Math.max(0, ...results.map(l => (l || []).length));
+  for (let idx = 0; idx < maxBucketLen; idx++) {
+    for (const list of results) {
+      const item = (list || [])[idx];
       if (!item || !item.id || !item.title) continue;
+      if (isMovieFilter && item.media_type !== "movie") continue;
+      if (isSeriesFilter && item.media_type !== "series") continue;
       const canon = getCanonical(item.title);
       if (!canon || seen.has(canon)) continue;
       seen.add(canon);
@@ -2334,8 +2581,13 @@ async function handleBrowse() {
   // 6. Popular Movies: 14 real movie titles from type=1 (NOT netflix duplicate!)
   const movies = pickUnique([mov0, mov1], 14);
 
-  // 7. TV Series: 14 real series titles from type=2 (NOT prime duplicate!)
-  const series = pickUnique([ser0, ser1], 14);
+  // 7. TV Series: blend global series + flagship Hindi & Indian Bengali series
+  const globalSeries = pickUnique([ser0, ser1], 14);
+  const series = [
+    ...HINDI_SERIES_CURATED_SHOWS.slice(0, 6),
+    ...WEST_BENGAL_CURATED_CATALOG.filter(x => x.media_type === "series").slice(0, 4),
+    ...globalSeries,
+  ];
 
   browseCache = {
     hero,
@@ -2823,7 +3075,7 @@ async function handleDetails(id, params = {}) {
       if (res.ok) {
         const json = await res.json();
         const first = json.results?.[0];
-        if (first && first.title) {
+        if (first && first.title && (!params.title || doesTitleRoughlyMatch(first.title, params.title))) {
           const validSeasonEntries = Array.isArray(first.season)
             ? first.season.filter(s => (parseInt(s.se || s.season || 0, 10) > 0) && (parseInt(s.ep || s.episodes || 0, 10) > 0))
             : [];
@@ -2900,7 +3152,13 @@ async function handleDetails(id, params = {}) {
     } catch {}
   }
 
-  // 3. Fallback: If numeric ID was not found in imdb3.shop, resolve via title hint or search
+  // 3. Fallback: If numeric ID was not found or mismatched in imdb3.shop, check TMDB before generic IMDb search
+  if (params.provider !== "tmdb" && /^\d+$/.test(String(id))) {
+    const tmdbFallback = await handleTmdbDetails(id, params).catch(() => null);
+    if (tmdbFallback && (!params.title || doesTitleRoughlyMatch(JSON.parse(tmdbFallback.body || "{}").title, params.title))) {
+      return tmdbFallback;
+    }
+  }
   if (params.title) {
     const clean = params.title.replace(/\[.*?\]|\(.*?\)|\bS\d+(-S\d+)?\b/gi, "").trim();
     const imdbItems = await searchIMDb(clean);
@@ -3118,7 +3376,7 @@ async function fetchMovieboxDirectStreams(subjectId, season = 0, episode = 0) {
       for (const item of items) {
         const streamUrl = item.resourceLink || item.downloadUrl;
         if (!streamUrl || typeof streamUrl !== "string" || !streamUrl.startsWith("http")) continue;
-        if (streamUrl.includes("1c7de0bd3393702d9191801f15f88f8d")) continue; // deprecation notice
+        if (streamUrl.includes("1c7de0bd3393702d9191801f15f88f8d") || streamUrl.includes("80da52722ee7de7a4303290af6783424")) continue; // deprecation notice
         const base = streamUrl.split("?")[0];
         if (seenUrls.has(base)) continue;
         seenUrls.add(base);
@@ -3247,7 +3505,7 @@ async function handleStreams(id, params) {
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
   const forceRefresh = params.refresh === "1" || params.fresh === "1";
-  const cacheKey = `streams:v2:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cacheKey = `streams:v3:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {
@@ -3299,7 +3557,7 @@ async function handleStreams(id, params) {
         if (res.ok) {
           const json = await res.json();
           const first = json.results?.[0];
-          if (first && first.title) {
+          if (first && first.title && (!title || doesTitleRoughlyMatch(first.title, title))) {
             title = first.title;
             const hasValidSeasons = Array.isArray(first.season) && first.season.some(s => (parseInt(s.se || s.season || 0, 10) > 0) && (parseInt(s.ep || s.episodes || 0, 10) > 0));
             if (first.media_type === "tv" || first.media_type === "series" || hasValidSeasons) {
@@ -3406,7 +3664,10 @@ async function handleStreams(id, params) {
   const candidateEmbeds = buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries: isSeriesMode, season, episode });
   const verifiedEmbedUrls = await verifyAvailableEmbedServers(candidateEmbeds, {
     tmdbId,
+    imdbId,
     isSeries: isSeriesMode,
+    season,
+    episode,
     isUnreleased,
     hasDirectStreams: directStreams.length > 0,
   });

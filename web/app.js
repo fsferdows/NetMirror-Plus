@@ -9245,6 +9245,9 @@ const DEFAULT_SHOWCASE_CATALOG = {
     list.forEach((ch) => {
       const card = document.createElement('div');
       card.className = 'sports-channel-card';
+      const chName = String(ch.name || '');
+      const isCricket = /cricket|willow/i.test(chName);
+      const isFoot = /football|soccer|premier|bundesliga|golazo|laliga|serie|bein|tnt/i.test(chName);
       const label = isCricket ? 'CRIC' : isFoot ? 'FOOT' : 'TV';
 
       card.innerHTML = `

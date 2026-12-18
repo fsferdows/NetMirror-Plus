@@ -2732,23 +2732,23 @@ const DEFAULT_SHOWCASE_CATALOG = {
     { "id": { "provider": "tmdb", "value": "158036" }, "tmdb_id": "158036", "title": "Bachelor Point", "year": "2018", "rating": 8.4, "poster_url": "https://image.tmdb.org/t/p/w500/1GoiEwNggkR0vxVS1WnQXLaiqTk.jpg", "tag": "BD Natok", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "924476" }, "tmdb_id": "924476", "title": "Boro Chele", "year": "2017", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/yqEeLmMZo56eom2goNjHwNcC4XC.jpg", "tag": "BD Natok", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1031001" }, "tmdb_id": "1031001", "title": "Punorjonmo 3", "year": "2022", "rating": 6.7, "poster_url": "https://image.tmdb.org/t/p/w500/ubhYjfhWFIwXhk6zY30sqKuwJer.jpg", "tag": "BD Natok", "media_type": "movie" },
-    { "id": { "provider": "tmdb", "value": "1007938" }, "tmdb_id": "1007938", "title": "Punorjonmo", "year": "2021", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/mnPEFDN6hb41I536OY8DHdFJ5lN.jpg", "tag": "BD Natok", "media_type": "movie" },
-    { "id": { "provider": "tmdb", "value": "1007941" }, "tmdb_id": "1007941", "title": "Punorjonmo 2", "year": "2021", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/u0Zrilq7ocTG2FDe0UzF0nmNxXn.jpg", "tag": "BD Natok", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "860039" }, "tmdb_id": "860039", "title": "Networker Baire", "year": "2021", "rating": 6.8, "poster_url": "https://image.tmdb.org/t/p/w500/s0ZT1JyokLTV9vcvARzAaJNtRVQ.jpg", "tag": "BD Telefilm", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "251946" }, "tmdb_id": "251946", "title": "Housefull", "year": "2008", "rating": 8.5, "poster_url": "https://image.tmdb.org/t/p/w500/9CZ47mLkULXOOa5cNcRW4Sm3ChB.jpg", "tag": "BD Natok", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "251319" }, "tmdb_id": "251319", "title": "Harkipte", "year": "2011", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/am6VGisF7Ut3MlMvbKAhGQclvJ1.jpg", "tag": "BD Natok", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "305653" }, "tmdb_id": "305653", "title": "Sikandar Box", "year": "2012", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/bWx4GvdVN5K7TOzVfckiBt4BbEk.jpg", "tag": "BD Natok", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "251946" }, "tmdb_id": "251946", "title": "Housefull", "year": "2008", "rating": 8.5, "poster_url": "https://image.tmdb.org/t/p/w500/9CZ47mLkULXOOa5cNcRW4Sm3ChB.jpg", "tag": "BD Natok", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "860039" }, "tmdb_id": "860039", "title": "Networker Baire", "year": "2021", "rating": 6.8, "poster_url": "https://image.tmdb.org/t/p/w500/s0ZT1JyokLTV9vcvARzAaJNtRVQ.jpg", "tag": "BD Telefilm", "media_type": "movie" }
+    { "id": { "provider": "tmdb", "value": "1007938" }, "tmdb_id": "1007938", "title": "Punorjonmo", "year": "2021", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/mnPEFDN6hb41I536OY8DHdFJ5lN.jpg", "tag": "BD Natok", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1007941" }, "tmdb_id": "1007941", "title": "Punorjonmo 2", "year": "2021", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/u0Zrilq7ocTG2FDe0UzF0nmNxXn.jpg", "tag": "BD Natok", "media_type": "movie" }
   ],
   "wbmovies": [
-    { "id": { "provider": "tmdb", "value": "1257622" }, "tmdb_id": "1257622", "title": "Bohurupi", "year": "2024", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/aHLUTNxGZq2eALjdsw1u2EwumAy.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1153230" }, "tmdb_id": "1153230", "title": "Khadaan", "year": "2024", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/lP6cxFBUVbf3YR2ems4GDllUXaN.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1126365" }, "tmdb_id": "1126365", "title": "Tekka", "year": "2024", "rating": 5.2, "poster_url": "https://image.tmdb.org/t/p/w500/4ds4KBjx6AREHoNoE3NxroFUZWX.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1105795" }, "tmdb_id": "1105795", "title": "Dawshom Awbotaar", "year": "2023", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/i8OfM0YRzUhNjEusvoK2PaCOls4.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1068501" }, "tmdb_id": "1068501", "title": "Pradhan", "year": "2023", "rating": 5.0, "poster_url": "https://image.tmdb.org/t/p/w500/6yCCMXpr1gkIIZkdOqJ1f9pQYNs.jpg", "tag": "WB Movie", "media_type": "movie" },
-    { "id": { "provider": "tmdb", "value": "1061279" }, "tmdb_id": "1061279", "title": "Projapoti", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/5ktpA3v3r9MrF4JiZhU6TObarLa.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "717917" }, "tmdb_id": "717917", "title": "Tonic", "year": "2021", "rating": 7.3, "poster_url": "https://image.tmdb.org/t/p/w500/uzYStMqlqOBjLKUz5LM67sinban.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "400655" }, "tmdb_id": "400655", "title": "Belaseshe", "year": "2015", "rating": 6.9, "poster_url": "https://image.tmdb.org/t/p/w500/9Vk11czZi8TUim4bOyxZIPgPByK.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "90843" }, "tmdb_id": "90843", "title": "Baishe Srabon", "year": "2011", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/l01wF0ImU8I2Mr1lb5zODooqnht.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1257622" }, "tmdb_id": "1257622", "title": "Bohurupi", "year": "2024", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/aHLUTNxGZq2eALjdsw1u2EwumAy.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1061279" }, "tmdb_id": "1061279", "title": "Projapoti", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/5ktpA3v3r9MrF4JiZhU6TObarLa.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "596690" }, "tmdb_id": "596690", "title": "Vinci Da", "year": "2019", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/tzH5hX5WWaniUroRtyvTux87RfM.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "532309" }, "tmdb_id": "532309", "title": "Haami", "year": "2018", "rating": 6.9, "poster_url": "https://image.tmdb.org/t/p/w500/dyZ6SSV8F7yQxEiYCk2QSgzLIXI.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "490229" }, "tmdb_id": "490229", "title": "Posto", "year": "2017", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/n04F4JgdBBD6DMXj1gryKKMTphD.jpg", "tag": "WB Movie", "media_type": "movie" },
@@ -2756,12 +2756,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
     { "id": { "provider": "tmdb", "value": "164990" }, "tmdb_id": "164990", "title": "The Golden Fortress (Sonar Kella)", "year": "1974", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/8OP0YahUZTyJV6OuSm17QgCWcKp.jpg", "tag": "WB Classic", "media_type": "movie" }
   ],
   "wbseries": [
-    { "id": { "provider": "tmdb", "value": "221837" }, "tmdb_id": "221837", "title": "Indubala Bhaater Hotel", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/uIi4LyfbJuI90yKkm5M1HxNajN5.jpg", "tag": "Hoichoi", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "232136" }, "tmdb_id": "232136", "title": "Abar Proloy", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/duDumAnTIL9S9SPE37DPJS3isBb.jpg", "tag": "WB Series", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "85930" }, "tmdb_id": "85930", "title": "Eken Babu", "year": "2018", "rating": 5.8, "poster_url": "https://image.tmdb.org/t/p/w500/8YMtqgIEDtk55vNqBEFSgsFgX1d.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "231415" }, "tmdb_id": "231415", "title": "Nikhoj", "year": "2023", "rating": 6.4, "poster_url": "https://image.tmdb.org/t/p/w500/sY0TIAAB61YRVMtg67jHpndfTE5.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "196996" }, "tmdb_id": "196996", "title": "Srikanto", "year": "2022", "rating": 5.8, "poster_url": "https://image.tmdb.org/t/p/w500/4Cf78yRqOxGCS7wUkv9toFuhhy0.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "75964" }, "tmdb_id": "75964", "title": "Byomkesh", "year": "2017", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/aFQKRML4ttKLTRXbZbtEsOq5qcX.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "250767" }, "tmdb_id": "250767", "title": "Bojhena Se Bojhena", "year": "2013", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/aRa7vtDFeoTlvbb8wZEIvIo9BLm.jpg", "tag": "WB Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "221837" }, "tmdb_id": "221837", "title": "Indubala Bhaater Hotel", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/uIi4LyfbJuI90yKkm5M1HxNajN5.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "232136" }, "tmdb_id": "232136", "title": "Abar Proloy", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/duDumAnTIL9S9SPE37DPJS3isBb.jpg", "tag": "WB Series", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "153871" }, "tmdb_id": "153871", "title": "Gora", "year": "2022", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/9IPVD7PafCMe3vENBjOUt5EvjKE.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "138247" }, "tmdb_id": "138247", "title": "Mandaar", "year": "2021", "rating": 7.6, "poster_url": "https://image.tmdb.org/t/p/w500/4Bug1HjgPQwFPVhngIJw4SBGqvq.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "115260" }, "tmdb_id": "115260", "title": "Feluda Pherot - Chhinnomostar Obhishap", "year": "2020", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/1SXvTFbiDlvMidEBMb6Rqm2GB5y.jpg", "tag": "WB Series", "media_type": "tv" },
@@ -5397,23 +5398,23 @@ const DEFAULT_SHOWCASE_CATALOG = {
     { "id": { "provider": "tmdb", "value": "158036" }, "tmdb_id": "158036", "title": "Bachelor Point", "year": "2018", "rating": 8.4, "poster_url": "https://image.tmdb.org/t/p/w500/1GoiEwNggkR0vxVS1WnQXLaiqTk.jpg", "tag": "BD Natok", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "924476" }, "tmdb_id": "924476", "title": "Boro Chele", "year": "2017", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/yqEeLmMZo56eom2goNjHwNcC4XC.jpg", "tag": "BD Natok", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1031001" }, "tmdb_id": "1031001", "title": "Punorjonmo 3", "year": "2022", "rating": 6.7, "poster_url": "https://image.tmdb.org/t/p/w500/ubhYjfhWFIwXhk6zY30sqKuwJer.jpg", "tag": "BD Natok", "media_type": "movie" },
-    { "id": { "provider": "tmdb", "value": "1007938" }, "tmdb_id": "1007938", "title": "Punorjonmo", "year": "2021", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/mnPEFDN6hb41I536OY8DHdFJ5lN.jpg", "tag": "BD Natok", "media_type": "movie" },
-    { "id": { "provider": "tmdb", "value": "1007941" }, "tmdb_id": "1007941", "title": "Punorjonmo 2", "year": "2021", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/u0Zrilq7ocTG2FDe0UzF0nmNxXn.jpg", "tag": "BD Natok", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "860039" }, "tmdb_id": "860039", "title": "Networker Baire", "year": "2021", "rating": 6.8, "poster_url": "https://image.tmdb.org/t/p/w500/s0ZT1JyokLTV9vcvARzAaJNtRVQ.jpg", "tag": "BD Telefilm", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "251946" }, "tmdb_id": "251946", "title": "Housefull", "year": "2008", "rating": 8.5, "poster_url": "https://image.tmdb.org/t/p/w500/9CZ47mLkULXOOa5cNcRW4Sm3ChB.jpg", "tag": "BD Natok", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "251319" }, "tmdb_id": "251319", "title": "Harkipte", "year": "2011", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/am6VGisF7Ut3MlMvbKAhGQclvJ1.jpg", "tag": "BD Natok", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "305653" }, "tmdb_id": "305653", "title": "Sikandar Box", "year": "2012", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/bWx4GvdVN5K7TOzVfckiBt4BbEk.jpg", "tag": "BD Natok", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "251946" }, "tmdb_id": "251946", "title": "Housefull", "year": "2008", "rating": 8.5, "poster_url": "https://image.tmdb.org/t/p/w500/9CZ47mLkULXOOa5cNcRW4Sm3ChB.jpg", "tag": "BD Natok", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "860039" }, "tmdb_id": "860039", "title": "Networker Baire", "year": "2021", "rating": 6.8, "poster_url": "https://image.tmdb.org/t/p/w500/s0ZT1JyokLTV9vcvARzAaJNtRVQ.jpg", "tag": "BD Telefilm", "media_type": "movie" }
+    { "id": { "provider": "tmdb", "value": "1007938" }, "tmdb_id": "1007938", "title": "Punorjonmo", "year": "2021", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/mnPEFDN6hb41I536OY8DHdFJ5lN.jpg", "tag": "BD Natok", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1007941" }, "tmdb_id": "1007941", "title": "Punorjonmo 2", "year": "2021", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/u0Zrilq7ocTG2FDe0UzF0nmNxXn.jpg", "tag": "BD Natok", "media_type": "movie" }
   ],
   "wbmovies": [
-    { "id": { "provider": "tmdb", "value": "1257622" }, "tmdb_id": "1257622", "title": "Bohurupi", "year": "2024", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/aHLUTNxGZq2eALjdsw1u2EwumAy.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1153230" }, "tmdb_id": "1153230", "title": "Khadaan", "year": "2024", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/lP6cxFBUVbf3YR2ems4GDllUXaN.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1126365" }, "tmdb_id": "1126365", "title": "Tekka", "year": "2024", "rating": 5.2, "poster_url": "https://image.tmdb.org/t/p/w500/4ds4KBjx6AREHoNoE3NxroFUZWX.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1105795" }, "tmdb_id": "1105795", "title": "Dawshom Awbotaar", "year": "2023", "rating": 6.2, "poster_url": "https://image.tmdb.org/t/p/w500/i8OfM0YRzUhNjEusvoK2PaCOls4.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "1068501" }, "tmdb_id": "1068501", "title": "Pradhan", "year": "2023", "rating": 5.0, "poster_url": "https://image.tmdb.org/t/p/w500/6yCCMXpr1gkIIZkdOqJ1f9pQYNs.jpg", "tag": "WB Movie", "media_type": "movie" },
-    { "id": { "provider": "tmdb", "value": "1061279" }, "tmdb_id": "1061279", "title": "Projapoti", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/5ktpA3v3r9MrF4JiZhU6TObarLa.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "717917" }, "tmdb_id": "717917", "title": "Tonic", "year": "2021", "rating": 7.3, "poster_url": "https://image.tmdb.org/t/p/w500/uzYStMqlqOBjLKUz5LM67sinban.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "400655" }, "tmdb_id": "400655", "title": "Belaseshe", "year": "2015", "rating": 6.9, "poster_url": "https://image.tmdb.org/t/p/w500/9Vk11czZi8TUim4bOyxZIPgPByK.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "90843" }, "tmdb_id": "90843", "title": "Baishe Srabon", "year": "2011", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/l01wF0ImU8I2Mr1lb5zODooqnht.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1257622" }, "tmdb_id": "1257622", "title": "Bohurupi", "year": "2024", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/aHLUTNxGZq2eALjdsw1u2EwumAy.jpg", "tag": "WB Movie", "media_type": "movie" },
+    { "id": { "provider": "tmdb", "value": "1061279" }, "tmdb_id": "1061279", "title": "Projapoti", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/5ktpA3v3r9MrF4JiZhU6TObarLa.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "596690" }, "tmdb_id": "596690", "title": "Vinci Da", "year": "2019", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/tzH5hX5WWaniUroRtyvTux87RfM.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "532309" }, "tmdb_id": "532309", "title": "Haami", "year": "2018", "rating": 6.9, "poster_url": "https://image.tmdb.org/t/p/w500/dyZ6SSV8F7yQxEiYCk2QSgzLIXI.jpg", "tag": "WB Movie", "media_type": "movie" },
     { "id": { "provider": "tmdb", "value": "490229" }, "tmdb_id": "490229", "title": "Posto", "year": "2017", "rating": 7.4, "poster_url": "https://image.tmdb.org/t/p/w500/n04F4JgdBBD6DMXj1gryKKMTphD.jpg", "tag": "WB Movie", "media_type": "movie" },
@@ -5421,12 +5422,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
     { "id": { "provider": "tmdb", "value": "164990" }, "tmdb_id": "164990", "title": "The Golden Fortress (Sonar Kella)", "year": "1974", "rating": 7.7, "poster_url": "https://image.tmdb.org/t/p/w500/8OP0YahUZTyJV6OuSm17QgCWcKp.jpg", "tag": "WB Classic", "media_type": "movie" }
   ],
   "wbseries": [
-    { "id": { "provider": "tmdb", "value": "221837" }, "tmdb_id": "221837", "title": "Indubala Bhaater Hotel", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/uIi4LyfbJuI90yKkm5M1HxNajN5.jpg", "tag": "Hoichoi", "media_type": "tv" },
-    { "id": { "provider": "tmdb", "value": "232136" }, "tmdb_id": "232136", "title": "Abar Proloy", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/duDumAnTIL9S9SPE37DPJS3isBb.jpg", "tag": "WB Series", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "85930" }, "tmdb_id": "85930", "title": "Eken Babu", "year": "2018", "rating": 5.8, "poster_url": "https://image.tmdb.org/t/p/w500/8YMtqgIEDtk55vNqBEFSgsFgX1d.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "231415" }, "tmdb_id": "231415", "title": "Nikhoj", "year": "2023", "rating": 6.4, "poster_url": "https://image.tmdb.org/t/p/w500/sY0TIAAB61YRVMtg67jHpndfTE5.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "196996" }, "tmdb_id": "196996", "title": "Srikanto", "year": "2022", "rating": 5.8, "poster_url": "https://image.tmdb.org/t/p/w500/4Cf78yRqOxGCS7wUkv9toFuhhy0.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "75964" }, "tmdb_id": "75964", "title": "Byomkesh", "year": "2017", "rating": 6.5, "poster_url": "https://image.tmdb.org/t/p/w500/aFQKRML4ttKLTRXbZbtEsOq5qcX.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "250767" }, "tmdb_id": "250767", "title": "Bojhena Se Bojhena", "year": "2013", "rating": 8.2, "poster_url": "https://image.tmdb.org/t/p/w500/aRa7vtDFeoTlvbb8wZEIvIo9BLm.jpg", "tag": "WB Series", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "221837" }, "tmdb_id": "221837", "title": "Indubala Bhaater Hotel", "year": "2023", "rating": 7.5, "poster_url": "https://image.tmdb.org/t/p/w500/uIi4LyfbJuI90yKkm5M1HxNajN5.jpg", "tag": "Hoichoi", "media_type": "tv" },
+    { "id": { "provider": "tmdb", "value": "232136" }, "tmdb_id": "232136", "title": "Abar Proloy", "year": "2023", "rating": 7.0, "poster_url": "https://image.tmdb.org/t/p/w500/duDumAnTIL9S9SPE37DPJS3isBb.jpg", "tag": "WB Series", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "153871" }, "tmdb_id": "153871", "title": "Gora", "year": "2022", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/9IPVD7PafCMe3vENBjOUt5EvjKE.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "138247" }, "tmdb_id": "138247", "title": "Mandaar", "year": "2021", "rating": 7.6, "poster_url": "https://image.tmdb.org/t/p/w500/4Bug1HjgPQwFPVhngIJw4SBGqvq.jpg", "tag": "Hoichoi", "media_type": "tv" },
     { "id": { "provider": "tmdb", "value": "115260" }, "tmdb_id": "115260", "title": "Feluda Pherot - Chhinnomostar Obhishap", "year": "2020", "rating": 7.8, "poster_url": "https://image.tmdb.org/t/p/w500/1SXvTFbiDlvMidEBMb6Rqm2GB5y.jpg", "tag": "WB Series", "media_type": "tv" },
@@ -6165,7 +6167,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
 
     // Check memory or session cache first for fast 0ms restores
-    const cacheKey = `tmdb_v61_cache_${cat.key}`;
+    const cacheKey = `tmdb_v62_cache_${cat.key}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -7989,7 +7991,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       const providerParam = media.id && media.id.provider ? `&provider=${media.id.provider}` : '';
       const typeParam = isSeries ? '&type=tv' : '';
       const freshParam = forceRefresh ? '&fresh=1' : '';
-      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}${freshParam}`);
+      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}&v=7${freshParam}`);
       if (reqId !== state.playbackRequestSeq) return;
       if (!res.ok) throw new Error('Stream check failed');
       const data = await res.json();

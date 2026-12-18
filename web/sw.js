@@ -1,11 +1,11 @@
 // moviehub.stream - Production Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'moviehub-stream-v20261218_v61';
+const CACHE_NAME = 'moviehub-stream-v20261218_v62';
 
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=20261218_v61',
-  '/app.js?v=20261218_v61',
+  '/styles.css?v=20261218_v62',
+  '/app.js?v=20261218_v62',
   '/privacy.html',
   '/terms.html',
   '/dmca.html',

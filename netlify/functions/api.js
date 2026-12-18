@@ -106,6 +106,15 @@ const PLATFORMS = [
     bg_gradient: "linear-gradient(135deg, rgba(234,179,8,0.35) 0%, rgba(45,35,10,0.94) 100%)",
   },
   {
+    key: "bd_natok",
+    name: "Bangla Natok & Telefilm",
+    subtitle: "Bangladeshi Drama & Comedy",
+    badge: "350+ Natoks",
+    count_label: "350+ Titles",
+    color: "#14B8A6",
+    bg_gradient: "linear-gradient(135deg, rgba(20,184,166,0.35) 0%, rgba(10,36,34,0.94) 100%)",
+  },
+  {
     key: "bangladeshi",
     name: "Chorki & BD",
     subtitle: "Bangladeshi Movies & Series",
@@ -858,20 +867,39 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
       }
       if (!matchedUrl) {
         if (!hadBlocked || isUnreleased) return null;
-        const fallbackUrl = imdbId
+        const tmdbApiUrl = tmdbId
           ? (isSeries
-              ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
-              : `https://vidsrc.me/embed/movie?imdb=${imdbId}`)
-          : (isSeries
+              ? `https://data.vidsrc.sh/api.php?type=tv&tmdb=${tmdbId}&season=${s}&episode=${ep}`
+              : `https://data.vidsrc.sh/api.php?type=movie&tmdb=${tmdbId}`)
+          : null;
+        const imdbApiUrl = imdbId
+          ? (isSeries
+              ? `https://data.vidsrc.sh/api.php?type=tv&imdb=${imdbId}&season=${s}&episode=${ep}`
+              : `https://data.vidsrc.sh/api.php?type=movie&imdb=${imdbId}`)
+          : null;
+        const fallbackUrl = tmdbId
+          ? (isSeries
               ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
-              : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`);
+              : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`)
+          : (isSeries
+              ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
+              : `https://vidsrc.me/embed/movie?imdb=${imdbId}`);
         return {
+          key: "vidsrc_me",
           name: server.name,
           url: fallbackUrl,
+          tmdbApiUrl,
+          imdbApiUrl,
+          isSeries,
+          tmdbId,
+          imdbId,
+          season: s,
+          episode: ep,
+          clientVerify: true,
           quality: "1080p",
-          priority: 6,
+          priority: 3,
           verifiedExact: false,
-          badge: "Live",
+          badge: "Verify",
           ping_ms: Math.max(18, Date.now() - started),
         };
       }
@@ -1072,6 +1100,182 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
   } catch {
     return null;
   }
+}
+
+const BENGALI_JUNK_RE = /\b(explain(?:ed|ation)?|recap|summary|review|reaction|roast|trailer|teaser|promo|making|bts|behind the scenes|interview|audio song|jukebox|lyrical|status|shorts?|mashup|cover|troll|spoiler|birthday|gameplay|pakistani|ary digital|hum tv|geo tv|urdu|facts?)\b/i;
+
+// Verified embeddable Bengali / Bangladeshi movies, web series & natok archives (checked via YouTube oEmbed / Dailymotion API)
+const BENGALI_VERIFIED_EMBEDS = {
+  // Bangladeshi Natoks & Telefilms
+  "924476": { yt: "eb6mCg1dB0Y", quality: "1080p", lang: "Bengali" }, // Boro Chele (2017)
+  "1007938": { dm: "x90k2me", quality: "1080p", lang: "Bengali" }, // Punorjonmo (2021)
+  "1007941": { dm: "x90k3d4", quality: "1080p", lang: "Bengali" }, // Punorjonmo 2 (2021)
+  "1031001": { yt: "RWISM3Eqn0A", quality: "1080p", lang: "Bengali" }, // Punorjonmo 3 (2022)
+  "860039": { yt: "MfWl4YrnEX0", quality: "1080p", lang: "Bengali" }, // Networker Baire (2021)
+  "251946": { yt: "YinXd14jlBw", quality: "HD", lang: "Bengali" }, // Housefull (Bangla Natok)
+  "251319": { ytEpisodes: { "1-1": "MNa6U6J12Yk", default: "IrpXGwcBUB0" }, dm: "x8fg0f0", quality: "HD", lang: "Bengali" }, // Harkipte
+  "305653": { yt: "_gKcFnGsh9Y", dm: "x81fxh2", quality: "HD", lang: "Bengali" }, // Sikandar Box
+  "158036": {
+    ytEpisodes: { "1-1": "mvHheGp216g", "1-2": "WVkI9wT6n7Y", "5-1": "mvHheGp216g" },
+    dmEpisodes: { "1-1": "x8gmh45", "1-2": "x8gqz29", "1-6": "x8gy3z8", "1-9": "x8gy3zc", "1-12": "x8h0361", "1-13": "x8h0362", "5-1": "x9l29jc", "5-2": "x9l26yi" },
+    quality: "1080p",
+    lang: "Bengali",
+  }, // Bachelor Point
+
+  // Bangladeshi Web Series & Movies
+  "128073": { ytEpisodes: { "1-1": "3faL9-MKFbA" }, quality: "1080p", lang: "Bengali" }, // Mohanagar (Hoichoi Official S1E1)
+  "207305": { ytEpisodes: { "1-1": "hW2c_vbVaig" }, quality: "HD", lang: "Bengali" }, // Karagar (S1E1)
+  "114809": { dmEpisodes: { "1-1": "xc34swu" }, quality: "HD", lang: "Bengali" }, // Taqdeer (S1E1)
+  "1032048": { dm: "x9tfr10", quality: "HD", lang: "Bengali" }, // Priyotoma
+  "865951": { dm: "x8dyqtq", quality: "HD", lang: "Bengali" }, // Poran
+
+  // West Bengal Web Series (Hoichoi / Kolkata Originals)
+  "85930": { ytEpisodes: { "1-1": "AGhZyt9P8eo", "1-2": "R0cR7mhjAPQ" }, quality: "1080p", lang: "Bengali" }, // Eken Babu (Hoichoi Official)
+  "196996": { ytEpisodes: { "1-1": "g1EkKye_rYQ" }, quality: "1080p", lang: "Bengali" }, // Srikanto (Hoichoi Official)
+  "75964": { ytEpisodes: { "1-1": "cLNmMi3AXtQ" }, dmEpisodes: { "1-1": "x40a9gr" }, quality: "HD", lang: "Bengali" }, // Byomkesh
+  "231415": { ytEpisodes: { "1-1": "2AJIa9B3V64" }, dmEpisodes: { "1-2": "x8981b4" }, quality: "1080p", lang: "Bengali" }, // Nikhoj
+
+  // West Bengal Movies (Kolkata Cinema)
+  "90843": { yt: "zwskBDw8uS0", dm: "x7u1ti0", quality: "1080p", lang: "Bengali" }, // Baishe Srabon
+  "1105795": { yt: "qB2kBJf6lHI", quality: "1080p", lang: "Bengali" }, // Dawshom Awbotaar
+  "400655": { yt: "zRriOhmnb4k", quality: "1080p", lang: "Bengali" }, // Belaseshe
+  "718356": { yt: "93n70-EdLt4", quality: "1080p", lang: "Bengali" }, // Belashuru
+  "1094073": { yt: "WrEKO5SQFwE", quality: "1080p", lang: "Bengali" }, // Raktabeej
+  "717917": { yt: "wPLEYxpFlEQ", quality: "1080p", lang: "Bengali" }, // Tonic
+  "1068501": { yt: "xfyWoGpeibs", quality: "1080p", lang: "Bengali" }, // Pradhan
+  "490229": { yt: "pa4pwVI7NIY", quality: "1080p", lang: "Bengali" }, // Posto
+  "167558": { yt: "dNV8ewKb63s", quality: "1080p", lang: "Bengali" }, // Autograph
+  "164990": { yt: "aLhF9IemSYU", quality: "1080p", lang: "Bengali" }, // Sonar Kella
+  "5801": { yt: "7s67L5HGw3I", quality: "1080p", lang: "Bengali" }, // Pather Panchali
+};
+
+function parseYtDurationSecs(durStr) {
+  const parts = String(durStr || "").trim().split(":").map((n) => parseInt(n, 10));
+  if (parts.some((n) => Number.isNaN(n))) return 0;
+  if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+  if (parts.length === 2) return (parts[0] * 60) + parts[1];
+  return 0;
+}
+
+function isValidBengaliVideoMatch(videoTitle, targetTitle, { isSeries, season, episode, duration }) {
+  const vTitle = String(videoTitle || "").trim();
+  const tClean = cleanTitle(targetTitle || "").toLowerCase();
+  if (!vTitle || !tClean) return false;
+  if (BENGALI_JUNK_RE.test(vTitle)) return false;
+
+  const minSecs = isSeries ? 600 : 1800;
+  if ((duration || 0) < minSecs) return false;
+
+  const stop = new Set(["the", "a", "an", "of", "and", "in", "on", "to", "movie", "film", "series", "natok", "part"]);
+  const tokens = tClean.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 2 && !stop.has(w));
+  if (tokens.length === 0) return false;
+  const vLower = vTitle.toLowerCase();
+  const matchedTokens = tokens.filter((w) => vLower.includes(w));
+  if (matchedTokens.length < tokens.length) return false;
+
+  // Sequel guard: if requested title does not end with a number, reject sequel numbers right after it
+  const targetHasNum = /\b([2-9]|ii|iii|iv|part\s*[2-9]|antim)\b/i.test(tClean);
+  if (!targetHasNum) {
+    const escaped = tokens.join("\\s+");
+    const sequelRe = new RegExp(`${escaped}\\s+(?:[2-9]|ii|iii|iv|part\\s*[2-9]|season\\s*[2-9])\\b`, "i");
+    if (sequelRe.test(vLower) && !(isSeries && season > 1)) return false;
+  }
+
+  // Episode guard for series
+  if (isSeries) {
+    const epNum = Math.max(1, parseInt(episode, 10) || 1);
+    const epPad = String(epNum).padStart(2, "0");
+    const exactEpRe = new RegExp(`(?:\\bep(?:isode)?\\s*[:\\-#.]?\\s*0?${epNum}\\b|\\be0?${epPad}\\b|পর্ব\\s*[-:]?\\s*0?${epNum})`, "i");
+    if (!exactEpRe.test(vTitle)) {
+      // Allow multi-episode pack like "EP 01-05" if requested episode falls inside
+      const rangeMatch = vTitle.match(/\bep(?:isode)?\s*[:\-#.]?\s*(\d{1,3})\s*[-–to]+\s*(\d{1,3})\b/i);
+      if (rangeMatch) {
+        const start = parseInt(rangeMatch[1], 10);
+        const end = parseInt(rangeMatch[2], 10);
+        if (!(epNum >= start && epNum <= end)) return false;
+      } else {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+async function probeBengaliCloudArchives({ tmdbId, title, isSeries, season, episode, isBengali }) {
+  const started = Date.now();
+  const servers = [];
+  const s = season > 0 ? season : 1;
+  const ep = episode > 0 ? episode : 1;
+  const epKey = `${s}-${ep}`;
+  const curated = tmdbId ? BENGALI_VERIFIED_EMBEDS[String(tmdbId)] : null;
+
+  if (curated) {
+    const ytId = isSeries
+      ? (curated.ytEpisodes?.[epKey] || null)
+      : curated.yt;
+    const dmId = isSeries
+      ? (curated.dmEpisodes?.[epKey] || null)
+      : curated.dm;
+    const q = curated.quality || "1080p";
+    if (ytId) {
+      servers.push({
+        name: "Bangla Cloud HD (YouTube)",
+        url: `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`,
+        quality: q,
+        priority: 2,
+        verifiedExact: true,
+        badge: `Verified (${curated.lang || "Bangla"})`,
+        ping_ms: Math.max(15, Date.now() - started),
+      });
+    }
+    if (dmId) {
+      servers.push({
+        name: "Bangla Stream (Dailymotion)",
+        url: `https://geo.dailymotion.com/player.html?video=${dmId}`,
+        quality: q,
+        priority: 3,
+        verifiedExact: true,
+        badge: `Verified (${curated.lang || "Bangla"})`,
+        ping_ms: Math.max(18, Date.now() - started),
+      });
+    }
+  }
+
+  // Dynamic Dailymotion & YouTube lookup for Bengali titles missing a curated match for this title/episode
+  if (isBengali && title && servers.length === 0) {
+    const cleanQ = cleanTitle(title);
+    if (cleanQ) {
+      const dmQuery = isSeries
+        ? `${cleanQ} ${s > 1 ? `Season ${s} ` : ""}Episode ${ep}`
+        : `${cleanQ} Bengali full`;
+      const [dmList] = await Promise.all([
+        fetch(`https://api.dailymotion.com/videos?search=${encodeURIComponent(dmQuery)}&fields=id,title,duration,allow_embed&limit=10`, {
+          signal: AbortSignal.timeout(2400),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => (Array.isArray(j?.list) ? j.list : []))
+          .catch(() => []),
+      ]);
+
+      const dmHit = dmList.find((v) =>
+        v && v.id && v.allow_embed !== false &&
+        isValidBengaliVideoMatch(v.title, cleanQ, { isSeries, season: s, episode: ep, duration: v.duration || 0 })
+      );
+      if (dmHit) {
+        servers.push({
+          name: "Bangla Stream (Dailymotion)",
+          url: `https://geo.dailymotion.com/player.html?video=${dmHit.id}`,
+          quality: "HD",
+          priority: 3,
+          verifiedExact: true,
+          badge: "Verified (Bangla)",
+          ping_ms: Math.max(20, Date.now() - started),
+        });
+      }
+    }
+  }
+
+  return servers;
 }
 
 async function verifyAvailableEmbedServers(candidates, context) {
@@ -1800,6 +2004,19 @@ const ULLU_CURATED_SHOWS = [
   { id: { provider: "tmdb", value: "92862" }, tmdb_id: "92862", title: "Size Matters", media_type: "series", year: "2019", rating: "7.2", tag: "ULLU", poster_url: "https://image.tmdb.org/t/p/w500/eH6hLEXTcm6is8FumeMtEAeqS6E.jpg" },
 ];
 
+const BANGLADESHI_NATOK_CATALOG = [
+  { id: { provider: "tmdb", value: "158036" }, tmdb_id: "158036", title: "Bachelor Point", media_type: "series", year: "2018", rating: "8.4", tag: "BD Natok", poster_url: "https://image.tmdb.org/t/p/w500/1GoiEwNggkR0vxVS1WnQXLaiqTk.jpg" },
+  { id: { provider: "tmdb", value: "924476" }, tmdb_id: "924476", title: "Boro Chele", media_type: "movie", year: "2017", rating: "7.0", tag: "BD Natok", poster_url: "https://image.tmdb.org/t/p/w500/yqEeLmMZo56eom2goNjHwNcC4XC.jpg" },
+  { id: { provider: "tmdb", value: "1031001" }, tmdb_id: "1031001", title: "Punorjonmo 3", media_type: "movie", year: "2022", rating: "6.7", tag: "BD Natok", poster_url: "https://image.tmdb.org/t/p/w500/ubhYjfhWFIwXhk6zY30sqKuwJer.jpg" },
+  { id: { provider: "tmdb", value: "1007938" }, tmdb_id: "1007938", title: "Punorjonmo", media_type: "movie", year: "2021", rating: "7.5", tag: "BD Natok", poster_url: "https://image.tmdb.org/t/p/w500/mnPEFDN6hb41I536OY8DHdFJ5lN.jpg" },
+  { id: { provider: "tmdb", value: "1007941" }, tmdb_id: "1007941", title: "Punorjonmo 2", media_type: "movie", year: "2021", rating: "7.0", tag: "BD Natok", poster_url: "https://image.tmdb.org/t/p/w500/u0Zrilq7ocTG2FDe0UzF0nmNxXn.jpg" },
+  { id: { provider: "tmdb", value: "251319" }, tmdb_id: "251319", title: "Harkipte", media_type: "series", year: "2011", rating: "8.2", tag: "BD Natok", poster_url: "https://image.tmdb.org/t/p/w500/am6VGisF7Ut3MlMvbKAhGQclvJ1.jpg" },
+  { id: { provider: "tmdb", value: "305653" }, tmdb_id: "305653", title: "Sikandar Box", media_type: "series", year: "2012", rating: "7.5", tag: "BD Natok", poster_url: "https://image.tmdb.org/t/p/w500/bWx4GvdVN5K7TOzVfckiBt4BbEk.jpg" },
+  { id: { provider: "tmdb", value: "251946" }, tmdb_id: "251946", title: "Housefull", media_type: "series", year: "2008", rating: "8.5", tag: "BD Natok", poster_url: "https://image.tmdb.org/t/p/w500/9CZ47mLkULXOOa5cNcRW4Sm3ChB.jpg" },
+  { id: { provider: "tmdb", value: "860039" }, tmdb_id: "860039", title: "Networker Baire", media_type: "movie", year: "2021", rating: "6.8", tag: "BD Telefilm", poster_url: "https://image.tmdb.org/t/p/w500/s0ZT1JyokLTV9vcvARzAaJNtRVQ.jpg" },
+  { id: { provider: "tmdb", value: "31588" }, tmdb_id: "31588", title: "Sakin Sarisuri", media_type: "series", year: "2009", rating: "7.8", tag: "BD Natok", poster_url: "https://image.tmdb.org/t/p/w500/6OownwAixINynZouHrWcELJdZ0t.jpg" }
+];
+
 const BANGLADESHI_CURATED_CATALOG = [
   { id: { provider: "tmdb", value: "1216385" }, tmdb_id: "1216385", title: "Toofan", media_type: "movie", year: "2024", rating: "8.0", tag: "BD Movie", poster_url: "https://image.tmdb.org/t/p/w500/pgkrMs6XKEcJhVPHsA0bZRQJbDx.jpg" },
   { id: { provider: "tmdb", value: "128073" }, tmdb_id: "128073", title: "Mohanagar", media_type: "series", year: "2021", rating: "8.1", tag: "BD Series", poster_url: "https://image.tmdb.org/t/p/w500/bhmI8l62JIc0AuURN4ZL7i6t82K.jpg" },
@@ -1852,24 +2069,24 @@ const WEST_BENGAL_CURATED_CATALOG = [
   { id: { provider: "tmdb", value: "718099" }, tmdb_id: "718099", title: "Kishmish", media_type: "movie", year: "2022", rating: "5.5", tag: "WB Movie", poster_url: "https://image.tmdb.org/t/p/w500/k05Xg8ib12GfxF29EYToakG4Sgc.jpg" },
   { id: { provider: "tmdb", value: "5801" }, tmdb_id: "5801", title: "Pather Panchali", media_type: "movie", year: "1955", rating: "7.8", tag: "WB Classic", poster_url: "https://image.tmdb.org/t/p/w500/frZj5djlU9hFEjMcL21RJZVuG5O.jpg" },
   { id: { provider: "tmdb", value: "164990" }, tmdb_id: "164990", title: "The Golden Fortress (Sonar Kella)", media_type: "movie", year: "1974", rating: "7.7", tag: "WB Classic", poster_url: "https://image.tmdb.org/t/p/w500/8OP0YahUZTyJV6OuSm17QgCWcKp.jpg" },
+  { id: { provider: "tmdb", value: "221837" }, tmdb_id: "221837", title: "Indubala Bhaater Hotel", media_type: "series", year: "2023", rating: "7.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/uIi4LyfbJuI90yKkm5M1HxNajN5.jpg" },
+  { id: { provider: "tmdb", value: "232136" }, tmdb_id: "232136", title: "Abar Proloy", media_type: "series", year: "2023", rating: "7.0", tag: "WB Series", poster_url: "https://image.tmdb.org/t/p/w500/duDumAnTIL9S9SPE37DPJS3isBb.jpg" },
+  { id: { provider: "tmdb", value: "85930" }, tmdb_id: "85930", title: "Eken Babu", media_type: "series", year: "2018", rating: "5.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/8YMtqgIEDtk55vNqBEFSgsFgX1d.jpg" },
+  { id: { provider: "tmdb", value: "231415" }, tmdb_id: "231415", title: "Nikhoj", media_type: "series", year: "2023", rating: "6.4", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/sY0TIAAB61YRVMtg67jHpndfTE5.jpg" },
+  { id: { provider: "tmdb", value: "196996" }, tmdb_id: "196996", title: "Srikanto", media_type: "series", year: "2022", rating: "5.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/4Cf78yRqOxGCS7wUkv9toFuhhy0.jpg" },
+  { id: { provider: "tmdb", value: "75964" }, tmdb_id: "75964", title: "Byomkesh", media_type: "series", year: "2017", rating: "6.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/aFQKRML4ttKLTRXbZbtEsOq5qcX.jpg" },
   { id: { provider: "tmdb", value: "153871" }, tmdb_id: "153871", title: "Gora", media_type: "series", year: "2022", rating: "7.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/9IPVD7PafCMe3vENBjOUt5EvjKE.jpg" },
   { id: { provider: "tmdb", value: "138247" }, tmdb_id: "138247", title: "Mandaar", media_type: "series", year: "2021", rating: "7.6", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/4Bug1HjgPQwFPVhngIJw4SBGqvq.jpg" },
-  { id: { provider: "tmdb", value: "85930" }, tmdb_id: "85930", title: "Eken Babu", media_type: "series", year: "2018", rating: "5.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/8YMtqgIEDtk55vNqBEFSgsFgX1d.jpg" },
-  { id: { provider: "tmdb", value: "75964" }, tmdb_id: "75964", title: "Byomkesh", media_type: "series", year: "2017", rating: "6.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/aFQKRML4ttKLTRXbZbtEsOq5qcX.jpg" },
   { id: { provider: "tmdb", value: "115260" }, tmdb_id: "115260", title: "Feluda Pherot - Chhinnomostar Obhishap", media_type: "series", year: "2020", rating: "7.8", tag: "WB Series", poster_url: "https://image.tmdb.org/t/p/w500/1SXvTFbiDlvMidEBMb6Rqm2GB5y.jpg" },
-  { id: { provider: "tmdb", value: "221837" }, tmdb_id: "221837", title: "Indubala Bhaater Hotel", media_type: "series", year: "2023", rating: "7.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/uIi4LyfbJuI90yKkm5M1HxNajN5.jpg" },
   { id: { provider: "tmdb", value: "131066" }, tmdb_id: "131066", title: "Robindronath Ekhane Kawkhono Khete Aashenni", media_type: "series", year: "2021", rating: "7.0", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/b2zvtwRiqlwgvQf3Ea5xXpTskfq.jpg" },
   { id: { provider: "tmdb", value: "127764" }, tmdb_id: "127764", title: "Mouchaak", media_type: "series", year: "2021", rating: "7.7", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/b7hDMQE5MnC8Chl87xokCqfxoTp.jpg" },
   { id: { provider: "tmdb", value: "231310" }, tmdb_id: "231310", title: "Sharey Showlo", media_type: "series", year: "2023", rating: "7.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/keA0gGj78vdogdkqPZUQKTHrD3I.jpg" },
   { id: { provider: "tmdb", value: "214233" }, tmdb_id: "214233", title: "The Bengal Scam: Bima Kando", media_type: "series", year: "2022", rating: "7.0", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/cTAsD2tWYBHTDi78BFI4UDy8F8E.jpg" },
   { id: { provider: "tmdb", value: "217731" }, tmdb_id: "217731", title: "Shikarpur", media_type: "series", year: "2023", rating: "5.7", tag: "WB Series", poster_url: "https://image.tmdb.org/t/p/w500/qmTQCZxK6TAetG2IfYRqlcCKgFq.jpg" },
-  { id: { provider: "tmdb", value: "196996" }, tmdb_id: "196996", title: "Srikanto", media_type: "series", year: "2022", rating: "5.8", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/4Cf78yRqOxGCS7wUkv9toFuhhy0.jpg" },
   { id: { provider: "tmdb", value: "239201" }, tmdb_id: "239201", title: "The Curse of Parnashavari", media_type: "series", year: "2023", rating: "8.0", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/cxp6Xb1COCBN8wpa20L94YOJ8PT.jpg" },
-  { id: { provider: "tmdb", value: "232136" }, tmdb_id: "232136", title: "Abar Proloy", media_type: "series", year: "2023", rating: "7.0", tag: "WB Series", poster_url: "https://image.tmdb.org/t/p/w500/duDumAnTIL9S9SPE37DPJS3isBb.jpg" },
   { id: { provider: "tmdb", value: "96419" }, tmdb_id: "96419", title: "Montu Pilot", media_type: "series", year: "2019", rating: "5.0", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/9aEjjXQmf2t5bgWvs246qHxuznC.jpg" },
   { id: { provider: "tmdb", value: "105271" }, tmdb_id: "105271", title: "Tansener Tanpura", media_type: "series", year: "2020", rating: "5.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/4ptSwBgJVTFCdyl2yJxwANCKzZP.jpg" },
-  { id: { provider: "tmdb", value: "211136" }, tmdb_id: "211136", title: "Bodhon", media_type: "series", year: "2022", rating: "6.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/3BmEvxjf61VTyC0cWYCB0Ep6Zam.jpg" },
-  { id: { provider: "tmdb", value: "231415" }, tmdb_id: "231415", title: "Nikhoj", media_type: "series", year: "2023", rating: "6.4", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/sY0TIAAB61YRVMtg67jHpndfTE5.jpg" }
+  { id: { provider: "tmdb", value: "211136" }, tmdb_id: "211136", title: "Bodhon", media_type: "series", year: "2022", rating: "6.5", tag: "Hoichoi", poster_url: "https://image.tmdb.org/t/p/w500/3BmEvxjf61VTyC0cWYCB0Ep6Zam.jpg" }
 ];
 
 const HINDI_SERIES_CURATED_SHOWS = [
@@ -2030,6 +2247,40 @@ async function handleUlluPlatform(page, params) {
   });
 }
 
+async function handleBangladeshiNatokPlatform(page, params) {
+  const mediaType = (params.media_type || "all").toLowerCase();
+  const sortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=2"
+    : params.sort_by === "date"
+      ? "first_air_date.desc"
+      : "popularity.desc";
+  const movieSortMode = params.sort_by === "rating"
+    ? "vote_average.desc&vote_count.gte=2"
+    : params.sort_by === "date"
+      ? "primary_release_date.desc"
+      : "popularity.desc";
+
+  const queries = [];
+  if (mediaType === "movie") {
+    queries.push({ type: "movie", path: `/discover/movie?with_origin_country=BD&with_original_language=bn&sort_by=${movieSortMode}&page=${page}` });
+  } else if (mediaType === "tv" || mediaType === "series") {
+    queries.push({ type: "series", path: `/discover/tv?with_origin_country=BD&sort_by=${sortMode}&page=${page}` });
+  } else {
+    queries.push({ type: "series", path: `/discover/tv?with_origin_country=BD&sort_by=${sortMode}&page=${page}` });
+    queries.push({ type: "movie", path: `/discover/movie?with_origin_country=BD&with_original_language=bn&sort_by=${movieSortMode}&page=${page}` });
+  }
+
+  return fetchTmdbDiscoverPlatform({
+    platform: "bd_natok",
+    displayName: "Bangladeshi Natok & Telefilms",
+    tag: "BD Natok",
+    queries,
+    curated: BANGLADESHI_NATOK_CATALOG,
+    page,
+    params,
+  });
+}
+
 async function handleBangladeshiPlatform(page, params, forceType = null) {
   const mediaType = (forceType || params.media_type || "all").toLowerCase();
   const sortMode = params.sort_by === "rating"
@@ -2155,7 +2406,10 @@ async function handlePlatformContent(params) {
   if (["hindi_series", "hindiseries", "indian_hindi_series", "bollywood_series"].includes(rawName)) {
     return handleHindiSeriesPlatform(page, params);
   }
-  if (["bangladeshi", "bangladesh", "bd", "moviebd", "movie_bd", "bangla", "bangla_movies", "bd_movies", "bdmovies", "chorki", "bongo", "bioscope", "dhallywood", "natok"].includes(rawName)) {
+  if (["bd_natok", "bdnatok", "bangladeshi_natok", "bangla_natok", "natok"].includes(rawName)) {
+    return handleBangladeshiNatokPlatform(page, params);
+  }
+  if (["bangladeshi", "bangladesh", "bd", "moviebd", "movie_bd", "bangla", "bangla_movies", "bd_movies", "bdmovies", "chorki", "bongo", "bioscope", "dhallywood"].includes(rawName)) {
     return handleBangladeshiPlatform(page, params);
   }
   if (["bd_series", "bdseries", "bangladeshi_series"].includes(rawName)) {
@@ -3514,7 +3768,7 @@ async function handleStreams(id, params) {
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
   const forceRefresh = params.refresh === "1" || params.fresh === "1";
-  const cacheKey = `streams:v5:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cacheKey = `streams:v6:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {
@@ -3533,6 +3787,8 @@ async function handleStreams(id, params) {
   let subjectId = /^\d{15,20}$/.test(id) ? id : null;
   let releaseDateStr = "";
   let tmdbStatusStr = "";
+  let origLang = "";
+  let origCountries = [];
 
   if (tmdbId) {
     const tmdbKind = isSeries ? "tv" : "movie";
@@ -3545,6 +3801,11 @@ async function handleStreams(id, params) {
         }
         releaseDateStr = tmdbRes.data.release_date || tmdbRes.data.first_air_date || "";
         tmdbStatusStr = String(tmdbRes.data.status || "");
+        origLang = String(tmdbRes.data.original_language || "").toLowerCase();
+        origCountries = [
+          ...(Array.isArray(tmdbRes.data.origin_country) ? tmdbRes.data.origin_country : []),
+          ...((Array.isArray(tmdbRes.data.production_countries) ? tmdbRes.data.production_countries : []).map((c) => c?.iso_3166_1)),
+        ].filter(Boolean).map((c) => String(c).toUpperCase());
       }
     } catch {}
     if (!subjectId && title) {
@@ -3657,6 +3918,15 @@ async function handleStreams(id, params) {
   if (tmdbReleaseMeta?.ok && tmdbReleaseMeta.data) {
     releaseDateStr = tmdbReleaseMeta.data.release_date || tmdbReleaseMeta.data.first_air_date || releaseDateStr;
     tmdbStatusStr = String(tmdbReleaseMeta.data.status || tmdbStatusStr || "");
+    if (!origLang && tmdbReleaseMeta.data.original_language) {
+      origLang = String(tmdbReleaseMeta.data.original_language).toLowerCase();
+    }
+    if (origCountries.length === 0) {
+      origCountries = [
+        ...(Array.isArray(tmdbReleaseMeta.data.origin_country) ? tmdbReleaseMeta.data.origin_country : []),
+        ...((Array.isArray(tmdbReleaseMeta.data.production_countries) ? tmdbReleaseMeta.data.production_countries : []).map((c) => c?.iso_3166_1)),
+      ].filter(Boolean).map((c) => String(c).toUpperCase());
+    }
   }
 
   let isUnreleased = false;
@@ -3670,16 +3940,36 @@ async function handleStreams(id, params) {
   const season = reqSeason > 0 ? reqSeason : 1;
   const episode = reqEpisode > 0 ? reqEpisode : 1;
   const isSeriesMode = isSeries || reqSeason > 0 || reqEpisode > 0;
+  const isBengali = origLang === "bn" || origCountries.includes("BD") || Boolean(BENGALI_VERIFIED_EMBEDS[String(tmdbId || "")]);
   const candidateEmbeds = buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries: isSeriesMode, season, episode });
-  const { embedUrls: verifiedEmbedUrls, clientCheckServers } = await verifyAvailableEmbedServers(candidateEmbeds, {
-    tmdbId,
-    imdbId,
-    isSeries: isSeriesMode,
-    season,
-    episode,
-    isUnreleased,
-    hasDirectStreams: directStreams.length > 0,
+  const [{ embedUrls: backendEmbedUrls, clientCheckServers }, bengaliArchiveServers] = await Promise.all([
+    verifyAvailableEmbedServers(candidateEmbeds, {
+      tmdbId,
+      imdbId,
+      isSeries: isSeriesMode,
+      season,
+      episode,
+      isUnreleased,
+      hasDirectStreams: directStreams.length > 0,
+    }),
+    !isUnreleased
+      ? probeBengaliCloudArchives({ tmdbId, title, isSeries: isSeriesMode, season, episode, isBengali }).catch(() => [])
+      : Promise.resolve([]),
+  ]);
+  const verifiedEmbedUrls = [...backendEmbedUrls, ...bengaliArchiveServers];
+  verifiedEmbedUrls.sort((a, b) => {
+    if (Boolean(a.verifiedExact) !== Boolean(b.verifiedExact)) {
+      return a.verifiedExact ? -1 : 1;
+    }
+    if ((a.priority || 9) !== (b.priority || 9)) {
+      return (a.priority || 9) - (b.priority || 9);
+    }
+    if ((a.quality === "CAM") !== (b.quality === "CAM")) {
+      return a.quality === "CAM" ? 1 : -1;
+    }
+    return (a.ping_ms || 999) - (b.ping_ms || 999);
   });
+  const finalEmbedUrls = verifiedEmbedUrls.slice(0, 8);
 
   const defaultStreamUrl = directStreams.length > 0 ? directStreams[0].proxy_url || directStreams[0].direct_url : null;
   const primaryResourceId = directStreams.length > 0 ? directStreams[0].resource_id : null;
@@ -3689,11 +3979,11 @@ async function handleStreams(id, params) {
     streams: directStreams,
     default_stream_url: defaultStreamUrl,
     resource_id: primaryResourceId,
-    embed_urls: verifiedEmbedUrls,
+    embed_urls: finalEmbedUrls,
     client_check_servers: clientCheckServers,
     verified: true,
     total_checked: candidateEmbeds.length,
-    available_count: directStreams.length + verifiedEmbedUrls.length,
+    available_count: directStreams.length + finalEmbedUrls.length,
     unreleased: isUnreleased,
     release_date: releaseDateStr || null,
     tmdb_id: tmdbId || null,

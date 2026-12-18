@@ -51,6 +51,16 @@ const SEO_ROUTES = {
     lead:
       "Watch top Bangladeshi thrillers and drama series across Chorki and Hoichoi catalogs with fast CDN playback.",
   },
+  "/bangladeshi-natok": {
+    title: "Bangladeshi Natok, Telefilms & Bangla Drama Serials | Movie Hub",
+    description:
+      "Watch popular Bangladeshi Natok and Eid telefilms including Bachelor Point, Boro Chele, Punorjonmo, Harkipte, and Sikandar Box in HD on Movie Hub.",
+    keywords:
+      "Bangladeshi Natok, Bangla Natok HD, Bachelor Point, Boro Chele, Punorjonmo, Harkipte, Bangla Telefilm",
+    h1: "Bangladeshi Natok & Telefilms",
+    lead:
+      "Stream hit Bangladeshi Natok, comedy drama serials, and Eid telefilms online in crisp HD with multi-server fallback.",
+  },
   "/west-bengal-movies": {
     title: "West Bengal Movies & Kolkata Bengali Cinema Online | Movie Hub",
     description:

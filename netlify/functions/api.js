@@ -613,87 +613,7 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 3. VidSrc Me (Mirror) - Verified via data.vidsrc.sh with TMDB + IMDb fallback
-  if (tmdbId || imdbId) {
-    const meParam = tmdbId ? `tmdb=${tmdbId}` : `imdb=${imdbId}`;
-    embedUrls.push({
-      key: "vidsrc_me",
-      name: "VidSrc Me (Mirror)",
-      priority: 1,
-      quality: "1080p",
-      url: isSeries
-        ? `https://vidsrc.me/embed/tv?${meParam}&season=${s}&episode=${ep}`
-        : `https://vidsrc.me/embed/movie?${meParam}`,
-    });
-  }
-
-  // 4. VidRock (4K Stream) - Verified per-title via vidrock.net/api
-  if (tmdbId) {
-    embedUrls.push({
-      key: "vidrock",
-      name: "VidRock (4K Stream)",
-      priority: 1,
-      quality: "4K",
-      url: isSeries
-        ? `https://vidrock.net/tv/${tmdbId}/${s}/${ep}`
-        : `https://vidrock.net/movie/${tmdbId}`,
-    });
-  }
-
-  // 5. PrimeSrc (Multi-Host HD) - Verified via primesrc.me/api/v1/s
-  if (tmdbId) {
-    embedUrls.push({
-      key: "primesrc",
-      name: "PrimeSrc (Multi-HD)",
-      priority: 1,
-      quality: "1080p",
-      url: isSeries
-        ? `https://primesrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
-        : `https://primesrc.me/embed/movie?tmdb=${tmdbId}`,
-    });
-  }
-
-  // 6. AutoEmbed (Cloud HD) - Exact HTTP 200 vs 404 verification
-  if (cleanVidId) {
-    const idKind = String(cleanVidId).startsWith("tt") ? "imdb" : "tmdb";
-    embedUrls.push({
-      key: "autoembed",
-      name: "AutoEmbed (Cloud HD)",
-      priority: 1,
-      quality: "1080p",
-      url: isSeries
-        ? `https://autoembed.co/tv/${idKind}/${cleanVidId}-${s}-${ep}`
-        : `https://autoembed.co/movie/${idKind}/${cleanVidId}`,
-    });
-  }
-
-  // 7. 2Embed (Multi-HD) - Verifies title & HD/CAM servers
-  if (vidTargetId) {
-    embedUrls.push({
-      key: "twoembed",
-      name: "2Embed (Multi-HD)",
-      priority: 2,
-      quality: "HD",
-      url: isSeries
-        ? `https://www.2embed.cc/embedtv/${vidTargetId}&s=${s}&e=${ep}`
-        : `https://www.2embed.cc/embed/${vidTargetId}`,
-    });
-  }
-
-  // 8. NontonGo (Multi-Server) - Verifies watch source tokens & Asian/Bangla titles
-  if (vidTargetId) {
-    embedUrls.push({
-      key: "nontongo",
-      name: "NontonGo (Multi-Server)",
-      priority: 2,
-      quality: "HD",
-      url: isSeries
-        ? `https://www.nontongo.win/embed/tv/${vidTargetId}/${s}/${ep}`
-        : `https://www.nontongo.win/embed/movie/${vidTargetId}`,
-    });
-  }
-
-  // 9. VidLink Cloud (4K Ultra HD)
+  // 3. VidLink Cloud (4K Ultra HD) - Verified sandbox-safe zero-popup playback
   if (vidTargetId) {
     embedUrls.push({
       key: "vidlink",
@@ -706,12 +626,51 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 10. MultiEmbed (Direct HD)
+  // 4. VidNest Cloud (4K Multi-Server) - Sandbox-compatible multi-region & Indian/Bangla mirror
+  if (tmdbId) {
+    embedUrls.push({
+      key: "vidnest",
+      name: "VidNest Cloud (4K)",
+      priority: 3,
+      quality: "4K",
+      url: isSeries
+        ? `https://vidnest.fun/tv/${tmdbId}/${s}/${ep}`
+        : `https://vidnest.fun/movie/${tmdbId}`,
+    });
+  }
+
+  // 5. 2Embed (Multi-HD) - Verifies title & HD servers
+  if (vidTargetId) {
+    embedUrls.push({
+      key: "twoembed",
+      name: "2Embed (Multi-HD)",
+      priority: 5,
+      quality: "HD",
+      url: isSeries
+        ? `https://www.2embed.cc/embedtv/${vidTargetId}&s=${s}&e=${ep}`
+        : `https://www.2embed.cc/embed/${vidTargetId}`,
+    });
+  }
+
+  // 6. NontonGo (Multi-Server) - Verifies watch source tokens & Asian/Bangla titles
+  if (vidTargetId) {
+    embedUrls.push({
+      key: "nontongo",
+      name: "NontonGo (Multi-Server)",
+      priority: 6,
+      quality: "HD",
+      url: isSeries
+        ? `https://www.nontongo.win/embed/tv/${vidTargetId}/${s}/${ep}`
+        : `https://www.nontongo.win/embed/movie/${vidTargetId}`,
+    });
+  }
+
+  // 7. MultiEmbed (Direct HD)
   if (vidTargetId) {
     embedUrls.push({
       key: "multiembed",
       name: "MultiEmbed (HD)",
-      priority: 2,
+      priority: 6,
       quality: "HD",
       url: isSeries
         ? `https://multiembed.mov/?video_id=${vidTargetId}${tmdbId ? "&tmdb=1" : ""}&s=${s}&e=${ep}`
@@ -719,7 +678,7 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 11. VidSrc Cloud (.su HD)
+  // 8. VidSrc Cloud (.su HD)
   if (vidTargetId) {
     embedUrls.push({
       key: "vidsrc_su",
@@ -732,7 +691,7 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 12. VidSrc Pro (.pm HD)
+  // 9. VidSrc Pro (.pm HD)
   if (vidTargetId) {
     embedUrls.push({
       key: "vidsrc_pm",
@@ -820,142 +779,6 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
       };
     }
 
-    if (server.key === "vidsrc_me") {
-      if (!tmdbId && !imdbId) return null;
-      const tryVidSrcApi = async (paramStr) => {
-        try {
-          const apiUrl = isSeries
-            ? `https://data.vidsrc.sh/api.php?type=tv&${paramStr}&season=${s}&episode=${ep}`
-            : `https://data.vidsrc.sh/api.php?type=movie&${paramStr}`;
-          const r = await fetch(apiUrl, {
-            headers: { "User-Agent": PROBE_UA, Referer: "https://stellarconductornexus.com/" },
-            signal: AbortSignal.timeout(2600),
-          });
-          if (!r.ok) return "blocked";
-          const j = await r.json().catch(() => null);
-          if (!j) return "blocked";
-          const code = String(j.status_code || "");
-          if (code === "200" && Boolean(j.data)) return "found";
-          if (code === "404") return "missing";
-          return "blocked";
-        } catch {
-          return "blocked";
-        }
-      };
-
-      let matchedUrl = null;
-      let hadBlocked = false;
-      if (tmdbId) {
-        const st = await tryVidSrcApi(`tmdb=${tmdbId}`);
-        if (st === "found") {
-          matchedUrl = isSeries
-            ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
-            : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`;
-        } else if (st === "blocked") {
-          hadBlocked = true;
-        }
-      }
-      if (!matchedUrl && imdbId) {
-        const st = await tryVidSrcApi(`imdb=${imdbId}`);
-        if (st === "found") {
-          matchedUrl = isSeries
-            ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
-            : `https://vidsrc.me/embed/movie?imdb=${imdbId}`;
-        } else if (st === "blocked") {
-          hadBlocked = true;
-        }
-      }
-      if (!matchedUrl) {
-        if (!hadBlocked || isUnreleased) return null;
-        const tmdbApiUrl = tmdbId
-          ? (isSeries
-              ? `https://data.vidsrc.sh/api.php?type=tv&tmdb=${tmdbId}&season=${s}&episode=${ep}`
-              : `https://data.vidsrc.sh/api.php?type=movie&tmdb=${tmdbId}`)
-          : null;
-        const imdbApiUrl = imdbId
-          ? (isSeries
-              ? `https://data.vidsrc.sh/api.php?type=tv&imdb=${imdbId}&season=${s}&episode=${ep}`
-              : `https://data.vidsrc.sh/api.php?type=movie&imdb=${imdbId}`)
-          : null;
-        const fallbackUrl = tmdbId
-          ? (isSeries
-              ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
-              : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`)
-          : (isSeries
-              ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
-              : `https://vidsrc.me/embed/movie?imdb=${imdbId}`);
-        return {
-          key: "vidsrc_me",
-          name: server.name,
-          url: fallbackUrl,
-          tmdbApiUrl,
-          imdbApiUrl,
-          isSeries,
-          tmdbId,
-          imdbId,
-          season: s,
-          episode: ep,
-          clientVerify: true,
-          quality: "1080p",
-          priority: 3,
-          verifiedExact: false,
-          badge: "Verify",
-          ping_ms: Math.max(18, Date.now() - started),
-        };
-      }
-      return {
-        name: server.name,
-        url: matchedUrl,
-        quality: "1080p",
-        priority: 3,
-        verifiedExact: true,
-        badge: "Verified",
-        ping_ms: Math.max(18, Date.now() - started),
-      };
-    }
-
-    if (server.key === "vidrock") {
-      if (!tmdbId || isUnreleased) return null;
-      const apiUrl = isSeries
-        ? `https://vidrock.net/api/tv/${tmdbId}/${s}/${ep}`
-        : `https://vidrock.net/api/movie/${tmdbId}`;
-      return {
-        key: "vidrock",
-        name: server.name,
-        url: server.url,
-        apiUrl,
-        clientVerify: true,
-        quality: "4K",
-        priority: 3,
-        verifiedExact: false,
-        badge: "Verify",
-        ping_ms: 45,
-      };
-    }
-
-    if (server.key === "primesrc") {
-      if (!tmdbId) return null;
-      const apiUrl = isSeries
-        ? `https://primesrc.me/api/v1/s?tmdb=${tmdbId}&season=${s}&episode=${ep}&type=tv`
-        : `https://primesrc.me/api/v1/s?tmdb=${tmdbId}&type=movie`;
-      const psRes = await fetch(apiUrl, {
-        headers: { "User-Agent": PROBE_UA, Referer: "https://primesrc.me/" },
-        signal: AbortSignal.timeout(2600),
-      });
-      if (!psRes.ok) return null;
-      const psData = await psRes.json().catch(() => null);
-      if (!psData || psData.error || !Array.isArray(psData.servers) || psData.servers.length === 0) return null;
-      return {
-        name: server.name,
-        url: server.url,
-        quality: "1080p",
-        priority: 5,
-        verifiedExact: true,
-        badge: "Verified",
-        ping_ms: Math.max(20, Date.now() - started),
-      };
-    }
-
     if (server.key === "multiembed") {
       const tryDirect = async (targetId, useTmdb) => {
         const directUrl = isSeries
@@ -1009,16 +832,14 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
     const titleMatch = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const pageTitle = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim() : "";
 
-    if (server.key === "autoembed") {
-      if (/media not found|not found|404/i.test(pageTitle) || BODY_MISSING_RE.test(text.slice(0, 3000))) {
-        return null;
-      }
-      if (isUnreleased) return null;
+    if (server.key === "vidnest") {
+      if (!tmdbId || isUnreleased) return null;
+      if (!text.toLowerCase().includes("vidnest") || text.length < 10000) return null;
       return {
         name: server.name,
         url: server.url,
-        quality: "1080p",
-        priority: 5,
+        quality: "4K",
+        priority: 3,
         verifiedExact: true,
         badge: "Verified",
         ping_ms: pingMs,
@@ -1076,9 +897,9 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
         name: server.name,
         url: server.url,
         quality: "4K",
-        priority: 4,
-        verifiedExact: text.length > 25000,
-        badge: text.length > 25000 ? "Verified" : "Live",
+        priority: 2,
+        verifiedExact: text.length > 14000,
+        badge: text.length > 14000 ? "Verified" : "Live",
         ping_ms: pingMs,
       };
     }
@@ -3871,7 +3692,7 @@ async function handleStreams(id, params) {
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
   const forceRefresh = params.refresh === "1" || params.fresh === "1";
-  const cacheKey = `streams:v7:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cacheKey = `streams:v8:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {
@@ -4070,7 +3891,7 @@ async function handleStreams(id, params) {
           season,
           episode,
           isBengali,
-          allowDynamicYt: !tmdbId && Boolean(title),
+          allowDynamicYt: !tmdbId && Boolean(title) || /^(bn|hi|mr|pa|ta|te|ml|kn|ur|ne|as|or)$/.test(origLang),
         }).catch(() => [])
       : Promise.resolve([]),
   ]);

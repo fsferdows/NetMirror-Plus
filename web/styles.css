@@ -10379,3 +10379,341 @@ kbd {
   line-height: 1.5;
   text-align: center;
 }
+
+/* ==========================================================================
+   APPLE LIQUID GLASS POLISH SYSTEM (dickwu/apple-design-skill HIG Tokens)
+   Functional Layer: Liquid Glass (blur + saturation + specular hairline edge)
+   Content Layer: Elevated Dark Materials (no card blur for smooth 120fps scroll)
+   ========================================================================== */
+:root {
+  --apple-font-stack: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
+  --apple-glass-regular: rgba(12, 16, 28, 0.68);
+  --apple-glass-thick: rgba(14, 18, 32, 0.84);
+  --apple-glass-clear: rgba(24, 30, 48, 0.42);
+  --apple-glass-border: rgba(255, 255, 255, 0.15);
+  --apple-glass-highlight: rgba(255, 255, 255, 0.22);
+  --apple-separator: rgba(255, 255, 255, 0.09);
+  --apple-cell-bg: rgba(16, 22, 40, 0.86);
+  --apple-focus: #0a84ff;
+  --apple-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --apple-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  --apple-shadow-glass: inset 0 1px 0 var(--apple-glass-highlight), 0 10px 32px rgba(0, 0, 0, 0.42);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-main);
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, .hero-title, .rail-title {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', var(--font-title);
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--apple-focus);
+  outline-offset: 2px;
+}
+
+/* 1. Top Navigation & Floating Controls (Regular Liquid Glass on desktop/pointer) */
+@media (hover: hover) and (pointer: fine) {
+  .navbar {
+    background: linear-gradient(180deg, rgba(8, 12, 24, 0.78) 0%, rgba(8, 12, 24, 0.58) 100%);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border-bottom: 0.5px solid var(--apple-glass-border);
+    box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
+    transition: background 0.32s var(--apple-ease), box-shadow 0.32s var(--apple-ease);
+  }
+
+  .navbar.scrolled {
+    background: rgba(10, 14, 26, 0.76);
+    border-bottom-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .home-category-bar {
+    background: rgba(9, 14, 26, 0.64);
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    border-bottom: 0.5px solid var(--apple-glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* Menus, Popovers & Search Results (Regular Liquid Glass) */
+.dropdown-menu,
+.nav-search-results,
+.search-suggestions {
+  background: var(--apple-glass-thick) !important;
+  backdrop-filter: blur(32px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(185%) !important;
+  border: 0.5px solid var(--apple-glass-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--apple-shadow-lg) !important;
+}
+
+.dropdown-item,
+.nav-search-item,
+.suggestion-item {
+  border-radius: 10px;
+  transition: background 0.2s var(--apple-ease), transform 0.2s var(--apple-ease);
+}
+
+.dropdown-item:hover,
+.nav-search-item:hover {
+  background: rgba(255, 255, 255, 0.11) !important;
+}
+
+/* Pills, Nav Arrows & Clear Glass Controls over Media */
+.cat-pill {
+  background: rgba(255, 255, 255, 0.07);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.25s var(--apple-ease), background 0.25s var(--apple-ease), border-color 0.25s var(--apple-ease), box-shadow 0.25s var(--apple-ease);
+}
+
+.cat-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.cat-pill.active {
+  background: linear-gradient(135deg, rgba(229, 9, 20, 0.94), rgba(218, 47, 104, 0.88));
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 20px rgba(229, 9, 20, 0.38);
+}
+
+.hero-quick-search,
+.hero-nav-arrow,
+.rail-nav-btn {
+  background: var(--apple-glass-clear) !important;
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border: 0.5px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: var(--apple-shadow-glass);
+  transition: transform 0.28s var(--apple-ease), background 0.28s var(--apple-ease), border-color 0.28s var(--apple-ease);
+}
+
+.hero-nav-arrow:hover,
+.rail-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
+}
+
+.rail-view-all-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 0.22s var(--apple-ease), background 0.22s var(--apple-ease);
+}
+
+.rail-view-all-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+/* 2. Content Layer Cards & Showcases (Elevated Standard Material — No Heavy Scroll Blur) */
+.platforms-rail-section,
+.language-showcase-section,
+.seo-content-hub,
+.seo-pillar-card,
+.seo-faq-item {
+  background: linear-gradient(160deg, rgba(18, 25, 44, 0.88) 0%, rgba(9, 13, 25, 0.94) 100%) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+.movie-card .poster-inner {
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+  transition: transform 0.35s var(--apple-ease), box-shadow 0.35s var(--apple-ease), border-color 0.35s var(--apple-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .movie-card:hover .poster-inner {
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+  }
+}
+
+/* 3. Modals, Sheets & Toast (Apple Sheet / Alert Liquid Glass) */
+.modal-backdrop {
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  background: rgba(2, 6, 16, 0.72) !important;
+}
+
+.modal-card,
+.vip-modal-card,
+.account-modal-card,
+.mobile-sheet-content {
+  background: linear-gradient(165deg, rgba(20, 26, 44, 0.86) 0%, rgba(10, 14, 26, 0.92) 100%) !important;
+  backdrop-filter: blur(36px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+.modal-sheet-indicator {
+  width: 38px !important;
+  height: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(235, 235, 245, 0.24) !important;
+}
+
+.modal-close-btn,
+.watch-close-btn {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 9999px !important;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.2s var(--apple-ease), background 0.2s var(--apple-ease);
+}
+
+.modal-close-btn:hover,
+.watch-close-btn:hover {
+  transform: scale(1.06);
+  background: rgba(229, 9, 20, 0.9) !important;
+  color: #fff !important;
+}
+
+.toast {
+  background: var(--apple-glass-thick) !important;
+  backdrop-filter: blur(28px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--apple-shadow-lg) !important;
+}
+
+/* 4. Cinema Watch Player Cockpit (Liquid Glass Sidebars & Floating Player Controls) */
+.watch-servers-column,
+.watch-episodes-column,
+.no-servers-card {
+  background: var(--apple-glass-regular) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 0.5px solid var(--apple-glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--apple-shadow-glass) !important;
+}
+
+.server-pill-btn {
+  border-radius: 13px !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  transition: transform 0.22s var(--apple-ease), background 0.22s var(--apple-ease), border-color 0.22s var(--apple-ease);
+}
+
+.server-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  transform: translateY(-1px);
+}
+
+.server-pill-btn.active {
+  background: linear-gradient(135deg, rgba(248, 158, 0, 0.22), rgba(229, 9, 20, 0.22)) !important;
+  border-color: rgba(248, 158, 0, 0.65) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px rgba(248, 158, 0, 0.16) !important;
+}
+
+.player-floating-actions .floating-action-btn,
+.player-adshield-pill,
+.watch-mobile-tabs .watch-mobile-tab {
+  background: var(--apple-glass-clear) !important;
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 0.5px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.22s var(--apple-ease), background 0.22s var(--apple-ease);
+}
+
+/* 5. Mobile & Tablet Responsive Refinement + Floating Glass Capsule Tab Bar */
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+    height: 58px !important;
+    border-radius: 26px !important;
+    background: rgba(14, 18, 30, 0.78) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+    padding: 0 6px !important;
+  }
+
+  .mobile-nav-item {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 20px !important;
+  }
+
+  .mobile-nav-item.active {
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .home-category-bar {
+    background: linear-gradient(180deg, rgba(9, 14, 28, 0.96) 0%, rgba(7, 11, 22, 0.94) 100%) !important;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .navbar {
+    background: rgba(8, 12, 24, 0.95) !important;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  .cat-pill,
+  .ep-btn,
+  .dropdown-item,
+  .btn,
+  .watch-close-btn {
+    min-height: 40px;
+  }
+}
+
+/* 6. Apple Accessibility Guards: Reduced Transparency, Reduced Motion & High Contrast */
+@media (prefers-reduced-transparency: reduce) {
+  .navbar,
+  .home-category-bar,
+  .dropdown-menu,
+  .nav-search-results,
+  .search-suggestions,
+  .modal-card,
+  .vip-modal-card,
+  .account-modal-card,
+  .mobile-sheet-content,
+  .mobile-bottom-nav,
+  .watch-servers-column,
+  .watch-episodes-column,
+  .no-servers-card,
+  .toast {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #141a29 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text-secondary: #dbe4f5;
+    --text-muted: #b4c2d8;
+    --apple-glass-border: rgba(255, 255, 255, 0.42);
+  }
+}

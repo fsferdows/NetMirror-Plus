@@ -6167,7 +6167,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
 
     // Check memory or session cache first for fast 0ms restores
-    const cacheKey = `tmdb_v62_cache_${cat.key}`;
+    const cacheKey = `tmdb_v63_cache_${cat.key}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -7991,7 +7991,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       const providerParam = media.id && media.id.provider ? `&provider=${media.id.provider}` : '';
       const typeParam = isSeries ? '&type=tv' : '';
       const freshParam = forceRefresh ? '&fresh=1' : '';
-      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}&v=7${freshParam}`);
+      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}&v=8${freshParam}`);
       if (reqId !== state.playbackRequestSeq) return;
       if (!res.ok) throw new Error('Stream check failed');
       const data = await res.json();
@@ -8521,6 +8521,8 @@ const DEFAULT_SHOWCASE_CATALOG = {
     };
   }
 
+  const STRICT_EMBED_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock';
+
   function clearEmbedIframe() {
     state.embedLoadSeq += 1;
     if (!el.embedPlayerIframe) return;
@@ -8528,6 +8530,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     const blank = document.createElement('iframe');
     blank.id = 'embedPlayerIframe';
     blank.className = 'embed-player-iframe hidden';
+    blank.setAttribute('sandbox', STRICT_EMBED_SANDBOX);
     blank.setAttribute('allowfullscreen', '');
     blank.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
     blank.setAttribute('referrerpolicy', 'origin');
@@ -8535,7 +8538,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       parent.replaceChild(blank, el.embedPlayerIframe);
       el.embedPlayerIframe = blank;
     } else {
-      el.embedPlayerIframe.removeAttribute('sandbox');
+      el.embedPlayerIframe.setAttribute('sandbox', STRICT_EMBED_SANDBOX);
       el.embedPlayerIframe.classList.add('hidden');
       el.embedPlayerIframe.src = '';
     }
@@ -8548,6 +8551,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     const frame = document.createElement('iframe');
     frame.id = 'embedPlayerIframe';
     frame.className = 'embed-player-iframe';
+    frame.setAttribute('sandbox', STRICT_EMBED_SANDBOX);
     frame.setAttribute('allowfullscreen', 'true');
     frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
     frame.setAttribute('referrerpolicy', 'origin');
@@ -8563,7 +8567,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       parent.replaceChild(frame, el.embedPlayerIframe);
       el.embedPlayerIframe = frame;
     } else {
-      el.embedPlayerIframe.removeAttribute('sandbox');
+      el.embedPlayerIframe.setAttribute('sandbox', STRICT_EMBED_SANDBOX);
       el.embedPlayerIframe.setAttribute('referrerpolicy', 'origin');
       el.embedPlayerIframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
       el.embedPlayerIframe.setAttribute('loading', 'eager');
@@ -8675,6 +8679,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
         let displayName = `Server ${serverCounter} • ${emb.name.replace(/\(.*?\)/g, '').trim() || 'Mirror'}`;
         if (emb.name.includes('VidLink')) displayName = `Server ${serverCounter} • VidLink 4K`;
+        else if (emb.name.includes('VidNest')) displayName = `Server ${serverCounter} • VidNest 4K`;
         else if (emb.name.includes('VixSrc')) displayName = `Server ${serverCounter} • VixSrc FHD`;
         else if (emb.name.includes('AutoEmbed')) displayName = `Server ${serverCounter} • AutoEmbed HD`;
         else if (emb.name.includes('2Embed')) displayName = `Server ${serverCounter} • 2Embed`;

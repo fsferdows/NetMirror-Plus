@@ -6167,7 +6167,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
 
     // Check memory or session cache first for fast 0ms restores
-    const cacheKey = `tmdb_v66_cache_${cat.key}`;
+    const cacheKey = `tmdb_v67_cache_${cat.key}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -6274,13 +6274,98 @@ const DEFAULT_SHOWCASE_CATALOG = {
     }
   }
 
-  async function fetchTmdbCategories() {
-    // Fire all category fetches concurrently
-    const promises = TMDB_CATEGORIES.map(cat => fetchSingleTmdbCategory(cat));
-    await Promise.allSettled(promises);
+  let tmdbLazyObserver = null;
+
+  async function fetchTmdbCategories(deferAll = false) {
+    const priorityKeys = new Set(['trending', 'jiohotstar', 'bdmovies', 'bdseries', 'bdnatok']);
+    const priorityCats = [];
+    const deferredCats = [];
+
+    for (const cat of TMDB_CATEGORIES) {
+      if (!deferAll && priorityKeys.has(cat.key)) {
+        priorityCats.push(cat);
+      } else {
+        deferredCats.push(cat);
+      }
+    }
+
+    if (priorityCats.length > 0) {
+      await Promise.allSettled(priorityCats.map((cat) => fetchSingleTmdbCategory(cat)));
+    }
+
+    if (deferredCats.length === 0) return;
+
+    const pendingMap = new Map();
+    for (const cat of deferredCats) {
+      const targetEl = cat.sectionEl ? cat.sectionEl() : (cat.carouselEl ? cat.carouselEl() : null);
+      if (!targetEl) {
+        fetchSingleTmdbCategory(cat);
+        continue;
+      }
+      pendingMap.set(targetEl, cat);
+    }
+
+    const loadCat = (cat, targetEl) => {
+      if (!cat || cat._tmdbFetched) return;
+      cat._tmdbFetched = true;
+      if (targetEl && tmdbLazyObserver) {
+        try { tmdbLazyObserver.unobserve(targetEl); } catch (_) {}
+      }
+      fetchSingleTmdbCategory(cat);
+    };
+
+    if ('IntersectionObserver' in window) {
+      if (tmdbLazyObserver) {
+        try { tmdbLazyObserver.disconnect(); } catch (_) {}
+      }
+      tmdbLazyObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const cat = pendingMap.get(entry.target);
+            if (cat) loadCat(cat, entry.target);
+          }
+        },
+        { rootMargin: '550px 0px' }
+      );
+      for (const [targetEl] of pendingMap.entries()) {
+        tmdbLazyObserver.observe(targetEl);
+      }
+    }
+
+    // Quiet background warm-up for remaining rows after first viewport settles (skipped on Save-Data)
+    const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+    if (!saveData) {
+      const warmDelay = deferAll ? 2500 : 3200;
+      setTimeout(() => {
+        const remaining = deferredCats.filter((c) => !c._tmdbFetched);
+        if (remaining.length === 0) return;
+        let idx = 0;
+        const pumpNext = () => {
+          if (idx >= remaining.length) return;
+          const batch = remaining.slice(idx, idx + 3);
+          idx += 3;
+          Promise.allSettled(
+            batch.map((c) => {
+              c._tmdbFetched = true;
+              return fetchSingleTmdbCategory(c);
+            })
+          ).finally(() => {
+            if (idx < remaining.length) setTimeout(pumpNext, 250);
+          });
+        };
+        pumpNext();
+      }, warmDelay);
+    }
   }
 
+  let defaultShowcaseRendered = false;
+
   function applyDefaultShowcase() {
+    if (defaultShowcaseRendered && state.heroSlides && state.heroSlides.length > 0) {
+      return;
+    }
+    defaultShowcaseRendered = true;
     // 1. Multi-slide Hero setup with verified high-definition sliding movies
     state.heroSlides = HERO_MOVIE_SLIDES || [];
     state.heroCurrentIndex = 0;
@@ -6327,20 +6412,25 @@ const DEFAULT_SHOWCASE_CATALOG = {
     try { initMonetization(); } catch (e) { console.warn('initMonetization warning:', e); }
     try { renderContinueWatching(); } catch (e) { console.warn('renderContinueWatching warning:', e); }
 
+    const urlParamsInit = new URLSearchParams(window.location.search);
+    const isWatchDeepLink = Boolean(urlParamsInit.get('watch') || window.location.pathname.startsWith('/watch'));
+
     try { handleDeepLinkOnLoad(); } catch (e) { console.warn('handleDeepLinkOnLoad warning:', e); }
 
-    // 2. Connect all homepage rows to TMDB API v3 & populate real posters, ratings, and titles
-    fetchTmdbCategories();
+    // 2. Connect homepage rows to TMDB API v3 (prioritize above-the-fold, or defer on ?watch= deep-link)
+    fetchTmdbCategories(isWatchDeepLink);
 
-    // Defer sports schedule fetching until main thread is idle to conserve mobile bandwidth
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(() => {
-        fetchSportsData().catch(() => {});
-      }, { timeout: 2500 });
-    } else {
-      setTimeout(() => {
-        fetchSportsData().catch(() => {});
-      }, 1500);
+    // Defer sports schedule fetching until main thread is idle (skip during immediate ?watch= deep-link startup)
+    if (!isWatchDeepLink) {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(() => {
+          fetchSportsData().catch(() => {});
+        }, { timeout: 3000 });
+      } else {
+        setTimeout(() => {
+          fetchSportsData().catch(() => {});
+        }, 1800);
+      }
     }
   }
 
@@ -6348,7 +6438,8 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!item) return;
     state.heroItem = item;
     const title = cleanDisplayTitle(item.title || item.name || 'Featured Title');
-    const backdrop = item.backdrop_url || (item.backdrop_path ? `https://image.tmdb.org/t/p/original${item.backdrop_path}` : (item.poster_url || fallbackPoster(title)));
+    const heroImgWidth = window.innerWidth <= 768 ? 'w780' : (window.innerWidth <= 1280 ? 'w1280' : 'original');
+    const backdrop = item.backdrop_url || (item.backdrop_path ? `https://image.tmdb.org/t/p/${heroImgWidth}${item.backdrop_path}` : (item.poster_url || fallbackPoster(title)));
     
     // Smooth sliding backdrop transition
     if (el.heroBackdrop) {
@@ -9322,6 +9413,12 @@ const DEFAULT_SHOWCASE_CATALOG = {
       el.gridView.classList.add('hidden');
       if (el.platformView) el.platformView.classList.add('hidden');
       if (el.sportsView) el.sportsView.classList.remove('hidden');
+      if (state.sportsMatches && state.sportsMatches.length > 0) {
+        renderSportsMatches();
+        renderSportsChannels();
+      } else {
+        fetchSportsData(true);
+      }
     } else {
       el.railsView.classList.add('hidden');
       el.heroSection.classList.add('hidden');
@@ -9588,8 +9685,10 @@ const DEFAULT_SHOWCASE_CATALOG = {
       }
 
       renderSportsSpotlight();
-      renderSportsMatches();
-      renderSportsChannels();
+      if (el.sportsView && !el.sportsView.classList.contains('hidden')) {
+        renderSportsMatches();
+        renderSportsChannels();
+      }
     } catch (err) {
       console.error('Sports data fetch error:', err);
       if (el.sportsMatchesGrid && (!state.sportsMatches || state.sportsMatches.length === 0)) {
@@ -9677,12 +9776,12 @@ const DEFAULT_SHOWCASE_CATALOG = {
             ? `
           <div class="spotlight-teams-row">
             <div class="spotlight-team">
-              <img src="${homeLogo}" alt="" onerror="this.src='https://cdnlivetv.tv/api/v1/team/logo.png'"/>
+              <img src="${homeLogo}" loading="lazy" decoding="async" alt="" onerror="this.src='https://cdnlivetv.tv/api/v1/team/logo.png'"/>
               <span>${match.home_team}</span>
             </div>
             <span class="spotlight-vs">VS</span>
             <div class="spotlight-team">
-              <img src="${awayLogo}" alt="" onerror="this.src='https://cdnlivetv.tv/api/v1/team/logo.png'"/>
+              <img src="${awayLogo}" loading="lazy" decoding="async" alt="" onerror="this.src='https://cdnlivetv.tv/api/v1/team/logo.png'"/>
               <span>${match.away_team}</span>
             </div>
           </div>
@@ -9888,7 +9987,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
               ? `
             <div class="match-teams-layout">
               <div class="match-team match-home-team">
-                <img src="${m.home_logo || 'https://cdnlivetv.tv/api/v1/team/logo.png'}" class="match-team-logo" alt="${m.home_team}" onerror="this.src='https://cdnlivetv.tv/api/v1/team/logo.png'"/>
+                <img src="${m.home_logo || 'https://cdnlivetv.tv/api/v1/team/logo.png'}" class="match-team-logo" loading="lazy" decoding="async" alt="${m.home_team}" onerror="this.src='https://cdnlivetv.tv/api/v1/team/logo.png'"/>
                 <span class="match-team-name">${m.home_team}</span>
               </div>
               <div class="match-vs-divider">
@@ -9896,7 +9995,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
                 <span class="match-time-text">${m.time || ''}</span>
               </div>
               <div class="match-team match-away-team">
-                <img src="${m.away_logo || 'https://cdnlivetv.tv/api/v1/team/logo.png'}" class="match-team-logo" alt="${m.away_team}" onerror="this.src='https://cdnlivetv.tv/api/v1/team/logo.png'"/>
+                <img src="${m.away_logo || 'https://cdnlivetv.tv/api/v1/team/logo.png'}" class="match-team-logo" loading="lazy" decoding="async" alt="${m.away_team}" onerror="this.src='https://cdnlivetv.tv/api/v1/team/logo.png'"/>
                 <span class="match-team-name">${m.away_team}</span>
               </div>
             </div>

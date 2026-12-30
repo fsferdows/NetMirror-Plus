@@ -920,14 +920,17 @@ body {
 }
 
 .rail-section {
-  margin-bottom: 48px;
+  margin-bottom: 34px;
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 290px;
 }
 
 .rail-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .rail-title {
@@ -4000,10 +4003,10 @@ body.player-in-fullscreen {
   pointer-events: auto !important;
 }
 
-/* Responsive adjustments for 3-Column Cinema Cockpit */
-@media (min-width: 981px) and (max-width: 1199px) {
+/* Responsive adjustments for 3-Column Cinema Cockpit (Desktop 1161-1320px vs Tablet 981-1160px) */
+@media (min-width: 1161px) and (max-width: 1320px) {
   .watch-main-layout {
-    grid-template-columns: 210px minmax(0, 1fr) 280px !important;
+    grid-template-columns: 225px minmax(0, 1fr) 290px !important;
     gap: 14px !important;
   }
   .watch-servers-column,
@@ -4021,11 +4024,40 @@ body.player-in-fullscreen {
   }
 }
 
+@media (min-width: 981px) and (max-width: 1160px) {
+  .watch-main-layout {
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-areas:
+      "video video"
+      "servers episodes" !important;
+    gap: 14px !important;
+    align-items: start !important;
+  }
+  .watch-video-column {
+    grid-area: video !important;
+    width: 100% !important;
+  }
+  .watch-servers-column {
+    grid-area: servers !important;
+    width: 100% !important;
+    max-height: 360px !important;
+  }
+  .watch-episodes-column {
+    grid-area: episodes !important;
+    width: 100% !important;
+    max-height: 360px !important;
+  }
+  .watch-episodes-grid {
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 6px !important;
+  }
+}
+
 @media (max-width: 980px) {
   .watch-main-layout {
     display: flex !important;
     flex-direction: column !important;
-    gap: 14px !important;
+    gap: 10px !important;
   }
   .watch-video-column {
     order: 1 !important;
@@ -4035,23 +4067,28 @@ body.player-in-fullscreen {
     order: 2 !important;
     width: 100% !important;
     max-height: none !important;
+    margin-top: 2px !important;
   }
   .watch-episodes-column {
     order: 3 !important;
     width: 100% !important;
     max-height: none !important;
+    margin-top: 2px !important;
   }
   .watch-mobile-tabs {
     display: flex !important;
+    margin-bottom: 6px !important;
   }
   .watch-episodes-grid {
-    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 6px !important;
   }
 
-  /* Controlled tab display on handhelds (<= 980px) */
+  /* Default "All" view keeps Video, Servers & Episodes compactly visible together;
+     tapping Servers, Episodes, or Info isolates that section quickly. */
   .watch-main-layout[data-mobile-tab="player"] .watch-servers-column,
   .watch-main-layout[data-mobile-tab="player"] .watch-episodes-column {
-    display: none !important;
+    display: flex !important;
   }
   .watch-main-layout[data-mobile-tab="player"] .watch-video-footer {
     display: block !important;
@@ -4084,29 +4121,15 @@ body.player-in-fullscreen {
 
 @media (max-width: 600px) {
   .watch-view-wrapper {
-    padding: 10px 12px 36px !important;
+    padding: 8px 10px 32px !important;
   }
   .watch-episodes-grid {
-    grid-template-columns: repeat(5, 1fr) !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     gap: 6px !important;
   }
   .watch-ep-btn {
-    height: 40px !important;
+    height: 38px !important;
     font-size: 13px !important;
-  }
-}
-
-@media (max-width: 600px) {
-  .watch-view-wrapper {
-    padding: 12px 14px 32px;
-  }
-  .watch-episodes-grid {
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-  }
-  .watch-ep-btn {
-    height: 40px;
-    font-size: 13.5px;
   }
 }
 
@@ -7584,9 +7607,9 @@ kbd {
   }
 
   .hero-section {
-    min-height: 52vh !important;
-    max-height: 540px !important;
-    padding: calc(60px + env(safe-area-inset-top, 0px)) 0 20px !important;
+    min-height: clamp(310px, 43vh, 420px) !important;
+    max-height: 440px !important;
+    padding: calc(58px + env(safe-area-inset-top, 0px)) 0 18px !important;
     display: flex !important;
     align-items: flex-end !important;
     position: relative !important;
@@ -7694,18 +7717,22 @@ kbd {
     border-radius: 14px !important;
   }
 
+  .rail-section {
+    margin-bottom: 20px !important;
+  }
+
   .platforms-rail-section,
   .language-rail-section {
-    padding: 14px 12px !important;
-    margin-top: 6px !important;
-    margin-bottom: 24px !important;
+    padding: 12px !important;
+    margin-top: 4px !important;
+    margin-bottom: 18px !important;
     border-radius: 14px !important;
     background: #0b1120 !important;
     box-shadow: none !important;
   }
 
   .rail-header {
-    margin-bottom: 10px !important;
+    margin-bottom: 8px !important;
     padding: 0 2px !important;
     display: flex !important;
     align-items: center !important;
@@ -7713,23 +7740,23 @@ kbd {
   }
 
   .rail-title {
-    font-size: 16.5px !important;
+    font-size: 15.5px !important;
     font-weight: 700 !important;
   }
 
   .rail-subtitle {
-    font-size: 11.5px !important;
-    line-height: 1.35 !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
   }
 
   .platform-count-tag {
     font-size: 10px !important;
-    padding: 2.5px 8px !important;
+    padding: 2px 7px !important;
   }
 
   .rail-view-all-btn {
-    font-size: 11.5px !important;
-    padding: 4px 8px !important;
+    font-size: 11px !important;
+    padding: 4px 9px !important;
     white-space: nowrap !important;
   }
 
@@ -7744,7 +7771,8 @@ kbd {
   .rail-carousel {
     display: flex !important;
     gap: 10px !important;
-    padding: 6px 14px 16px !important;
+    padding: 6px 14px 12px !important;
+    min-height: 0 !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch !important;
@@ -9085,22 +9113,18 @@ kbd {
 /* 5. Compact Mobile Phones (<= 480px) */
 @media (max-width: 480px) {
   .nav-container {
-    padding: 0 4px !important;
-    gap: 8px !important;
-  }
-
-  .nav-container {
+    padding: 0 2px !important;
     gap: 6px !important;
   }
 
   .logo-badge {
-    width: 26px !important;
-    height: 26px !important;
+    width: 28px !important;
+    height: 28px !important;
     font-size: 15px !important;
   }
 
   .logo-text {
-    font-size: 14px !important;
+    font-size: 15px !important;
     letter-spacing: -0.25px !important;
   }
 
@@ -9114,11 +9138,11 @@ kbd {
   .install-app-nav-btn,
   .vip-upgrade-btn,
   .account-nav-btn {
-    width: 32px !important;
-    height: 32px !important;
-    min-width: 32px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
     padding: 0 !important;
-    border-radius: 8px !important;
+    border-radius: 9px !important;
   }
 
   .hero-title {
@@ -10326,8 +10350,8 @@ kbd {
 
 @media (max-width: 768px) {
   .seo-content-hub {
-    padding: 40px 14px 32px;
-    margin-top: 32px;
+    padding: 26px 14px 20px;
+    margin-top: 20px;
   }
   .seo-faq-grid {
     grid-template-columns: 1fr;
@@ -10682,19 +10706,20 @@ h1, h2, h3, .hero-title, .rail-title {
 }
 
 /* 5. Mobile & Tablet Responsive Refinement + Floating Glass Capsule Tab Bar */
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .mobile-bottom-nav {
     left: 10px !important;
     right: 10px !important;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
-    height: 58px !important;
+    height: 56px !important;
     border-radius: 26px !important;
-    background: rgba(14, 18, 30, 0.78) !important;
-    backdrop-filter: blur(24px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    background: rgba(14, 18, 30, 0.86) !important;
+    backdrop-filter: blur(22px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
     border: 0.5px solid rgba(255, 255, 255, 0.18) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 32px rgba(0, 0, 0, 0.65) !important;
     padding: 0 6px !important;
+    border-top: 0.5px solid rgba(255, 255, 255, 0.18) !important;
   }
 
   .mobile-nav-item {
@@ -10704,7 +10729,7 @@ h1, h2, h3, .hero-title, .rail-title {
   }
 
   .mobile-nav-item.active {
-    background: rgba(255, 255, 255, 0.1) !important;
+    background: rgba(255, 255, 255, 0.11) !important;
   }
 
   .home-category-bar {

@@ -613,7 +613,34 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 3. VidLink Cloud (4K Ultra HD) - Verified sandbox-safe zero-popup playback
+  // 3. VidSrc Me (Mirror) - Verified via data.vidsrc.sh with TMDB + IMDb fallback
+  if (tmdbId || imdbId) {
+    const meParam = tmdbId ? `tmdb=${tmdbId}` : `imdb=${imdbId}`;
+    embedUrls.push({
+      key: "vidsrc_me",
+      name: "VidSrc Me (Mirror)",
+      priority: 4,
+      quality: "1080p",
+      url: isSeries
+        ? `https://vidsrc.me/embed/tv?${meParam}&season=${s}&episode=${ep}`
+        : `https://vidsrc.me/embed/movie?${meParam}`,
+    });
+  }
+
+  // 4. VidRock (4K Stream) - Verified per-title via vidrock.net/api
+  if (tmdbId) {
+    embedUrls.push({
+      key: "vidrock",
+      name: "VidRock (4K Stream)",
+      priority: 4,
+      quality: "4K",
+      url: isSeries
+        ? `https://vidrock.net/tv/${tmdbId}/${s}/${ep}`
+        : `https://vidrock.net/movie/${tmdbId}`,
+    });
+  }
+
+  // 5. VidLink Cloud (4K Ultra HD) - Verified zero-sandbox playback
   if (vidTargetId) {
     embedUrls.push({
       key: "vidlink",
@@ -626,7 +653,7 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 4. VidNest Cloud (4K Multi-Server) - Sandbox-compatible multi-region & Indian/Bangla mirror
+  // 6. VidNest Cloud (4K Multi-Server) - Multi-region & Indian/Bangla mirror
   if (tmdbId) {
     embedUrls.push({
       key: "vidnest",
@@ -776,6 +803,119 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
         verifiedExact: true,
         badge: langs.length > 1 ? `Verified (${langs.slice(0, 2).join("/")})` : `Verified (${langs[0]})`,
         ping_ms: Math.max(15, Date.now() - started),
+      };
+    }
+
+    if (server.key === "vidsrc_me") {
+      if (!tmdbId && !imdbId) return null;
+      const tryVidSrcApi = async (paramStr) => {
+        try {
+          const apiUrl = isSeries
+            ? `https://data.vidsrc.sh/api.php?type=tv&${paramStr}&season=${s}&episode=${ep}`
+            : `https://data.vidsrc.sh/api.php?type=movie&${paramStr}`;
+          const r = await fetch(apiUrl, {
+            headers: { "User-Agent": PROBE_UA, Referer: "https://vidsrc.sh/" },
+            signal: AbortSignal.timeout(2400),
+          });
+          if (!r.ok) return "blocked";
+          const j = await r.json().catch(() => null);
+          if (!j) return "blocked";
+          const code = String(j.status_code || "");
+          if (code === "200" && Boolean(j.data)) return "found";
+          if (code === "404") return "missing";
+          return "blocked";
+        } catch {
+          return "blocked";
+        }
+      };
+
+      let matchedUrl = null;
+      let hadBlocked = false;
+      if (tmdbId) {
+        const st = await tryVidSrcApi(`tmdb=${tmdbId}`);
+        if (st === "found") {
+          matchedUrl = isSeries
+            ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+            : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`;
+        } else if (st === "blocked") {
+          hadBlocked = true;
+        }
+      }
+      if (!matchedUrl && imdbId) {
+        const st = await tryVidSrcApi(`imdb=${imdbId}`);
+        if (st === "found") {
+          matchedUrl = isSeries
+            ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
+            : `https://vidsrc.me/embed/movie?imdb=${imdbId}`;
+        } else if (st === "blocked") {
+          hadBlocked = true;
+        }
+      }
+      if (!matchedUrl) {
+        if (!hadBlocked || isUnreleased) return null;
+        const tmdbApiUrl = tmdbId
+          ? (isSeries
+              ? `https://data.vidsrc.sh/api.php?type=tv&tmdb=${tmdbId}&season=${s}&episode=${ep}`
+              : `https://data.vidsrc.sh/api.php?type=movie&tmdb=${tmdbId}`)
+          : null;
+        const imdbApiUrl = imdbId
+          ? (isSeries
+              ? `https://data.vidsrc.sh/api.php?type=tv&imdb=${imdbId}&season=${s}&episode=${ep}`
+              : `https://data.vidsrc.sh/api.php?type=movie&imdb=${imdbId}`)
+          : null;
+        const fallbackUrl = tmdbId
+          ? (isSeries
+              ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+              : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`)
+          : (isSeries
+              ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`
+              : `https://vidsrc.me/embed/movie?imdb=${imdbId}`);
+        return {
+          key: "vidsrc_me",
+          name: server.name,
+          url: fallbackUrl,
+          tmdbApiUrl,
+          imdbApiUrl,
+          isSeries,
+          tmdbId,
+          imdbId,
+          season: s,
+          episode: ep,
+          clientVerify: true,
+          quality: "1080p",
+          priority: 4,
+          verifiedExact: false,
+          badge: "Verify",
+          ping_ms: Math.max(18, Date.now() - started),
+        };
+      }
+      return {
+        name: server.name,
+        url: matchedUrl,
+        quality: "1080p",
+        priority: 4,
+        verifiedExact: true,
+        badge: "Verified",
+        ping_ms: Math.max(18, Date.now() - started),
+      };
+    }
+
+    if (server.key === "vidrock") {
+      if (!tmdbId || isUnreleased) return null;
+      const apiUrl = isSeries
+        ? `https://vidrock.net/api/tv/${tmdbId}/${s}/${ep}`
+        : `https://vidrock.net/api/movie/${tmdbId}`;
+      return {
+        key: "vidrock",
+        name: server.name,
+        url: server.url,
+        apiUrl,
+        clientVerify: true,
+        quality: "4K",
+        priority: 4,
+        verifiedExact: false,
+        badge: "Verify",
+        ping_ms: 45,
       };
     }
 
@@ -3692,7 +3832,7 @@ async function handleStreams(id, params) {
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
   const forceRefresh = params.refresh === "1" || params.fresh === "1";
-  const cacheKey = `streams:v8:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cacheKey = `streams:v9:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {

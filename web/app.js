@@ -6167,7 +6167,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
 
     // Check memory or session cache first for fast 0ms restores
-    const cacheKey = `tmdb_v63_cache_${cat.key}`;
+    const cacheKey = `tmdb_v64_cache_${cat.key}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -7991,7 +7991,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       const providerParam = media.id && media.id.provider ? `&provider=${media.id.provider}` : '';
       const typeParam = isSeries ? '&type=tv' : '';
       const freshParam = forceRefresh ? '&fresh=1' : '';
-      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}&v=8${freshParam}`);
+      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}&v=9${freshParam}`);
       if (reqId !== state.playbackRequestSeq) return;
       if (!res.ok) throw new Error('Stream check failed');
       const data = await res.json();
@@ -8007,27 +8007,41 @@ const DEFAULT_SHOWCASE_CATALOG = {
         if (str.includes('auto')) return 500;
         return 100;
       };
+      const sortEmbeds = (list) => {
+        list.sort((a, b) => {
+          if (Boolean(a.verifiedExact) !== Boolean(b.verifiedExact)) {
+            return a.verifiedExact ? -1 : 1;
+          }
+          if ((a.priority || 9) !== (b.priority || 9)) {
+            return (a.priority || 9) - (b.priority || 9);
+          }
+          if ((a.quality === 'CAM') !== (b.quality === 'CAM')) {
+            return a.quality === 'CAM' ? 1 : -1;
+          }
+          return (a.ping_ms || 999) - (b.ping_ms || 999);
+        });
+        return list.slice(0, 8);
+      };
+
       state.currentStreams = (data.streams || []).sort((a, b) => qualityScore(b.quality) - qualityScore(a.quality));
-      const clientVerified = Array.isArray(data.client_check_servers) && data.client_check_servers.length > 0
-        ? await verifyClientCheckServers(data.client_check_servers)
-        : [];
-      if (reqId !== state.playbackRequestSeq) return;
-      const mergedEmbeds = [...(Array.isArray(data.embed_urls) ? data.embed_urls : []), ...clientVerified];
-      mergedEmbeds.sort((a, b) => {
-        if (Boolean(a.verifiedExact) !== Boolean(b.verifiedExact)) {
-          return a.verifiedExact ? -1 : 1;
-        }
-        if ((a.priority || 9) !== (b.priority || 9)) {
-          return (a.priority || 9) - (b.priority || 9);
-        }
-        if ((a.quality === 'CAM') !== (b.quality === 'CAM')) {
-          return a.quality === 'CAM' ? 1 : -1;
-        }
-        return (a.ping_ms || 999) - (b.ping_ms || 999);
-      });
-      state.embedUrls = mergedEmbeds.slice(0, 8);
-      state.serversLoading = false;
-      state.serversChecked = true;
+      const initialEmbeds = Array.isArray(data.embed_urls) ? [...data.embed_urls] : [];
+      const hasImmediatePlayback = state.currentStreams.length > 0 || initialEmbeds.length > 0;
+      const clientCheckList = Array.isArray(data.client_check_servers) ? data.client_check_servers : [];
+
+      if (hasImmediatePlayback) {
+        state.embedUrls = sortEmbeds(initialEmbeds);
+        state.serversLoading = clientCheckList.length > 0;
+        state.serversChecked = true;
+      } else {
+        const clientVerified = clientCheckList.length > 0
+          ? await verifyClientCheckServers(clientCheckList)
+          : [];
+        if (reqId !== state.playbackRequestSeq) return;
+        state.embedUrls = sortEmbeds([...initialEmbeds, ...clientVerified]);
+        state.serversLoading = false;
+        state.serversChecked = true;
+      }
+
       state.streamAvailabilityMeta = {
         unreleased: Boolean(data.unreleased),
         release_date: data.release_date || null,
@@ -8041,7 +8055,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       );
       const resumeTime = historyItem ? historyItem.currentTime : 0;
 
-      // Populate ONLY verified working servers in Server Menu & Sidebar
+      // Populate verified working servers in Server Menu & Sidebar immediately
       populateServerMenu(state.currentStreams, state.embedUrls);
 
       // Toggle floating dubs button on player if audio tracks / dubs are available
@@ -8059,6 +8073,8 @@ const DEFAULT_SHOWCASE_CATALOG = {
         const matchingEmbed = state.embedUrls.find(e => e.name === state.currentEmbedServerName) || state.embedUrls[state.currentEmbedIndex] || state.embedUrls[0];
         if (!el.embedPlayerIframe || el.embedPlayerIframe.src !== matchingEmbed.url) {
           playEmbedUrl(matchingEmbed.url, matchingEmbed.name);
+        } else {
+          hidePlayerSpinner();
         }
       } else if (state.currentStreams.length > 0) {
         // Prioritize Ad-Free Direct HTML5 Video Streams whenever available (zero third-party ads or popups)
@@ -8090,14 +8106,37 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
         playStreamUrl(defaultStream.proxy_url, resumeTime);
       } else if (state.embedUrls.length > 0) {
-        // Play top verified available cloud server
+        // Play top verified available cloud server immediately
         const targetEmbed = state.embedUrls[0];
         if (!state.isEmbedMode || !el.embedPlayerIframe || el.embedPlayerIframe.src !== targetEmbed.url) {
           playEmbedUrl(targetEmbed.url, targetEmbed.name);
+        } else {
+          hidePlayerSpinner();
         }
       } else {
         // Zero working servers available for this title -> Show honest notice instead of broken players!
         showNoServersNotice(state.streamAvailabilityMeta || {});
+      }
+
+      // If immediate playback already started, verify additional browser-only mirrors asynchronously without delaying or showing spinner
+      if (hasImmediatePlayback && clientCheckList.length > 0) {
+        verifyClientCheckServers(clientCheckList)
+          .then((extraVerified) => {
+            if (reqId !== state.playbackRequestSeq) return;
+            state.serversLoading = false;
+            if (Array.isArray(extraVerified) && extraVerified.length > 0) {
+              const seenUrls = new Set((state.embedUrls || []).map((x) => x.url));
+              const merged = [...(state.embedUrls || []), ...extraVerified.filter((x) => x && !seenUrls.has(x.url))];
+              state.embedUrls = sortEmbeds(merged);
+            }
+            populateServerMenu(state.currentStreams, state.embedUrls);
+          })
+          .catch(() => {
+            if (reqId === state.playbackRequestSeq) {
+              state.serversLoading = false;
+              populateServerMenu(state.currentStreams, state.embedUrls);
+            }
+          });
       }
 
       // Record to history
@@ -8160,7 +8199,10 @@ const DEFAULT_SHOWCASE_CATALOG = {
             const targetEp = activeEpisode > 0 ? activeEpisode : 1;
             if (el.watchEpisodesColumn) el.watchEpisodesColumn.classList.remove('hidden');
             renderWatchEpisodes(details, targetS, targetEp);
-            startPlayback(details, targetS, targetEp);
+            const alreadyPlayingTarget = state.isEmbedMode || (state.currentStreams && state.currentStreams.length > 0);
+            if (!alreadyPlayingTarget) {
+              startPlayback(details, targetS, targetEp);
+            }
             return;
           }
         }
@@ -8455,23 +8497,49 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
   let activeStreamFallbackTimer = null;
 
+  function showPlayerSpinner(text) {
+    if (el.spinnerText && text) el.spinnerText.textContent = text;
+    if (el.playerSpinner) el.playerSpinner.classList.remove('hidden');
+  }
+
+  function hidePlayerSpinner() {
+    if (activeStreamFallbackTimer) {
+      clearTimeout(activeStreamFallbackTimer);
+      activeStreamFallbackTimer = null;
+    }
+    if (el.playerSpinner) el.playerSpinner.classList.add('hidden');
+  }
+
   function playStreamUrl(url, seekTime = 0) {
     const video = el.videoElement;
     if (activeStreamFallbackTimer) {
       clearTimeout(activeStreamFallbackTimer);
       activeStreamFallbackTimer = null;
     }
-    el.spinnerText.textContent = 'Buffering HD/4K stream...';
+    if (el.spinnerText) el.spinnerText.textContent = 'Buffering HD/4K stream...';
     const reqAtStart = state.playbackRequestSeq;
+    let settledPlayback = false;
     video.src = url;
     video.load();
 
+    const cleanupStreamListeners = () => {
+      video.removeEventListener('canplay', onReadyToPlay);
+      video.removeEventListener('loadeddata', onReadyToPlay);
+      video.removeEventListener('playing', onPlayingProgress);
+      video.removeEventListener('timeupdate', onPlayingProgress);
+    };
+
     const triggerFallback = () => {
+      cleanupStreamListeners();
       if (activeStreamFallbackTimer) {
         clearTimeout(activeStreamFallbackTimer);
         activeStreamFallbackTimer = null;
       }
       if (reqAtStart !== state.playbackRequestSeq || state.isEmbedMode) return;
+      if (video.currentTime > 0 && !video.paused) {
+        hidePlayerSpinner();
+        return;
+      }
       const nextIdx = state.currentStreamIndex + 1;
       if (nextIdx < state.currentStreams.length) {
         state.currentStreamIndex = nextIdx;
@@ -8482,63 +8550,75 @@ const DEFAULT_SHOWCASE_CATALOG = {
         showToast('Direct streams unavailable. Switching to Universal Cloud Player...');
         playEmbedUrl(state.embedUrls[0].url, state.embedUrls[0].name);
       } else {
-        el.spinnerText.textContent = 'Playback error: Stream could not be played.';
-        el.playerSpinner.classList.remove('hidden');
+        showPlayerSpinner('Playback error: Stream could not be played.');
       }
     };
 
-    const onCanPlay = () => {
-      if (activeStreamFallbackTimer) {
-        clearTimeout(activeStreamFallbackTimer);
-        activeStreamFallbackTimer = null;
+    const onPlayingProgress = () => {
+      if (reqAtStart !== state.playbackRequestSeq || state.isEmbedMode) {
+        cleanupStreamListeners();
+        return;
       }
-      el.playerSpinner.classList.add('hidden');
+      if (video.readyState >= 2 || video.currentTime > 0 || !video.paused) {
+        hidePlayerSpinner();
+      }
+    };
+
+    const onReadyToPlay = () => {
+      if (reqAtStart !== state.playbackRequestSeq || state.isEmbedMode) {
+        cleanupStreamListeners();
+        return;
+      }
+      hidePlayerSpinner();
+      if (settledPlayback) return;
+      settledPlayback = true;
       ensureAudioEngine();
-      if (seekTime > 5 && seekTime < video.duration - 10) {
+      if (seekTime > 5 && video.duration && seekTime < video.duration - 10) {
         video.currentTime = seekTime;
         showToast(`Resumed from ${formatTime(seekTime)}`);
       }
       video.play().catch(() => {
         // Autoplay policy fallback
-        el.playIcon.classList.remove('hidden');
-        el.pauseIcon.classList.add('hidden');
+        if (el.playIcon) el.playIcon.classList.remove('hidden');
+        if (el.pauseIcon) el.pauseIcon.classList.add('hidden');
       });
-      video.removeEventListener('canplay', onCanPlay);
     };
 
-    video.addEventListener('canplay', onCanPlay);
+    video.addEventListener('loadeddata', onReadyToPlay);
+    video.addEventListener('canplay', onReadyToPlay);
+    video.addEventListener('playing', onPlayingProgress);
+    video.addEventListener('timeupdate', onPlayingProgress);
 
     activeStreamFallbackTimer = setTimeout(() => {
-      if (reqAtStart === state.playbackRequestSeq && !state.isEmbedMode && video.readyState < 2) {
+      if (reqAtStart === state.playbackRequestSeq && !state.isEmbedMode && video.readyState < 2 && video.currentTime === 0 && video.paused) {
         console.warn('Direct stream buffered slowly, auto-switching to high-speed mirror');
         triggerFallback();
       }
-    }, 2500);
+    }, 5500);
 
     video.onerror = () => {
+      if (reqAtStart !== state.playbackRequestSeq || state.isEmbedMode) return;
       console.warn('Video element reported error for:', video.src);
       triggerFallback();
     };
   }
 
-  const STRICT_EMBED_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock';
-
   function clearEmbedIframe() {
     state.embedLoadSeq += 1;
+    hidePlayerSpinner();
     if (!el.embedPlayerIframe) return;
     const parent = el.embedPlayerIframe.parentNode;
     const blank = document.createElement('iframe');
     blank.id = 'embedPlayerIframe';
     blank.className = 'embed-player-iframe hidden';
-    blank.setAttribute('sandbox', STRICT_EMBED_SANDBOX);
     blank.setAttribute('allowfullscreen', '');
-    blank.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+    blank.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media; accelerometer; gyroscope; clipboard-write');
     blank.setAttribute('referrerpolicy', 'origin');
     if (parent) {
       parent.replaceChild(blank, el.embedPlayerIframe);
       el.embedPlayerIframe = blank;
     } else {
-      el.embedPlayerIframe.setAttribute('sandbox', STRICT_EMBED_SANDBOX);
+      el.embedPlayerIframe.removeAttribute('sandbox');
       el.embedPlayerIframe.classList.add('hidden');
       el.embedPlayerIframe.src = '';
     }
@@ -8546,36 +8626,37 @@ const DEFAULT_SHOWCASE_CATALOG = {
 
   function mountEmbedIframe(url) {
     state.embedLoadSeq += 1;
+    hidePlayerSpinner();
     if (!el.embedPlayerIframe) return;
     const parent = el.embedPlayerIframe.parentNode;
     const frame = document.createElement('iframe');
     frame.id = 'embedPlayerIframe';
     frame.className = 'embed-player-iframe';
-    frame.setAttribute('sandbox', STRICT_EMBED_SANDBOX);
     frame.setAttribute('allowfullscreen', 'true');
-    frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+    frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media; accelerometer; gyroscope; clipboard-write');
     frame.setAttribute('referrerpolicy', 'origin');
     frame.setAttribute('loading', 'eager');
     frame.setAttribute('fetchpriority', 'high');
     frame.src = url;
 
     frame.addEventListener('load', () => {
-      if (el.playerSpinner) el.playerSpinner.classList.add('hidden');
+      hidePlayerSpinner();
     });
 
     if (parent) {
       parent.replaceChild(frame, el.embedPlayerIframe);
       el.embedPlayerIframe = frame;
     } else {
-      el.embedPlayerIframe.setAttribute('sandbox', STRICT_EMBED_SANDBOX);
+      el.embedPlayerIframe.removeAttribute('sandbox');
       el.embedPlayerIframe.setAttribute('referrerpolicy', 'origin');
-      el.embedPlayerIframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+      el.embedPlayerIframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media; accelerometer; gyroscope; clipboard-write');
       el.embedPlayerIframe.setAttribute('loading', 'eager');
       el.embedPlayerIframe.setAttribute('fetchpriority', 'high');
       el.embedPlayerIframe.classList.remove('hidden');
       el.embedPlayerIframe.src = url;
     }
-    if (el.playerSpinner) el.playerSpinner.classList.add('hidden');
+    hidePlayerSpinner();
+    setTimeout(hidePlayerSpinner, 400);
   }
 
   function playEmbedUrl(url, serverName = 'Embed Player') {
@@ -8590,11 +8671,11 @@ const DEFAULT_SHOWCASE_CATALOG = {
       el.playerControls.classList.add('hidden');
     }
     mountEmbedIframe(url);
-    el.playerSpinner.classList.add('hidden');
+    hidePlayerSpinner();
     if (el.currentServerLabel) {
       el.currentServerLabel.textContent = serverName;
     }
-    showToast(`Streaming via ${serverName} • Switch server pill if unavailable`);
+    showToast(`Streaming via ${serverName} • Tap Switch if slow`);
     populateServerMenu(state.currentStreams, state.embedUrls);
   }
 
@@ -8731,6 +8812,14 @@ const DEFAULT_SHOWCASE_CATALOG = {
           playEmbedUrl(emb.url, emb.name);
           updateCurrentStreamIndicator(displayName);
           populateServerMenu(state.currentStreams, state.embedUrls);
+          if (window.innerWidth <= 980) {
+            const layout = document.getElementById('watchMainLayout');
+            if (layout) layout.setAttribute('data-mobile-tab', 'player');
+            if (el.watchMobileTabs) {
+              el.watchMobileTabs.querySelectorAll('.watch-mobile-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'player'));
+            }
+            if (el.playerContainer) el.playerContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
         });
         el.serverPillsList.appendChild(pill);
       });
@@ -8856,15 +8945,18 @@ const DEFAULT_SHOWCASE_CATALOG = {
     video.load();
 
     const onCanPlay = () => {
-      el.playerSpinner.classList.add('hidden');
+      hidePlayerSpinner();
       ensureAudioEngine();
       video.currentTime = currentTime;
       if (isPlaying) video.play();
       showToast(`Switched resolution to ${stream.quality}`);
       video.removeEventListener('canplay', onCanPlay);
+      video.removeEventListener('playing', onQualityPlaying);
     };
+    const onQualityPlaying = () => hidePlayerSpinner();
 
     video.addEventListener('canplay', onCanPlay);
+    video.addEventListener('playing', onQualityPlaying);
     el.qualityMenu.classList.add('hidden');
   }
 
@@ -10972,8 +11064,17 @@ const DEFAULT_SHOWCASE_CATALOG = {
       showCenterSplash('pause');
     });
 
+    // Ensure loading spinner never remains visible once native video is playing or progressing
+    video.addEventListener('playing', () => hidePlayerSpinner());
+    video.addEventListener('loadeddata', () => {
+      if (video.readyState >= 2) hidePlayerSpinner();
+    });
+
     // Time Update & Scrubber
     video.addEventListener('timeupdate', () => {
+      if (video.currentTime > 0 && el.playerSpinner && !el.playerSpinner.classList.contains('hidden')) {
+        hidePlayerSpinner();
+      }
       if (video.duration) {
         const percent = (video.currentTime / video.duration) * 100;
         el.progressPlayed.style.width = `${percent}%`;

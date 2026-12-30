@@ -6167,7 +6167,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
 
     // Check memory or session cache first for fast 0ms restores
-    const cacheKey = `tmdb_v64_cache_${cat.key}`;
+    const cacheKey = `tmdb_v65_cache_${cat.key}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -7991,7 +7991,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       const providerParam = media.id && media.id.provider ? `&provider=${media.id.provider}` : '';
       const typeParam = isSeries ? '&type=tv' : '';
       const freshParam = forceRefresh ? '&fresh=1' : '';
-      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}&v=9${freshParam}`);
+      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}&v=10${freshParam}`);
       if (reqId !== state.playbackRequestSeq) return;
       if (!res.ok) throw new Error('Stream check failed');
       const data = await res.json();
@@ -8218,10 +8218,32 @@ const DEFAULT_SHOWCASE_CATALOG = {
     }
   }
 
+  function isClientEpisodeReleased(ep) {
+    if (!ep) return false;
+    const epTitle = String(ep.title || ep.name || '').trim();
+    if (/^(?:tbd|tba|to be (?:announced|determined))$/i.test(epTitle)) return false;
+    const rawDate = String(ep.air_date || ep.airdate || ep.released || '').trim();
+    if (!rawDate) return true;
+    const ymd = rawDate.slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+      return ymd <= new Date().toISOString().slice(0, 10);
+    }
+    return true;
+  }
+
   function renderWatchEpisodes(details, curSeason, curEpisode) {
     if (!el.watchEpisodesColumn || !el.watchEpisodesGrid || !el.watchSeasonsRow) return;
 
     let seasons = (details && details.seasons && details.seasons.length > 0) ? details.seasons : null;
+    if (seasons) {
+      seasons = seasons
+        .map((sObj) => {
+          const eps = Array.isArray(sObj?.episodes) ? sObj.episodes.filter(isClientEpisodeReleased) : [];
+          return { ...sObj, episodes: eps };
+        })
+        .filter((sObj) => sObj.episodes.length > 0);
+      if (seasons.length === 0) seasons = null;
+    }
     if (!seasons) {
       seasons = [{
         number: 1,

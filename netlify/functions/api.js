@@ -335,6 +335,25 @@ function formatAccurateDuration(rawDuration, isSeries = false, fallbackMins = nu
   return isSeries ? "45 min/ep" : "2h 05m (125 min)";
 }
 
+function isEpisodeReleased(airDateOrStamp, titleStr) {
+  const cleanTitle = String(titleStr || "").trim();
+  if (/^(?:tbd|tba|to be (?:announced|determined))$/i.test(cleanTitle)) {
+    return false;
+  }
+  const raw = String(airDateOrStamp || "").trim();
+  if (!raw) return false;
+  if (/T\d{2}:\d{2}/.test(raw)) {
+    const ms = Date.parse(raw);
+    if (Number.isFinite(ms)) return ms <= Date.now();
+  }
+  const ymd = raw.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+    const today = new Date().toISOString().slice(0, 10);
+    return ymd <= today;
+  }
+  return false;
+}
+
 async function fetchTvMazeSeasons(imdbId) {
   if (!imdbId || !imdbId.startsWith("tt")) return null;
   try {
@@ -357,6 +376,7 @@ async function fetchTvMazeSeasons(imdbId) {
     const bySeason = new Map();
     for (const ep of rawEps) {
       if (!ep || typeof ep.season !== "number" || ep.season <= 0) continue;
+      if (!isEpisodeReleased(ep.airstamp || ep.airdate, ep.name)) continue;
       const sNum = ep.season;
       const epNum = (typeof ep.number === "number" && ep.number > 0) ? ep.number : ((bySeason.get(sNum)?.length || 0) + 1);
       if (!bySeason.has(sNum)) bySeason.set(sNum, []);
@@ -365,6 +385,7 @@ async function fetchTvMazeSeasons(imdbId) {
         number: epNum,
         episode_number: epNum,
         title: ep.name || `Episode ${epNum}`,
+        air_date: ep.airdate ? String(ep.airdate).slice(0, 10) : null,
         overview: ep.summary ? ep.summary.replace(/<[^>]+>/g, "").trim() : null,
         duration: ep.runtime ? `${ep.runtime} min` : "45 min",
         poster_url: ep.image?.medium || ep.image?.original || null,
@@ -379,8 +400,7 @@ async function fetchTvMazeSeasons(imdbId) {
         episodes,
       }));
 
-    if (seasons.length === 0) return null;
-    return { seasons, show };
+    return { seasons, show, totalRawCount: rawEps.length };
   } catch {
     return null;
   }
@@ -528,12 +548,14 @@ function buildSeasonsFromVideos(videos) {
     const sNum = parseInt(v?.season || 0, 10);
     const eNum = parseInt(v?.episode || v?.number || 0, 10);
     if (sNum <= 0 || eNum <= 0) continue;
+    const epTitle = v.title || v.name || `Episode ${eNum}`;
+    if (!isEpisodeReleased(v.released, epTitle)) continue;
     if (!bySeason.has(sNum)) bySeason.set(sNum, []);
     bySeason.get(sNum).push({
       id: `${sNum}-${eNum}`,
       number: eNum,
       episode_number: eNum,
-      title: v.title || v.name || `Episode ${eNum}`,
+      title: epTitle,
       air_date: v.released ? String(v.released).slice(0, 10) : null,
       duration: v.runtime ? `${v.runtime} min` : "45-55 min",
     });
@@ -613,7 +635,25 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 3. VidSrc Me (Mirror) - Verified via data.vidsrc.sh with TMDB + IMDb fallback
+  // 3. PrimeSrc (Multi-HD) - Verified per-title via primesrc.me/api/v1/s (Strong Bollywood/Hindi/WebSeries)
+  if (tmdbId || imdbId) {
+    const psUrl = isSeries
+      ? (tmdbId
+          ? `https://primesrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+          : `https://primesrc.me/embed/tv?imdb=${imdbId}&season=${s}&episode=${ep}`)
+      : (tmdbId
+          ? `https://primesrc.me/embed/movie?tmdb=${tmdbId}`
+          : `https://primesrc.me/embed/movie?imdb=${imdbId}`);
+    embedUrls.push({
+      key: "primesrc",
+      name: "PrimeSrc (Multi-HD)",
+      priority: 2,
+      quality: "1080p",
+      url: psUrl,
+    });
+  }
+
+  // 4. VidSrc Me (Mirror) - Verified via data.vidsrc.sh with TMDB + IMDb fallback
   if (tmdbId || imdbId) {
     const meParam = tmdbId ? `tmdb=${tmdbId}` : `imdb=${imdbId}`;
     embedUrls.push({
@@ -779,29 +819,71 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
     }
 
     if (server.key === "vidzee") {
-      if (!tmdbId) return null;
-      const apiPath = isSeries
+      if (!tmdbId || isUnreleased) return null;
+      const vzHeaders = {
+        "User-Agent": PROBE_UA,
+        Origin: "https://player.vidzee.wtf",
+        Referer: "https://player.vidzee.wtf/",
+      };
+      const streamPath = isSeries
+        ? `https://core.vidzee.wtf/streams/tv/${tmdbId}/${s}/${ep}?s=dcloud&e=1`
+        : `https://core.vidzee.wtf/streams/movie/${tmdbId}?s=dcloud&e=1`;
+      const langPath = isSeries
         ? `https://core.vidzee.wtf/streams/languages/tv/${tmdbId}/${s}/${ep}`
         : `https://core.vidzee.wtf/streams/languages/movie/${tmdbId}`;
-      const vzRes = await fetch(apiPath, {
-        headers: {
-          "User-Agent": PROBE_UA,
-          Origin: "https://player.vidzee.wtf",
-          Referer: "https://player.vidzee.wtf/",
-        },
-        signal: AbortSignal.timeout(2600),
-      });
-      if (!vzRes.ok) return null;
-      const vzData = await vzRes.json().catch(() => null);
-      const langs = Array.isArray(vzData?.languages) ? vzData.languages.filter(Boolean) : [];
-      if (langs.length === 0) return null;
+      const [streamRes, langRes] = await Promise.all([
+        fetch(streamPath, { headers: vzHeaders, signal: AbortSignal.timeout(3000) }).catch(() => null),
+        fetch(langPath, { headers: vzHeaders, signal: AbortSignal.timeout(2200) }).catch(() => null),
+      ]);
+      const streamData = streamRes && streamRes.ok ? await streamRes.json().catch(() => null) : null;
+      const hasPlayableStream = Boolean(
+        streamData && (
+          (typeof streamData.c === "string" && streamData.c.length > 10)
+          || (Array.isArray(streamData.url) && streamData.url.length > 0)
+          || (typeof streamData.url === "string" && streamData.url.length > 10)
+        )
+      );
+      if (!hasPlayableStream) return null;
+      const langData = langRes && langRes.ok ? await langRes.json().catch(() => null) : null;
+      const langs = Array.isArray(langData?.languages) ? langData.languages.filter(Boolean) : [];
       return {
         name: server.name,
         url: server.url,
         quality: "1080p",
         priority: 1,
         verifiedExact: true,
-        badge: langs.length > 1 ? `Verified (${langs.slice(0, 2).join("/")})` : `Verified (${langs[0]})`,
+        badge: langs.length > 1
+          ? `Verified (${langs.slice(0, 2).join("/")})`
+          : (langs.length === 1 ? `Verified (${langs[0]})` : "Verified (HD)"),
+        ping_ms: Math.max(15, Date.now() - started),
+      };
+    }
+
+    if (server.key === "primesrc") {
+      if ((!tmdbId && !imdbId) || isUnreleased) return null;
+      const idParam = tmdbId ? `tmdb=${tmdbId}` : `imdb=${imdbId}`;
+      const apiUrl = isSeries
+        ? `https://primesrc.me/api/v1/s?${idParam}&type=tv&season=${s}&episode=${ep}`
+        : `https://primesrc.me/api/v1/s?${idParam}&type=movie`;
+      const psRes = await fetch(apiUrl, {
+        headers: {
+          "User-Agent": PROBE_UA,
+          Origin: "https://primesrc.me",
+          Referer: "https://primesrc.me/",
+        },
+        signal: AbortSignal.timeout(2800),
+      });
+      if (!psRes.ok) return null;
+      const psData = await psRes.json().catch(() => null);
+      const servers = Array.isArray(psData?.servers) ? psData.servers : [];
+      if (servers.length === 0) return null;
+      return {
+        name: server.name,
+        url: server.url,
+        quality: "1080p",
+        priority: 2,
+        verifiedExact: true,
+        badge: `Verified (${servers.length} Hosts)`,
         ping_ms: Math.max(15, Date.now() - started),
       };
     }
@@ -979,9 +1061,9 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
         name: server.name,
         url: server.url,
         quality: "4K",
-        priority: 3,
-        verifiedExact: true,
-        badge: "Verified",
+        priority: 6,
+        verifiedExact: false,
+        badge: "Live",
         ping_ms: pingMs,
       };
     }
@@ -1033,13 +1115,14 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
       if (isUnreleased) return null;
       const hasTmdbArt = text.includes("image.tmdb.org") || text.includes("vidlink.pro");
       if (!hasTmdbArt || text.length < 12000) return null;
+      const hasFullMetadata = text.length > 35000;
       return {
         name: server.name,
         url: server.url,
         quality: "4K",
-        priority: 2,
-        verifiedExact: text.length > 14000,
-        badge: text.length > 14000 ? "Verified" : "Live",
+        priority: hasFullMetadata ? 2 : 5,
+        verifiedExact: hasFullMetadata,
+        badge: hasFullMetadata ? "Verified" : "Live",
         ping_ms: pingMs,
       };
     }
@@ -3242,12 +3325,37 @@ async function handleTmdbDetails(id, params = {}) {
         let tvMazeSeasons = imdbId ? await fetchTvMazeSeasons(imdbId) : null;
         if (tvMazeSeasons && tvMazeSeasons.seasons && tvMazeSeasons.seasons.length > 0) {
           seasons = tvMazeSeasons.seasons;
+        } else if (tvMazeSeasons && tvMazeSeasons.totalRawCount > 0) {
+          seasons = [];
         } else if (Array.isArray(d.seasons) && d.seasons.length > 0) {
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const lastAir = d.last_episode_to_air || null;
+          const nextAir = d.next_episode_to_air || null;
+          const nextAirReleased = Boolean(nextAir && isEpisodeReleased(nextAir.air_date, nextAir.name));
+          const maxReleasedSeason = Math.max(
+            Number(lastAir?.season_number || 0),
+            nextAirReleased ? Number(nextAir?.season_number || 0) : 0
+          );
           const numbered = d.seasons.filter(s => s && typeof s.season_number === "number" && s.season_number > 0 && (s.episode_count || 0) > 0);
-          const listToUse = numbered.length > 0 ? numbered : d.seasons.filter(s => s && (s.episode_count || 0) > 0);
+          const listToUse = (numbered.length > 0 ? numbered : d.seasons.filter(s => s && (s.episode_count || 0) > 0))
+            .filter(s => {
+              const sNum = Number(s.season_number || 0);
+              if (maxReleasedSeason > 0 && sNum > maxReleasedSeason) return false;
+              if (s.air_date && String(s.air_date).slice(0, 10) > todayStr) return false;
+              if (!lastAir && !nextAirReleased && !s.air_date) return false;
+              return true;
+            });
           seasons = listToUse.map((sObj, idx) => {
             const sNum = (typeof sObj.season_number === "number" && sObj.season_number > 0) ? sObj.season_number : (idx + 1);
-            const epCount = Math.min(200, Math.max(1, parseInt(sObj.episode_count, 10) || 8));
+            let maxEpForSeason = parseInt(sObj.episode_count, 10) || 8;
+            if (maxReleasedSeason > 0 && sNum === maxReleasedSeason) {
+              const capEp = Math.max(
+                (lastAir?.season_number === sNum ? Number(lastAir.episode_number || 0) : 0),
+                (nextAirReleased && nextAir?.season_number === sNum ? Number(nextAir.episode_number || 0) : 0)
+              );
+              if (capEp > 0) maxEpForSeason = Math.min(maxEpForSeason, capEp);
+            }
+            const epCount = Math.min(200, Math.max(0, maxEpForSeason));
             const episodes = Array.from({ length: epCount }, (_, i) => ({
               season: sNum,
               number: i + 1,
@@ -3256,7 +3364,7 @@ async function handleTmdbDetails(id, params = {}) {
               duration: rawRuntime ? `${rawRuntime} min` : "45 min",
             }));
             return { number: sNum, season_number: sNum, episodes };
-          });
+          }).filter(s => s.episodes.length > 0);
           seasons.sort((a, b) => a.number - b.number);
         } else {
           const cmMeta = imdbId ? await resolveCinemetaMeta(imdbId, true).catch(() => null) : null;
@@ -3832,7 +3940,7 @@ async function handleStreams(id, params) {
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
   const forceRefresh = params.refresh === "1" || params.fresh === "1";
-  const cacheKey = `streams:v9:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cacheKey = `streams:v10:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {
@@ -3968,10 +4076,12 @@ async function handleStreams(id, params) {
     } catch {}
   }
 
-  // Fetch Cinemeta, TMDB release status (if status/date unknown), and Moviebox Direct streams concurrently
-  const [cmMeta, tmdbReleaseMeta, directStreams] = await Promise.all([
+  // Fetch Cinemeta, TMDB release status (plus episode release status for TV), and Moviebox Direct streams concurrently
+  const needEpCheck = Boolean(tmdbId && (isSeries || reqSeason > 0 || reqEpisode > 0) && reqSeason > 0 && reqEpisode > 0);
+  const [cmMeta, tmdbReleaseMeta, tmdbEpisodeMeta, directStreams] = await Promise.all([
     (imdbId && !tmdbId) ? resolveCinemetaMeta(imdbId, isSeries).catch(() => null) : Promise.resolve(null),
     (tmdbId && (!releaseDateStr || !tmdbStatusStr)) ? fetchTmdbJson(`/${isSeries ? "tv" : "movie"}/${encodeURIComponent(tmdbId)}`, 2200).catch(() => null) : Promise.resolve(null),
+    needEpCheck ? fetchTmdbJson(`/tv/${encodeURIComponent(tmdbId)}/season/${reqSeason}/episode/${reqEpisode}`, 2000).catch(() => null) : Promise.resolve(null),
     subjectId ? fetchMovieboxDirectStreams(subjectId, reqSeason, reqEpisode).catch(() => []) : Promise.resolve([])
   ]);
 
@@ -3998,6 +4108,13 @@ async function handleStreams(id, params) {
   if ((releaseDateStr && /^\d{4}-\d{2}-\d{2}/.test(releaseDateStr) && Date.parse(releaseDateStr) > Date.now()) || nonReleasedStatus) {
     if (directStreams.length === 0) {
       isUnreleased = true;
+    }
+  }
+  if (!isUnreleased && needEpCheck && directStreams.length === 0 && tmdbEpisodeMeta?.ok && tmdbEpisodeMeta.data) {
+    const epData = tmdbEpisodeMeta.data;
+    if (!isEpisodeReleased(epData.air_date, epData.name)) {
+      isUnreleased = true;
+      if (epData.air_date) releaseDateStr = epData.air_date;
     }
   }
 

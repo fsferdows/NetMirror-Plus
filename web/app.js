@@ -6167,7 +6167,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!carousel) return;
 
     // Check memory or session cache first for fast 0ms restores
-    const cacheKey = `tmdb_v65_cache_${cat.key}`;
+    const cacheKey = `tmdb_v66_cache_${cat.key}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -6225,7 +6225,13 @@ const DEFAULT_SHOWCASE_CATALOG = {
         throw new Error(data.error);
       }
 
-      const results = (data.results || []).filter(item => Boolean(item && item.poster_path));
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const results = (data.results || []).filter(item => {
+        if (!item || !item.poster_path) return false;
+        const rel = String(item.release_date || item.first_air_date || '').slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(rel) && rel > todayStr) return false;
+        return true;
+      });
       if (!results.length) {
         throw new Error('No items with poster_path');
       }
@@ -7991,7 +7997,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
       const providerParam = media.id && media.id.provider ? `&provider=${media.id.provider}` : '';
       const typeParam = isSeries ? '&type=tv' : '';
       const freshParam = forceRefresh ? '&fresh=1' : '';
-      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}&v=10${freshParam}`);
+      const res = await fetch(`/api/streams/${mediaIdVal}?season=${s}&episode=${ep}&title=${titleParam}${providerParam}${typeParam}&v=11${freshParam}`);
       if (reqId !== state.playbackRequestSeq) return;
       if (!res.ok) throw new Error('Stream check failed');
       const data = await res.json();
@@ -8235,6 +8241,7 @@ const DEFAULT_SHOWCASE_CATALOG = {
     if (!el.watchEpisodesColumn || !el.watchEpisodesGrid || !el.watchSeasonsRow) return;
 
     let seasons = (details && details.seasons && details.seasons.length > 0) ? details.seasons : null;
+    let explicitlyEmptyAfterFilter = false;
     if (seasons) {
       seasons = seasons
         .map((sObj) => {
@@ -8242,7 +8249,19 @@ const DEFAULT_SHOWCASE_CATALOG = {
           return { ...sObj, episodes: eps };
         })
         .filter((sObj) => sObj.episodes.length > 0);
-      if (seasons.length === 0) seasons = null;
+      if (seasons.length === 0) {
+        explicitlyEmptyAfterFilter = true;
+      }
+    } else if (details && Array.isArray(details.seasons) && details.seasons.length === 0) {
+      explicitlyEmptyAfterFilter = true;
+    }
+    if (explicitlyEmptyAfterFilter) {
+      el.watchSeasonsRow.innerHTML = '';
+      el.watchEpisodesGrid.innerHTML = '<div class="server-empty-state" style="grid-column:1/-1;text-align:center;">No released episodes available yet.</div>';
+      if (el.watchSelectedEpCard) {
+        el.watchSelectedEpCard.textContent = 'Upcoming / Not Released Yet';
+      }
+      return;
     }
     if (!seasons) {
       seasons = [{

@@ -635,7 +635,20 @@ function buildEmbedUrls({ imdbId, tmdbId, title, id, isSeries, season, episode }
     });
   }
 
-  // 3. PrimeSrc (Multi-HD) - Verified per-title via primesrc.me/api/v1/s (Strong Bollywood/Hindi/WebSeries)
+  // 3. AnyEmbed (Multi-HD) - High-coverage mirror (Castle/Gojara/VidRock) for Bollywood, Indian Series & Hollywood
+  if (tmdbId) {
+    embedUrls.push({
+      key: "anyembed",
+      name: "AnyEmbed (Multi-HD)",
+      priority: 2,
+      quality: "1080p",
+      url: isSeries
+        ? `https://anyembed.xyz/embed/tmdb-tv-${tmdbId}-${s}-${ep}`
+        : `https://anyembed.xyz/embed/tmdb-movie-${tmdbId}`,
+    });
+  }
+
+  // 4. PrimeSrc (Multi-HD) - Verified per-title via primesrc.me/api/v1/s (Strong Bollywood/Hindi/WebSeries)
   if (tmdbId || imdbId) {
     const psUrl = isSeries
       ? (tmdbId
@@ -857,6 +870,55 @@ async function probeSingleEmbedServer(server, { tmdbId, imdbId, isSeries, isUnre
           : (langs.length === 1 ? `Verified (${langs[0]})` : "Verified (HD)"),
         ping_ms: Math.max(15, Date.now() - started),
       };
+    }
+
+    if (server.key === "anyembed") {
+      if (!tmdbId || isUnreleased) return null;
+      const aeHeaders = {
+        "User-Agent": PROBE_UA,
+        Origin: "https://anyembed.xyz",
+        Referer: "https://anyembed.xyz/",
+      };
+      const fetchAeKnown = async (mediaKey) => {
+        const r = await fetch(`https://api.anyembed.xyz/api/known-server?media_id=${encodeURIComponent(mediaKey)}`, {
+          headers: aeHeaders,
+          signal: AbortSignal.timeout(2200),
+        }).catch(() => null);
+        if (!r || !r.ok) return null;
+        const j = await r.json().catch(() => null);
+        return j && typeof j.provider === "string" && j.provider.trim() ? j.provider.trim() : null;
+      };
+      const exactKey = isSeries ? `${tmdbId}_${s}_${ep}` : String(tmdbId);
+      let providerName = await fetchAeKnown(exactKey);
+      if (!providerName && isSeries && (s > 1 || ep > 1)) {
+        const fallbackKeys = s > 1 ? [`${tmdbId}_${s}_1`, `${tmdbId}_1_1`] : [`${tmdbId}_1_1`];
+        const hits = await Promise.all(fallbackKeys.map((k) => fetchAeKnown(k)));
+        providerName = hits.find(Boolean) || null;
+      }
+      if (providerName) {
+        const cap = providerName.charAt(0).toUpperCase() + providerName.slice(1);
+        return {
+          name: server.name,
+          url: server.url,
+          quality: "1080p",
+          priority: 2,
+          verifiedExact: true,
+          badge: `Verified (${cap})`,
+          ping_ms: Math.max(15, Date.now() - started),
+        };
+      }
+      if (!isSeries) {
+        return {
+          name: server.name,
+          url: server.url,
+          quality: "1080p",
+          priority: 3,
+          verifiedExact: false,
+          badge: "Live",
+          ping_ms: Math.max(20, Date.now() - started),
+        };
+      }
+      return null;
     }
 
     if (server.key === "primesrc") {
@@ -3940,7 +4002,7 @@ async function handleStreams(id, params) {
   let isSeries = params.type === "tv" || reqSeason > 0 || reqEpisode > 0 || /\bS\d+/i.test(title);
 
   const forceRefresh = params.refresh === "1" || params.fresh === "1";
-  const cacheKey = `streams:v10:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
+  const cacheKey = `streams:v11:${provider || "auto"}:${id}:${reqSeason}:${reqEpisode}:${isSeries ? "tv" : "movie"}`;
   const cached = !forceRefresh ? streamsCache.get(cacheKey) : null;
   if (cached && (Date.now() - cached.ts < STREAMS_CACHE_TTL)) {
     return {
@@ -4148,7 +4210,7 @@ async function handleStreams(id, params) {
           season,
           episode,
           isBengali,
-          allowDynamicYt: !tmdbId && Boolean(title) || /^(bn|hi|mr|pa|ta|te|ml|kn|ur|ne|as|or)$/.test(origLang),
+          allowDynamicYt: isBengali || (!tmdbId && Boolean(title)),
         }).catch(() => [])
       : Promise.resolve([]),
   ]);
